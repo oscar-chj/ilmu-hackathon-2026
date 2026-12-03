@@ -30,3 +30,5 @@ tuntun/eval/.x.ps1
 tuntun/eval/.iter*.md
 tuntun/eval/.r1-reparsed.md
 tuntun/eval/knowledge/_try*.mjs
+tuntun/eval/.*
+!tuntun/eval/.gitignore
