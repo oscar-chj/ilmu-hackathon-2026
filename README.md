@@ -5,6 +5,46 @@ Tuntun is a Chrome extension that guides people through Malaysian government web
 - `tuntun/`: the extension, the proxy, the tests and the pointing eval.
 - `experiments/heyclicky-browser-only/`: the research behind the design (README and findings only).
 
+## How to run
+
+You need Chrome, Node.js (the repo was run on Node 24.15.0; `package.json` sets no `engines`), and an ILMU API key.
+
+1. Start the proxy. It holds the ILMU key and listens on `http://127.0.0.1:8787`.
+
+   ```powershell
+   cd tuntun\proxy
+   npm install
+   Copy-Item .dev.vars.example .dev.vars   # then set ILMU_API_KEY in .dev.vars
+   npm run dev
+   ```
+
+   Keep this window open. `.dev.vars` is gitignored.
+
+2. Load the extension. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the folder `tuntun\extension`. Chrome opens Tuntun's setup page. Click **Allow microphone**.
+
+3. Point the extension at the proxy. Open Tuntun's options page. Click **Use local proxy (127.0.0.1:8787)**. Click **List models**, click a chat model id, then click **Save**.
+
+4. Try it. Open https://www.hasil.gov.my/en/individu/lapor-pendapatan/, an LHDN page the eval uses. Press **Alt + T** or click Tuntun's floating button, then ask:
+   - English: "When is the deadline to file the BE form online?" The reply includes **15 May**.
+   - Bahasa Melayu (choose it in the toolbar popup first): "Macam mana nak hantar borang BE secara dalam talian?" The reply names **MyTax**, and the pointer lands on the MyTax link.
+
+   The live page may have changed since the eval snapshot (2026-12-03), so the wording can differ.
+
+5. Run the tests from `tuntun\`:
+
+   ```powershell
+   npm test                              # 14 suites; the proxy test uses a mock ILMU, no key
+   node eval/score-grounded.mjs --dry    # offline check of 31 saved replies
+   ```
+
+   The live eval needs the proxy running. It makes 46 ILMU calls (23 cases, each in English and Malay).
+
+   ```powershell
+   node eval/score-grounded.mjs --live --model <model id>
+   ```
+
+   The last recorded run pointed at the right line in 17 of 18 runs. Details: `tuntun/eval/results/iter2-pointing.md`.
+
 ## Prior work and credit
 
 Tuntun's pointer interaction is modelled on [Clicky](https://github.com/farzaa/clicky) (MIT) and the HeyClicky product:
