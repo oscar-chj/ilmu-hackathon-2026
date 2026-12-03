@@ -87,6 +87,20 @@ try {
   check(r.status === 401, `the code check covers POST routes too (${r.status})`);
   check((await fetch(PROXY + '/nope')).status === 404, 'an unknown route is still 404 without a code (the code check is after the route lookup)');
 
+  // ---- CORS: the extension's chrome-extension origin may read responses; a web page may not ----
+  const EXT = 'chrome-extension://nhjkdhojcajogmcpaknbdgpmmnobplln';
+  r = await fetch(PROXY + '/chat/completions', { method: 'OPTIONS', headers: { origin: EXT, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type,x-tuntun-install' } });
+  check(r.status === 204 && r.headers.get('access-control-allow-origin') === EXT && /POST/.test(r.headers.get('access-control-allow-methods') || '')
+    && r.headers.get('access-control-allow-headers') === 'content-type, x-tuntun-install, x-tuntun-code' && r.headers.get('access-control-max-age') === '86400',
+  `a preflight from the extension, with no code and no install id, gets 204 with the CORS headers (${r.status})`);
+  r = await fetch(PROXY + '/chat/completions', { method: 'OPTIONS', headers: { origin: 'https://example.gov.my' } });
+  check(r.status === 204 && !r.headers.get('access-control-allow-origin'), `a preflight from a non-extension origin gets no Allow-Origin (${r.status})`);
+  r = await fetch(PROXY + '/models', { headers: { origin: 'https://example.gov.my', 'x-tuntun-install': INSTALL } });
+  check(r.status === 401 && !r.headers.get('access-control-allow-origin'), `a 401 for a non-extension origin gets no Allow-Origin (${r.status})`);
+  r = await fetch(PROXY + '/models', { headers: { origin: EXT, 'x-tuntun-install': INSTALL } });
+  check(r.status === 401 && r.headers.get('access-control-allow-origin') === EXT && r.headers.get('access-control-expose-headers') === 'Server-Timing',
+    `a 401 for the extension still carries Allow-Origin and Expose-Headers (${r.status})`);
+
   // ---- direct checks ----
   r = await call('/models', { headers: { authorization: 'Bearer leaked-client-key' } });
   check(r.status === 200 && (await r.json()).data.length === 2, 'GET /v1/models relayed');

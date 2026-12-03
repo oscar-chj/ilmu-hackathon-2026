@@ -19,3 +19,10 @@ button { font: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 kbd { font: var(--tt-weight-medium) var(--tt-text-sm)/1.4 var(--tt-font-head); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-kbd); padding: 0 6px; background: var(--tt-white); }
 .tune { display: inline-block; vertical-align: -3px; margin: 0 2px; color: var(--tt-ink); }
+.code { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--tt-gray-300); }
+.code label { display: block; margin-bottom: var(--tt-space-2); font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); }
+.code .hint { margin-bottom: var(--tt-space-3); color: var(--tt-muted); }
+.code .row { display: flex; gap: var(--tt-space-2); }
+.code input { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--tt-space-3); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); color: var(--tt-ink); font: inherit; }
+.code .secondary { width: auto; margin-top: 0; padding: 0 var(--tt-space-4); }
+.code #codeMsg { margin: var(--tt-space-3) 0 0; color: var(--tt-muted); }

@@ -57,6 +57,12 @@ function withTiming(res, request, ctx) {
   };
   const headers = new Headers(res.headers);
   if (upstreamMs != null) headers.set('server-timing', `upstream;dur=${upstreamMs}`);
+  // Only the extension may read these responses: its chrome-extension origin is echoed, and a web page gets no Allow-Origin.
+  const origin = request.headers.get('origin') || '';
+  if (origin.startsWith('chrome-extension://')) {
+    headers.set('access-control-allow-origin', origin);
+    headers.set('access-control-expose-headers', 'Server-Timing');
+  }
   if (!res.body) { log(); return new Response(null, { status: res.status, headers }); }
   const count = new TransformStream({
     transform(chunk, out) { if (firstAt == null) firstAt = Date.now(); resBytes += chunk.byteLength; out.enqueue(chunk); },
@@ -68,11 +74,20 @@ function withTiming(res, request, ctx) {
 
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
-  const handler = ROUTES[`${request.method} ${url.pathname}`];
-  if (!handler) {
-    const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
-    return known ? fail(405, 'Method not allowed') : fail(404, 'Not found');
+  const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
+  // CORS preflight, sent by Chrome before the extension's POST. It is answered before the code and install checks and the
+  // rate limits, so it needs neither and counts nowhere. withTiming adds Allow-Origin.
+  if (request.method === 'OPTIONS') {
+    return known
+      ? new Response(null, { status: 204, headers: {
+        'access-control-allow-methods': 'GET, POST, OPTIONS',
+        'access-control-allow-headers': 'content-type, x-tuntun-install, x-tuntun-code',
+        'access-control-max-age': '86400',
+      } })
+      : fail(404, 'Not found');
   }
+  const handler = ROUTES[`${request.method} ${url.pathname}`];
+  if (!handler) return known ? fail(405, 'Method not allowed') : fail(404, 'Not found');
   // Judge access code (JUDGE_CODES, comma-separated). Unset or empty means no check, so local `wrangler dev` works.
   // Checked before anything else, so a caller without the code learns nothing about the config. OPTIONS never reaches here.
   const codes = (env.JUDGE_CODES || '').split(',').map((c) => c.trim()).filter(Boolean);

@@ -388,6 +388,25 @@ export async function listModels() {
   return ((await res.json()).data || []).map((m) => m.id);
 }
 
+// Check connection (popup and options): one GET /models through the proxy, which tests the proxy, the access code, the key and ILMU
+// at once. Returns the i18n key of the status line and its values. PINNED_CHAT is the proxy's CHAT_MODEL (proxy/wrangler.toml).
+const PINNED_CHAT = 'ilmu-v3.1';
+export async function checkConnection() {
+  const c = await cfg();
+  const t0 = performance.now();
+  let res;
+  try {
+    res = await fetch(`${base(c)}/models`, { headers: await headers(c), signal: AbortSignal.timeout(10000) });
+  } catch { return { key: 'connNetwork' }; }
+  const ms = Math.round(performance.now() - t0);
+  if (res.status === 401) return { key: 'connAuth' };
+  if (res.status === 429) return { key: 'connBusy' };
+  if (!res.ok) return { key: 'connError', vars: { status: res.status } };
+  let ids;
+  try { ids = ((await res.json()).data || []).map((m) => m.id); } catch { return { key: 'connError', vars: { status: res.status } }; }
+  return ids.includes(PINNED_CHAT) ? { key: 'connOkModel', vars: { model: PINNED_CHAT, ms } } : { key: 'connOk', vars: { ms } };
+}
+
 // 250 ms, 440 Hz, 16-bit mono PCM WAV, built in code for the mock TTS.
 function wavBlob(ms = 250, rate = 8000) {
   const n = Math.round((rate * ms) / 1000), v = new DataView(new ArrayBuffer(44 + n * 2));

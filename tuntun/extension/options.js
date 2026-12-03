@@ -1,4 +1,4 @@
-import { DEFAULTS, listModels } from './llm.js';
+import { DEFAULTS, listModels, checkConnection } from './llm.js';
 import './i18n.js';
 
 const { t, getLang, onLang, apply } = globalThis.TT_I18N;
@@ -44,4 +44,14 @@ $('list').onclick = async () => {
     }));
     say('modelsCount', { n: ids.length, field: lastField });
   } catch (e) { say('failed', { msg: e.message }); }
+};
+
+// Check connection: saves the form first (as List models does), then one GET /models through the proxy.
+$('check').onclick = async () => {
+  await save();
+  $('check').disabled = true;
+  $('conn').textContent = t(lang, 'connChecking');
+  const r = await checkConnection();
+  $('check').disabled = false;
+  $('conn').textContent = t(lang, r.key, r.vars);
 };
