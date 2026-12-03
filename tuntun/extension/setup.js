@@ -40,9 +40,17 @@ $('lang-en').onclick = () => chrome.storage.local.set({ lang: 'en' });
 $('lang-ms').onclick = () => chrome.storage.local.set({ lang: 'ms' });
 $('allow').onclick = allow;
 $('test').onclick = testVoice;
+// The access code the proxy checks (llm.js sends it as x-tuntun-code). Same storage key as the options page.
+$('codeSave').onclick = async () => {
+  const code = $('accessCode').value.trim();
+  if (!code) { $('codeMsg').textContent = t(lang, 'setupCodeEmpty'); return; }
+  await chrome.storage.local.set({ accessCode: code });
+  $('codeMsg').textContent = t(lang, 'setupCodeSaved');
+};
 onLang((l) => { lang = l; paint(); });
 getLang().then(async (l) => {
   lang = l;
+  $('accessCode').value = (await chrome.storage.local.get({ accessCode: '' })).accessCode;
   // Already granted (reopened later): go straight to the ready screen.
   try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'granted') state = 'granted'; } catch { /* keep idle */ }
   paint();

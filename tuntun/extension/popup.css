@@ -21,5 +21,9 @@ body { width: 320px; margin: 0; padding: var(--tt-space-4); font: var(--tt-weigh
 .toggle input:focus-visible ~ .track, .seg button:focus-visible { outline: 3px solid var(--tt-accent-strong); outline-offset: 2px; }
 .tip { margin: var(--tt-space-3) 0 0; padding-top: var(--tt-space-3); border-top: 1px solid var(--tt-gray-300); color: var(--tt-muted); }
 .tip2 { margin: var(--tt-space-1) 0 0; color: var(--tt-muted); }
+#connCheck { min-height: var(--tt-hit); padding: 0 var(--tt-space-3); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); color: var(--tt-ink); font: var(--tt-weight-regular) var(--tt-text-sm) var(--tt-font-head); cursor: pointer; }
+#connCheck:disabled { opacity: 0.6; cursor: default; }
+#conn { margin: var(--tt-space-2) 0 0; color: var(--tt-muted); }
+#conn a { color: var(--tt-ink); }
 kbd { font: var(--tt-weight-medium) var(--tt-text-sm)/1.4 var(--tt-font-head); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-kbd); padding: 0 6px; background: var(--tt-white); color: var(--tt-ink); }
 @media (prefers-reduced-motion: reduce) { .track, .track::after { transition: none; } }

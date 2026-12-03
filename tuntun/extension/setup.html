@@ -21,6 +21,15 @@
     <p id="ready" class="ready" hidden role="status" data-i18n="setupReady" data-i18n-keys>Ready. On a .gov.my page, press Alt + T, or use the Tuntun tab on the left edge.</p>
     <button type="button" id="allow" class="primary" data-i18n="setupAllow">Allow microphone</button>
     <button type="button" id="test" class="secondary" data-i18n="setupTest" hidden>Test voice</button>
+    <section id="code" class="code" aria-labelledby="codeLabel">
+      <label id="codeLabel" for="accessCode" data-i18n="setupCodeLabel">Access code</label>
+      <p class="hint" data-i18n="setupCodeHint">Paste the access code you were given. Tuntun needs it to reach its guide service.</p>
+      <div class="row">
+        <input id="accessCode" autocomplete="off" spellcheck="false">
+        <button type="button" id="codeSave" class="secondary" data-i18n="setupCodeSave">Save code</button>
+      </div>
+      <p id="codeMsg" role="status"></p>
+    </section>
   </main>
   <script type="module" src="setup.js"></script>
 </body>
