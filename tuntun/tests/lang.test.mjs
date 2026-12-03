@@ -49,9 +49,9 @@ try {
   check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Voice,Captions,Side button', 'popup: Voice, Captions, Side button');
   check((await pop.getAttribute('#lang-en', 'aria-pressed')) === 'true' && (await pop.getAttribute('#lang-ms', 'aria-pressed')) === 'false', 'popup: English segment is pressed');
   check(await pop.evaluate(() => document.documentElement.lang) === 'en', 'popup <html lang> is en');
-  check(await text(op, 'h1') === 'Tuntun - Settings' && /Language/.test(await text(op, 'label')) && await op.inputValue('#lang') === 'en', 'options: English, Language select on English');
-  check(await text(op, '#save') === 'Save' && /^Warning:/.test(await text(op, '.warn')), 'options: Save and warning in English');
-  check(/^Access code/.test(await op.locator('label:has(#accessCode)').innerText()), 'options: the Access code field in English');
+  check(await text(op, 'h1') === 'Settings' && /^Language/.test(await text(op, 'label[for=lang]')) && await op.inputValue('#lang') === 'en', 'options: English, Language select on English');
+  check(await text(op, '#save') === 'Save' && /^Warning:/.test(await op.locator('.warn').textContent()), 'options: Save and the warning (inside Advanced) in English');
+  check(await text(op, 'label[for=accessCode]') === 'Access code' && await text(op, '.hint') === 'From the hackathon submission form.', 'options: the Access code label and hint in English');
   check(await text(sp, 'h1') === 'Let Tuntun hear you' && await text(sp, '#allow') === 'Allow microphone', 'setup page: English');
   check(await text(sp, '#body') === 'Tuntun listens only after you press Alt + T. Nothing is recorded otherwise.', 'setup page: body text in English');
   const dockEn = await portal.evaluate(() => document.getElementById('__tt_overlay').shadowRoot.querySelector('.dock').getAttribute('aria-label'));
@@ -84,8 +84,8 @@ try {
   check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Suara,Sari kata,Butang tepi' && await text(pop, '#voice-state') === 'Hidup' && /^Tekan Alt \+ T untuk bercakap/.test(await text(pop, '.tip')), 'popup switches to Malay without a reload');
   check((await pop.evaluate(() => window.__marker)) === 'same page' && (await pop.getAttribute('#lang-ms', 'aria-pressed')) === 'true', 'it was the same page (no reload) and Bahasa Melayu is pressed');
   await until(async () => (await text(op, 'h1')) === 'Tuntun - Tetapan');
-  check(await text(op, 'h1') === 'Tuntun - Tetapan' && await op.inputValue('#lang') === 'ms' && await text(op, '#save') === 'Simpan', 'open options page switches to Malay');
-  check(/^Kod akses/.test(await op.locator('label:has(#accessCode)').innerText()), 'options: the access code field in Malay');
+  check(await text(op, 'h1') === 'Tetapan' && await op.inputValue('#lang') === 'ms' && await text(op, '#save') === 'Simpan', 'open options page switches to Malay');
+  check(await text(op, 'label[for=accessCode]') === 'Kod akses' && await text(op, '.hint') === 'Ada dalam borang hantaran hackathon.', 'options: the access code label and hint in Malay');
   await until(async () => (await text(sp, 'h1')) === 'Benarkan Tuntun mendengar');
   check(await text(sp, '#allow') === 'Benarkan mikrofon' && /^Tuntun hanya mendengar/.test(await text(sp, '#body')), 'open setup page switches to Malay');
   const dockMs = await until(() => portal.evaluate(() => document.getElementById('__tt_overlay').shadowRoot.querySelector('.dock').getAttribute('aria-label') === 'Tanya Tuntun (Alt + T)'));
