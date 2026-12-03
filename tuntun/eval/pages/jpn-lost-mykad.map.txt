@@ -1,0 +1,127 @@
+viewport 1280x800 scroll 0,0
+1 region "Official Malaysia Government Website" @0,0 1280x41 inview
+2 button "Here's how you know v" @1095,9 165x23 inview
+3 region "Tetapan pantas portal" @0,41 1280x40 inview
+4 combobox "Pilihan bahasa" filled @101,41 120x40 inview
+5 button "Kecilkan font" @253,49 32x24 inview
+6 button "Saiz font normal" @317,49 28x24 inview
+7 button "Besarkan font" @377,49 36x24 inview
+8 link "Facebook" @1058,53 17x17 inview
+9 link "X / Twitter" @1091,53 17x17 inview
+10 link "YouTube" @1124,53 17x17 inview
+11 link "Instagram" @1157,53 17x17 inview
+12 link "TikTok" @1190,53 17x17 inview
+13 link "Share" @1223,53 17x17 inview
+14 link "Public" @1236,304 44x42 inview
+15 link "Supplier" @1236,352 44x42 inview
+16 link "NRD Staff" @1236,400 44x42 inview
+17 link "Home" @30,170 71x47 inview
+18 link "Corporate" @101,170 105x47 inview
+19 link "Services" @206,170 97x47 inview
+20 link "Information" @303,170 112x47 inview
+21 link "E-SERVICES" @415,170 115x47 inview
+22 link "FAQ" @529,170 73x47 inview
+23 link "Contact Us" @603,170 111x47 inview
+24 link "Home" @40,227 28x28 inview
+25 link "Identity Card" @190,232 68x20 inview
+26 heading1 "Replacement Application for Lost Identity Card (MyKad, MyTentera, MyPR or MyKAS)" @220,305 840x115 inview
+27 group "Reason For Application + Regulation 13 of the National Registration Regulations " @220,445 840x120 inview
+28 heading3 "Reason For Application +" @220,445 840x46 inview
+29 button "Reason For Application +" @220,445 235x46 inview
+30 region "Reason For Application +" @220,515 840x50 inview
+31 group "Application Conditions + The applicant is required to go to any NRD counter; or " @220,565 840x152 inview
+32 heading3 "Application Conditions +" @220,565 840x46 inview
+33 button "Application Conditions +" @220,565 228x46 inview
+34 region "Application Conditions +" @220,635 840x82 inview
+35 group "Application Procedure + The applicant must be present at any of the nearest NRD " @220,723 840x177 inview
+36 heading3 "Application Procedure +" @220,723 840x46 inview
+37 button "Application Procedure +" @220,723 226x46 inview
+38 region "Application Procedure +" @220,793 840x107 inview
+39 group "Required Documents (Original and Copies) + Certification letter or Welfare Card " @220,905 840x365
+40 heading3 "Required Documents (Original and Copies) +" @220,905 840x46
+41 button "Required Documents (Original and Copies) +" @220,905 375x46
+42 region "Required Documents (Original and Copies) +" @220,975 840x295
+43 group "Payment + Citizens Fee for loss MyKad and MyTentera Payment Schedule 4A Loss App" @220,1276 840x715
+44 heading3 "Payment +" @220,1276 840x46
+45 button "Payment +" @220,1276 132x46
+46 region "Payment +" @220,1346 840x645
+47 heading4 "PROCUREMENT" @140,2121 235x25
+48 link "Quotation/Tender List" @140,2158 235x18
+49 link "Quotation/Tender Results" @140,2182 235x18
+50 heading4 "FAQ" @395,2121 235x25
+51 link "Identity Card" @395,2158 235x18
+52 link "Birth" @395,2182 235x18
+53 link "Marriage and Divorce" @395,2206 235x18
+54 link "Adoption" @395,2230 235x18
+55 link "Death" @395,2254 235x18
+56 link "Citizenship" @395,2278 235x18
+57 link "Customer Service Office" @395,2302 235x18
+58 heading4 "OTHERS" @650,2121 235x25
+59 link "Disclaimer" @650,2158 235x18
+60 link "Copyright Notice" @650,2182 235x18
+61 link "Security Policy" @650,2206 235x18
+62 link "e-Participation Policy" @650,2230 235x18
+63 link "Privacy Policy" @650,2254 235x18
+64 link "JPN Cyber Security Policy" @650,2278 235x18
+65 link "Site Map" @650,2302 235x18
+66 heading4 "MEDIA CENTRE" @905,2121 235x25
+67 link "News Clipping" @905,2158 235x18
+68 link "Media Response" @905,2182 235x18
+69 link "Media Statement" @905,2206 235x18
+70 heading5 "Visitor Statistics" @905,2257 235x16
+71 link "Facebook" @1078,2436 17x17
+72 link "X / Twitter" @1107,2436 17x17
+73 link "YouTube" @1136,2436 17x17
+74 link "Instagram" @1165,2436 17x17
+75 link "TikTok" @1194,2436 17x17
+76 link "Share" @1223,2436 17x17
+77 link "Site Map" @0,2502 63x17
+78 link "Penerbitan" @68,2502 77x17
+79 link "Arkib Elektronik" @149,2502 111x17
+80 link "W3C" @0,2528 36x17
+81 link "Penyertaan Dalam Talian" @40,2528 178x17
+82 link "Perkhidmatan Dalam Talian" @223,2528 195x17
+83 link "Perolehan" @423,2528 73x17
+84 heading2 "Privacy Policy" @0,2550 1x39
+85 link "Privacy Policy" @0,2553 203x33
+86 link "ezJPN" @0,2593 47x17
+87 link "Ketua Pegawai Digital" @52,2593 157x17
+88 link "Pengumuman" @213,2593 100x17
+89 link "Mengenai Kami" @317,2593 111x17
+90 link "Keratan Akhbar" @432,2593 110x17
+91 link "Soalan Lazim" @547,2593 97x17
+92 link "Piagam Pelanggan" @648,2593 135x17
+93 link "Officer Directory" @788,2593 115x17
+94 text "🇲🇾Official Malaysia Government Website" @20,11 281x17 inview
+95 text "Bahasa | | | |" @40,53 391x16 inview
+99 text "Official Web Portal NATIONAL REGISTRATION DEPARTMENT Ministry of Home Affairs" @112,98 427x52 inview
+100 text "Home" @48,186 35x15 inview
+101 text "Corporate" @119,186 58x15 inview
+102 text "Services" @224,186 50x15 inview
+103 text "Information" @321,186 65x15 inview
+104 text "E-SERVICES" @433,186 79x15 inview
+105 text "FAQ" @547,186 26x15 inview
+106 text "Contact Us" @621,186 64x15 inview
+107 text "Home › Services › Identity Card › Replacement Application for Lost Identity Card (MyKad, MyTentera, MyPR or MyKAS)" @46,234 699x14 inview
+96 text "Public" @1132,317 39x15 inview
+97 text "Supplier" @1132,365 52x15 inview
+98 text "NRD Staff" @1132,413 61x15 inview
+108 text "Regulation 13 of the National Registration Regulations 1990 (Amendment 2007) states that a person who has lost his/her identity card shall immediately apply for" @220,519 830x41 inview
+109 text "The applicant is required to go to any NRD counter; or" @244,639 335x16 inview
+110 text "The applicant can apply for replacement of lost identity card online at www.jpn.gov.my using the “MyKad Replacement System” application if no change of photogra" @244,670 785x41 inview
+111 text "The applicant must be present at any of the nearest NRD offices for the replacement application of lost identity card." @244,797 718x16 inview
+112 text "Need submit a police report either for the loss of identity card due to crime (for the first and subsequent loss) or due to negligence (compulsory for second an" @244,828 801x66
+113 text "Certification letter or Welfare Card from the Department of Social Welfare, or certification letter from the Department of Orang Asli Development, a village hea" @244,979 806x66
+114 text "Certification letter from the Department of Social Welfare or the Fire and Rescue Department or a village headman or chief or the district office or chairman of" @244,1061 797x41
+115 text "Lost identity cards resulting from burglary, robbery, theft, catastrophe and the like require submission of a police report clearly stating details of the incid" @244,1117 775x41
+116 text "For the verification of address, it is required to submit the electricity bill/ water bill / sewerage bill / utility bill /Property assessment tax/ assessment t" @244,1174 796x92
+117 text "CitizensFee for loss MyKad and MyTenteraPayment Schedule 4A" @220,1350 217x66
+118 text "Loss | Application Fee (RM) | Processing Fee (RM) | Total (RM)" @234,1451 779x15
+119 text "First Instance | 10.00 | 100.00 | 110.00" @234,1492 755x15
+120 text "Second Instance | 10.00 | 300.00 | 310.00" @234,1535 756x15
+121 text "Third and subsequent instances | 10.00 | 1,000.00 | 1,010.00" @234,1577 767x15
+122 text "Non-CitizensFee for loss MyPR and MyKasPayment Schedule 4B" @220,1661 189x66
+123 text "Loss | Application Fee (RM) | Processing Fee (RM) | Total (RM)" @234,1761 779x15
+124 text "First Instance | 40.00 | 100.00 | 140.00" @234,1803 756x15
+125 text "Second Instance | 40.00 | 300.00 | 340.00" @234,1845 756x15
+126 text "Third and subsequent instances | 40.00 | 1,000.00 | 1,040.00" @234,1888 767x15

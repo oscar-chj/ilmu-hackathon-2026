@@ -1,0 +1,2801 @@
+﻿{
+    "surveyed_at":  "2026-12-02T13:52:15.623Z",
+    "user_agent":  "TuntunResearch/0.1 (student hackathon research project, ILMU Hackathon 2026; one-off robots/sitemap survey, max 5 pages per host)",
+    "method":  "Node fetch, one request at a time, \u003e=1.2 s apart; robots.txt, sitemap files, \u003c=5 sample pages per host",
+    "hosts":  [
+                  {
+                      "host":  "hasil.gov.my",
+                      "base":  "https://www.hasil.gov.my",
+                      "robots":  {
+                                     "url":  "https://www.hasil.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://www.hasil.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+                                                           "https://www.hasil.gov.my/sitemap_index.xml"
+                                                       ],
+                                     "groups":  [
+                                                    {
+                                                        "agents":  [
+                                                                       "*"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         ""
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    }
+                                                ]
+                                 },
+                      "tried":  [
+                                    {
+                                        "url":  "https://hasil.gov.my/robots.txt",
+                                        "status":  0,
+                                        "error":  "UND_ERR_CONNECT_TIMEOUT"
+                                    }
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://www.hasil.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  3
+                                            },
+                                            {
+                                                "url":  "https://www.hasil.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "final":  "https://www.hasil.gov.my/sitemap_index.xml",
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  3
+                                            },
+                                            {
+                                                "url":  "https://www.hasil.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "final":  "https://www.hasil.gov.my/sitemap_index.xml",
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  3
+                                            },
+                                            {
+                                                "url":  "https://www.hasil.gov.my/post-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  5
+                                            },
+                                            {
+                                                "url":  "https://www.hasil.gov.my/page-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  773
+                                            },
+                                            {
+                                                "url":  "https://www.hasil.gov.my/category-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  3,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+                                                   "page-sitemap.xml":  773,
+                                                   "post-sitemap.xml":  5,
+                                                   "category-sitemap.xml":  2
+                                               },
+                      "url_count":  780,
+                      "lastmod":  {
+                                      "with_lastmod":  780,
+                                      "share":  1,
+                                      "newest":  "2026-12-02",
+                                      "oldest":  "2026-05-11",
+                                      "changed_last_7d":  28,
+                                      "changed_last_30d":  71,
+                                      "changed_last_365d":  780
+                                  },
+                      "langs_by_first_path_segment":  {
+                                                          "none(default)":  780
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+                                                      {
+                                                          "href":  "/polisi-portal/dasar-privasi/",
+                                                          "text":  "Dasar Privasi"
+                                                      },
+                                                      {
+                                                          "href":  "/polisi-portal/polisi-keselamatan/",
+                                                          "text":  "Polisi Keselamatan"
+                                                      },
+                                                      {
+                                                          "href":  "/polisi-portal/keselamatan-dalam-talian/",
+                                                          "text":  "Keselamatan Dalam Talian"
+                                                      },
+                                                      {
+                                                          "href":  "/polisi-portal/dasar-privasi/",
+                                                          "text":  "Dasar Privasi"
+                                                      },
+                                                      {
+                                                          "href":  "/polisi-portal/polisi-keselamatan/",
+                                                          "text":  "Polisi Keselamatan"
+                                                      },
+                                                      {
+                                                          "href":  "/polisi-portal/keselamatan-dalam-talian/",
+                                                          "text":  "Keselamatan Dalam Talian"
+                                                      }
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://www.hasil.gov.my/",
+                                          "status":  200,
+                                          "title":  "Lembaga Hasil Dalam Negeri Malaysia",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "Pengumuman \u0026 Kenyataan Media",
+                                                            "Jumlah Pelawat"
+                                                        ],
+                                          "h3_count":  6,
+                                          "raw_text_chars":  6980,
+                                          "raw_html_chars":  397998,
+                                          "script_tags":  51,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Langkau ke kandungan ðŸŒ BM | ENG STR EduZone Tanya HAFY Home Perkhidmatan Individu Syarikat Majikan CKHT Duti Setem Tadbir Urus Percukaian Korporat e-Invois e-P",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  150,
+                                          "summary_input_chars":  1578
+                                      },
+                                      {
+                                          "url":  "https://www.hasil.gov.my/e-invois/rujukan-pelaksanaan-e-invois/soalan-lazim/",
+                                          "status":  200,
+                                          "title":  "Soalan Lazim",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  16,
+                                          "h2_first5":  [
+                                                            "e-Invois",
+                                                            "Soalan Lazim",
+                                                            "Soalan Lazim Umum",
+                                                            "Penjagaan Kesihatan",
+                                                            "Pembinaan"
+                                                        ],
+                                          "h3_count":  6,
+                                          "raw_text_chars":  5072,
+                                          "raw_html_chars":  295029,
+                                          "script_tags":  38,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Langkau ke kandungan ðŸŒ BM | ENG STR EduZone Tanya HAFY Home e-Invois Rujukan Pelaksanaan e-Invois Soalan Lazim Perkhidmatan Individu Syarikat Majikan CKHT Duti",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  497,
+                                          "summary_input_chars":  1846
+                                      },
+                                      {
+                                          "url":  "https://www.hasil.gov.my/muat-turun-borang/muat-turun-borang-tuntutan-galakan/",
+                                          "status":  200,
+                                          "title":  "Muat Turun Borang Tuntutan Galakan",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  3,
+                                          "h2_first5":  [
+                                                            "Muat Turun Borang",
+                                                            "Tuntutan Galakan",
+                                                            "Jumlah Pelawat"
+                                                        ],
+                                          "h3_count":  6,
+                                          "raw_text_chars":  4384,
+                                          "raw_html_chars":  266996,
+                                          "script_tags":  39,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Langkau ke kandungan ðŸŒ BM | ENG STR EduZone Tanya HAFY Home Muat Turun Borang Muat Turun Borang Tuntutan Galakan Perkhidmatan Individu Syarikat Majikan CKHT Du",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  210,
+                                          "summary_input_chars":  1583
+                                      },
+                                      {
+                                          "url":  "https://www.hasil.gov.my/e-invois/program-e-invois/webinar-e-invois-anjuran-hasil-selangor-bil-32-2026/",
+                                          "status":  200,
+                                          "title":  "Webinar e-Invois Anjuran HASiL Selangor Bil. 32/2026",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  3,
+                                          "h2_first5":  [
+                                                            "e-Invois",
+                                                            "Program e-Invois",
+                                                            "Jumlah Pelawat"
+                                                        ],
+                                          "h3_count":  6,
+                                          "raw_text_chars":  5114,
+                                          "raw_html_chars":  274107,
+                                          "script_tags":  39,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Langkau ke kandungan ðŸŒ BM | ENG STR EduZone Tanya HAFY Home e-Invois Program e-Invois Webinar e-Invois Anjuran HASiL Selangor Bil. 32/2026 Perkhidmatan Individ",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  244,
+                                          "summary_input_chars":  1592
+                                      },
+                                      {
+                                          "url":  "https://www.hasil.gov.my/e-invois/program-e-invois/webinar-e-invois-anjuran-hasil-sarawak-bil-19-2026/",
+                                          "status":  200,
+                                          "title":  "Webinar e-Invois Anjuran HASiL Sarawak Bil. 19/2026",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  3,
+                                          "h2_first5":  [
+                                                            "e-Invois",
+                                                            "Program e-Invois",
+                                                            "Jumlah Pelawat"
+                                                        ],
+                                          "h3_count":  6,
+                                          "raw_text_chars":  5214,
+                                          "raw_html_chars":  273111,
+                                          "script_tags":  39,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Langkau ke kandungan ðŸŒ BM | ENG STR EduZone Tanya HAFY Home e-Invois Program e-Invois Webinar e-Invois Anjuran HASiL Sarawak Bil. 19/2026 Perkhidmatan Individu",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  242,
+                                          "summary_input_chars":  1591
+                                      }
+                                  ],
+                      "estimates":  {
+                                        "avg_index_entry_chars":  269,
+                                        "index_total_chars":  209820,
+                                        "index_total_tokens_chars_div_4":  52455,
+                                        "avg_summary_input_chars":  1638,
+                                        "summary_input_tokens_total":  475410,
+                                        "summary_output_tokens_total":  78000
+                                    },
+                      "sample_urls_from_sitemap":  [
+                                                       "https://www.hasil.gov.my/30805-2/",
+                                                       "https://www.hasil.gov.my/elementor-30218/",
+                                                       "https://www.hasil.gov.my/elementor-30219/",
+                                                       "https://www.hasil.gov.my/test-taklimat-e-invois-cpcb-bil-18-2026/",
+                                                       "https://www.hasil.gov.my/hello-world/"
+                                                   ]
+                  },
+                  {
+                      "host":  "mytax.hasil.gov.my",
+                      "base":  "https://mytax.hasil.gov.my",
+                      "robots":  {
+                                     "url":  "https://mytax.hasil.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://mytax.hasil.gov.my/robots.txt",
+                                     "note":  "robots.txt returned HTML",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+
+                                                ]
+                                 },
+                      "tried":  [
+
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://mytax.hasil.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://mytax.hasil.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://mytax.hasil.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  false
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  0,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+
+                                               },
+                      "url_count":  0,
+                      "lastmod":  {
+                                      "with_lastmod":  0,
+                                      "share":  null,
+                                      "newest":  null,
+                                      "oldest":  null,
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  0,
+                                      "changed_last_365d":  0
+                                  },
+                      "langs_by_first_path_segment":  {
+
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://mytax.hasil.gov.my/",
+                                          "status":  200,
+                                          "title":  "MyTax",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  0,
+                                          "raw_html_chars":  9952,
+                                          "script_tags":  22,
+                                          "platform_signals":  [
+                                                                   "angular"
+                                                               ],
+                                          "first_text":  "",
+                                          "content_in_raw_html":  0,
+                                          "index_entry_chars":  75,
+                                          "summary_input_chars":  5
+                                      }
+                                  ],
+                      "estimates":  null,
+                      "sample_urls_from_sitemap":  [
+
+                                                   ]
+                  },
+                  {
+                      "host":  "bantuantunai.hasil.gov.my",
+                      "base":  "https://bantuantunai.hasil.gov.my",
+                      "robots":  {
+                                     "url":  "https://bantuantunai.hasil.gov.my/robots.txt",
+                                     "status":  404,
+                                     "final":  "https://bantuantunai.hasil.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+
+                                                ]
+                                 },
+                      "tried":  [
+
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://bantuantunai.hasil.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://bantuantunai.hasil.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://bantuantunai.hasil.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  0,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+
+                                               },
+                      "url_count":  0,
+                      "lastmod":  {
+                                      "with_lastmod":  0,
+                                      "share":  null,
+                                      "newest":  null,
+                                      "oldest":  null,
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  0,
+                                      "changed_last_365d":  0
+                                  },
+                      "langs_by_first_path_segment":  {
+
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://bantuantunai.hasil.gov.my/",
+                                          "status":  200,
+                                          "title":  "Utama - Portal Rasmi STR 2027",
+                                          "h1":  [
+                                                     "Sumbangan Tunai Rahmah"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  1426,
+                                          "raw_html_chars":  24729,
+                                          "script_tags":  7,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi | Lembaga Hasil Dalam Negeri Malaysia LHDNM Laman Utama Perkhidmatan Kaunter Hubungi Kami Hotline BKK: 1800-88-2747 (Waktu Operasi: 9.00 pagi - 5.0",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  128,
+                                          "summary_input_chars":  1477
+                                      },
+                                      {
+                                          "url":  "https://bantuantunai.hasil.gov.my/Info/PerkhidmatanKaunter",
+                                          "status":  200,
+                                          "title":  "Perkhidmatan Kaunter - Portal Rasmi STR 2027",
+                                          "h1":  [
+                                                     "Perkhidmatan Kaunter"
+                                                 ],
+                                          "h2_count":  1,
+                                          "h2_first5":  [
+                                                            "Senarai Perkhidmatan Kaunter"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  990,
+                                          "raw_html_chars":  19023,
+                                          "script_tags":  6,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi | Lembaga Hasil Dalam Negeri Malaysia LHDNM Laman Utama Perkhidmatan Kaunter Hubungi Kami Hotline BKK: 1800-88-2747 (Waktu Operasi: 9.00 pagi - 5.0",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  195,
+                                          "summary_input_chars":  1083
+                                      },
+                                      {
+                                          "url":  "https://bantuantunai.hasil.gov.my/Info/MaklumatTerkiniSistem",
+                                          "status":  200,
+                                          "title":  "Maklumat Terkini - Portal Rasmi STR 2027",
+                                          "h1":  [
+                                                     "Maklumat Terkini"
+                                                 ],
+                                          "h2_count":  4,
+                                          "h2_first5":  [
+                                                            "PENYELENGGARAAN PORTAL STR 2027",
+                                                            "PEMBAYARAN FASA 4 STR 2026",
+                                                            "PERMOHONAN BAHARU ATAU KEMAS KINI STR 2027",
+                                                            "LOG MASUK MYSTR"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  3086,
+                                          "raw_html_chars":  32253,
+                                          "script_tags":  6,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi | Lembaga Hasil Dalam Negeri Malaysia LHDNM Laman Utama Perkhidmatan Kaunter Hubungi Kami Hotline BKK: 1800-88-2747 (Waktu Operasi: 9.00 pagi - 5.0",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  284,
+                                          "summary_input_chars":  1674
+                                      },
+                                      {
+                                          "url":  "https://bantuantunai.hasil.gov.my/Info/NotisAmaranSistem",
+                                          "status":  200,
+                                          "title":  "Notis Amaran - Portal Rasmi STR 2027",
+                                          "h1":  [
+                                                     "Notis Amaran"
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "BERHATI-HATI DENGAN PENYAMARAN",
+                                                            "TIADA CAJ DIKENAKAN"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  3015,
+                                          "raw_html_chars":  25788,
+                                          "script_tags":  6,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi | Lembaga Hasil Dalam Negeri Malaysia LHDNM Laman Utama Perkhidmatan Kaunter Hubungi Kami Hotline BKK: 1800-88-2747 (Waktu Operasi: 9.00 pagi - 5.0",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  201,
+                                          "summary_input_chars":  1599
+                                      },
+                                      {
+                                          "url":  "https://bantuantunai.hasil.gov.my/Info/HebahanInfografikSistem",
+                                          "status":  200,
+                                          "title":  "Hebahan Infografik - Portal Rasmi STR 2027",
+                                          "h1":  [
+                                                     "Hebahan Infografik"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  1,
+                                          "raw_text_chars":  907,
+                                          "raw_html_chars":  28977590,
+                                          "script_tags":  8,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi | Lembaga Hasil Dalam Negeri Malaysia LHDNM Laman Utama Perkhidmatan Kaunter Hubungi Kami Hotline BKK: 1800-88-2747 (Waktu Operasi: 9.00 pagi - 5.0",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  165,
+                                          "summary_input_chars":  967
+                                      }
+                                  ],
+                      "estimates":  null,
+                      "sample_urls_from_sitemap":  [
+
+                                                   ]
+                  },
+                  {
+                      "host":  "kwsp.gov.my",
+                      "base":  "https://www.kwsp.gov.my",
+                      "robots":  {
+                                     "url":  "https://www.kwsp.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://www.kwsp.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+                                                    {
+                                                        "agents":  [
+                                                                       "*"
+                                                                   ],
+                                                        "disallow":  [
+
+                                                                     ],
+                                                        "allow":  [
+                                                                      "/"
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Amazonbot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Applebot-Extended"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Bytespider"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "CCBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "ClaudeBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Diffbot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Google-Extended"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "GPTBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "omgili"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "anthropic-ai"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Claude-Web"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "cohere-ai"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "MistralAI-Training"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "meta-externalagent"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "GoogleOther"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Baiduspider"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "PetalBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "AwarioSmartBot",
+                                                                       "AwarioRssBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Google-CloudVertexBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "QualifiedBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "Cotoyogi"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "ICC-Crawler"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "atlassian-bot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "FishBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "BorderxBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "NavuBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "SemrushBot-SWA"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "WARDBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "magpie-crawler"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "KimiBot"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    },
+                                                    {
+                                                        "agents":  [
+                                                                       "CitibotSiteCrawler"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    }
+                                                ]
+                                 },
+                      "tried":  [
+                                    {
+                                        "url":  "https://kwsp.gov.my/robots.txt",
+                                        "status":  0,
+                                        "error":  "ENOTFOUND"
+                                    }
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://www.kwsp.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  403,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.kwsp.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  403,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.kwsp.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  403,
+                                                "xml":  false
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  0,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+
+                                               },
+                      "url_count":  0,
+                      "lastmod":  {
+                                      "with_lastmod":  0,
+                                      "share":  null,
+                                      "newest":  null,
+                                      "oldest":  null,
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  0,
+                                      "changed_last_365d":  0
+                                  },
+                      "langs_by_first_path_segment":  {
+
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://www.kwsp.gov.my/",
+                                          "status":  403,
+                                          "content_in_raw_html":  null,
+                                          "index_entry_chars":  null,
+                                          "summary_input_chars":  null
+                                      }
+                                  ],
+                      "estimates":  null,
+                      "sample_urls_from_sitemap":  [
+
+                                                   ]
+                  },
+                  {
+                      "host":  "jpn.gov.my",
+                      "base":  "https://www.jpn.gov.my",
+                      "robots":  {
+                                     "url":  "https://www.jpn.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://www.jpn.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+                                                           "https://www.jpn.gov.my/wp-sitemap.xml"
+                                                       ],
+                                     "groups":  [
+                                                    {
+                                                        "agents":  [
+                                                                       "*"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/wp-admin/"
+                                                                     ],
+                                                        "allow":  [
+                                                                      "/wp-admin/admin-ajax.php"
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    }
+                                                ]
+                                 },
+                      "tried":  [
+                                    {
+                                        "url":  "https://jpn.gov.my/robots.txt",
+                                        "status":  0,
+                                        "error":  "ENOTFOUND"
+                                    }
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  10
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "final":  "https://www.jpn.gov.my/wp-sitemap.xml",
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  10
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-page-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  241
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/en/wp-sitemap-posts-page-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  169
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-jpn_cawangan-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  205
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-jpn_galeri_foto-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  45
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-jpn_video-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-jpn_pengumuman-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  116
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/en/wp-sitemap-posts-jpn_pengumuman-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  114
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-jpn_sebut_harga-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  35
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-posts-jpn_pusat_media-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  49
+                                            },
+                                            {
+                                                "url":  "https://www.jpn.gov.my/wp-sitemap-taxonomies-jpn_negeri-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  15
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  10,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+                                                   "wp-sitemap-posts-page-1.xml":  410,
+                                                   "wp-sitemap-posts-jpn_pengumuman-1.xml":  230,
+                                                   "wp-sitemap-posts-jpn_cawangan-1.xml":  205,
+                                                   "wp-sitemap-posts-jpn_pusat_media-1.xml":  49,
+                                                   "wp-sitemap-posts-jpn_galeri_foto-1.xml":  45,
+                                                   "wp-sitemap-posts-jpn_sebut_harga-1.xml":  35,
+                                                   "wp-sitemap-taxonomies-jpn_negeri-1.xml":  15,
+                                                   "wp-sitemap-posts-jpn_video-1.xml":  2
+                                               },
+                      "url_count":  991,
+                      "lastmod":  {
+                                      "with_lastmod":  976,
+                                      "share":  0.98,
+                                      "newest":  "2026-12-01",
+                                      "oldest":  "2026-04-08",
+                                      "changed_last_7d":  16,
+                                      "changed_last_30d":  65,
+                                      "changed_last_365d":  976
+                                  },
+                      "langs_by_first_path_segment":  {
+                                                          "none(default)":  708,
+                                                          "en":  283
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+                                                      {
+                                                          "href":  "https://www.jpn.gov.my/polisi-keselamatan-siber-jpn/",
+                                                          "text":  ""
+                                                      },
+                                                      {
+                                                          "href":  "https://www.jpn.gov.my/penafian/",
+                                                          "text":  "Penafian"
+                                                      },
+                                                      {
+                                                          "href":  "https://www.jpn.gov.my/dasar-keselamatan/",
+                                                          "text":  "Dasar Keselamatan"
+                                                      },
+                                                      {
+                                                          "href":  "https://www.jpn.gov.my/dasar-privasi/",
+                                                          "text":  "Dasar Privasi"
+                                                      },
+                                                      {
+                                                          "href":  "https://www.jpn.gov.my/polisi-keselamatan-siber-jpn/",
+                                                          "text":  "Polisi Keselamatan Siber JPN"
+                                                      },
+                                                      {
+                                                          "href":  "https://www.jpn.gov.my/dasar-privasi/",
+                                                          "text":  "Dasar Privasi"
+                                                      }
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://www.jpn.gov.my/",
+                                          "status":  200,
+                                          "title":  "Portal Jabatan Pendaftaran Negara â€“ Rakyat Di Hati JPN",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  4,
+                                          "h2_first5":  [
+                                                            "Pengumuman Terkini",
+                                                            "Galeri Foto",
+                                                            "Video",
+                                                            "Dasar Privasi"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  5494,
+                                          "raw_html_chars":  304188,
+                                          "script_tags":  26,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "ðŸ‡²ðŸ‡¾ Portal Rasmi Kerajaan Malaysia Kenal pasti begini v ðŸ› Pautan portal rasmi berakhir dengan .gov.my Sekiranya pautan tidak berakhir dengan .gov.my, segera t",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  178,
+                                          "summary_input_chars":  1604
+                                      },
+                                      {
+                                          "url":  "https://www.jpn.gov.my/en/services/death/application-to-correct-information-under-section-272-in-the-birth-certificate-for-clerical-error-peninsular/",
+                                          "status":  200,
+                                          "title":  "Application to Correct Information Under Section 27(2) in the Death Certificate for Clerical Error (Peninsular) â€“ Portal Jabatan Pendaftaran Negara",
+                                          "h1":  [
+                                                     "Application to Correct Information Under Section 27(2) in the Death Certificate for Clerical Error (Peninsular)"
+                                                 ],
+                                          "h2_count":  1,
+                                          "h2_first5":  [
+                                                            "Privacy Policy"
+                                                        ],
+                                          "h3_count":  5,
+                                          "raw_text_chars":  4918,
+                                          "raw_html_chars":  245355,
+                                          "script_tags":  20,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "ðŸ‡²ðŸ‡¾ Official Malaysia Government Website Here\u0027s how you know v ðŸ› Official Government website ending with .gov.my If the link does not end with .gov.my, exit t",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  466,
+                                          "summary_input_chars":  1773
+                                      },
+                                      {
+                                          "url":  "https://www.jpn.gov.my/en/corporate/chief-digital-officer-cdo/",
+                                          "status":  200,
+                                          "title":  "Chief Digital Officer (CDO) â€“ Portal Jabatan Pendaftaran Negara",
+                                          "h1":  [
+                                                     "Chief Digital Officer (CDO)"
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "Chief Digital Officer (CDO)",
+                                                            "Privacy Policy"
+                                                        ],
+                                          "h3_count":  1,
+                                          "raw_text_chars":  3479,
+                                          "raw_html_chars":  238949,
+                                          "script_tags":  17,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "ðŸ‡²ðŸ‡¾ Official Malaysia Government Website Here\u0027s how you know v ðŸ› Official Government website ending with .gov.my If the link does not end with .gov.my, exit t",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  241,
+                                          "summary_input_chars":  1633
+                                      },
+                                      {
+                                          "url":  "https://www.jpn.gov.my/direktori-cawangan-pejabat/daerah-kulim/",
+                                          "status":  200,
+                                          "title":  "Daerah Kulim â€“ Portal Jabatan Pendaftaran Negara",
+                                          "h1":  [
+                                                     "Daerah Kulim"
+                                                 ],
+                                          "h2_count":  1,
+                                          "h2_first5":  [
+                                                            "Dasar Privasi"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  1594,
+                                          "raw_html_chars":  237156,
+                                          "script_tags":  16,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "ðŸ‡²ðŸ‡¾ Portal Rasmi Kerajaan Malaysia Kenal pasti begini v ðŸ› Pautan portal rasmi berakhir dengan .gov.my Sekiranya pautan tidak berakhir dengan .gov.my, segera t",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  181,
+                                          "summary_input_chars":  1574
+                                      },
+                                      {
+                                          "url":  "https://www.jpn.gov.my/pengumuman/makluman-penutupan-sementara-jpn-daerah-kulai-berikutan-kerja-kerja-penyelenggaraan-oleh-pihak-tnb/",
+                                          "status":  200,
+                                          "title":  "Makluman Penutupan Sementara JPN Daerah Kulai Berikutan Kerja-Kerja Penyelenggaraan Oleh Pihak TNB â€“ Portal Jabatan Pendaftaran Negara",
+                                          "h1":  [
+                                                     "Makluman Penutupan Sementara JPN Daerah Kulai Berikutan Kerja-Kerja Penyelenggaraan Oleh Pihak TNB"
+                                                 ],
+                                          "h2_count":  1,
+                                          "h2_first5":  [
+                                                            "Dasar Privasi"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  3691,
+                                          "raw_html_chars":  238322,
+                                          "script_tags":  17,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "ðŸ‡²ðŸ‡¾ Portal Rasmi Kerajaan Malaysia Kenal pasti begini v ðŸ› Pautan portal rasmi berakhir dengan .gov.my Sekiranya pautan tidak berakhir dengan .gov.my, segera t",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  423,
+                                          "summary_input_chars":  1746
+                                      }
+                                  ],
+                      "estimates":  {
+                                        "avg_index_entry_chars":  298,
+                                        "index_total_chars":  295318,
+                                        "index_total_tokens_chars_div_4":  73830,
+                                        "avg_summary_input_chars":  1666,
+                                        "summary_input_tokens_total":  610952,
+                                        "summary_output_tokens_total":  99100
+                                    },
+                      "sample_urls_from_sitemap":  [
+                                                       "https://www.jpn.gov.my/sample-page/",
+                                                       "https://www.jpn.gov.my/",
+                                                       "https://www.jpn.gov.my/korporat/",
+                                                       "https://www.jpn.gov.my/perkhidmatan/",
+                                                       "https://www.jpn.gov.my/informasi/"
+                                                   ]
+                  },
+                  {
+                      "host":  "imi.gov.my",
+                      "base":  "https://www.imi.gov.my",
+                      "robots":  {
+                                     "url":  "https://www.imi.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://www.imi.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+
+                                                ]
+                                 },
+                      "tried":  [
+                                    {
+                                        "url":  "https://imi.gov.my/robots.txt",
+                                        "status":  0,
+                                        "error":  "ENOTFOUND"
+                                    }
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://www.imi.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  44
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-post-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  7
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-page-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  132
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-elementskit_content-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  6
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-elementskit_template-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  3
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-keratan-akhbar-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  722
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-pengumuman-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  101
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-tender_dan_sebutharg-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  33
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-pekeliling-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  5
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-makluman_ticker-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_bkpjim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_bvpp-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_bpajim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_bpdtjim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_bkejim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_pasca_covid-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  16
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq-umum-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-hebahan_warga-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  86
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_brjim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_rtkjim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faqs_liberalisasi_vi-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faqs_pas_lawatan_gra-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faq_mdacjim-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-posts-faqs_repatriasi_mig-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-taxonomies-category-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  6
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-taxonomies-post_format-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-taxonomies-tahun-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  6
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-taxonomies-pekeliling_categories-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  3
+                                            },
+                                            {
+                                                "url":  "https://www.imi.gov.my/wp-sitemap-users-1.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  12
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  28,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+                                                   "wp-sitemap-posts-keratan-akhbar-1.xml":  722,
+                                                   "wp-sitemap-posts-page-1.xml":  132,
+                                                   "wp-sitemap-posts-pengumuman-1.xml":  101,
+                                                   "wp-sitemap-posts-hebahan_warga-1.xml":  86,
+                                                   "wp-sitemap-posts-tender_dan_sebutharg-1.xml":  33,
+                                                   "wp-sitemap-posts-faq_pasca_covid-1.xml":  16,
+                                                   "wp-sitemap-users-1.xml":  12,
+                                                   "wp-sitemap-posts-post-1.xml":  7
+                                               },
+                      "url_count":  1157,
+                      "lastmod":  {
+                                      "with_lastmod":  0,
+                                      "share":  0,
+                                      "newest":  null,
+                                      "oldest":  null,
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  0,
+                                      "changed_last_365d":  0
+                                  },
+                      "langs_by_first_path_segment":  {
+                                                          "none(default)":  1157
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+                                                      {
+                                                          "href":  "https://www.imi.gov.my/wp-content/uploads/2025/02/TermaSyaratESP.pdf",
+                                                          "text":  "Klik Disini Untuk Terma dan Syarat"
+                                                      }
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://www.imi.gov.my/",
+                                          "status":  200,
+                                          "title":  "Jabatan Imigresen Malaysia",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  4,
+                                          "h2_first5":  [
+                                                            "JABATAN IMIGRESEN MALAYSIA",
+                                                            "PROGRAM SEMARAK ROHANI \u0026 PENGHAYATAN INTEGRITI 2026",
+                                                            "PEMAKLUMAN KEMUDAHAN VISA BAGI WARGANEGARA INDIA",
+                                                            "PERUBAHAN DASAR MULTIPLE ENTRY VISA (MEV)"
+                                                        ],
+                                          "h3_count":  21,
+                                          "raw_text_chars":  2165,
+                                          "raw_html_chars":  151427,
+                                          "script_tags":  16,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "SELAMAT DATANG KE PAUTAN PINTAS PORTAL RASMI JABATAN IMIGRESEN MALAYSIA Official Portal Immigration Department of Malaysia www.imi.gov.my Sila klik pautan di ba",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  269,
+                                          "summary_input_chars":  1695
+                                      },
+                                      {
+                                          "url":  "https://www.imi.gov.my/index.php/2018/01/21/mesyuarat-agung-puspanita-bm/",
+                                          "status":  200,
+                                          "title":  "Mesyuarat Agung PUSPANITA â€“ Jabatan Imigresen Malaysia",
+                                          "h1":  [
+                                                     "F.A.Q",
+                                                     "Hubungi Kami",
+                                                     "SISPAA",
+                                                     "Mesyuarat Agung PUSPANITA"
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "Mesyuarat Agung PUSPANITA",
+                                                            "Ibu Pejabat Jabatan Imigresen Malaysia (Kementerian Dalam Negeri)"
+                                                        ],
+                                          "h3_count":  1,
+                                          "raw_text_chars":  9358,
+                                          "raw_html_chars":  252908,
+                                          "script_tags":  18,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "MYHRMIS Mobile MYHRMIS Mobile splwpk-electronic-archive splwpk-publicising splwpk-w3c Feedback Form Carian Laman Carian Laman splwpk-boradcast splwpk-about-us s",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  270,
+                                          "summary_input_chars":  1697
+                                      },
+                                      {
+                                          "url":  "https://www.imi.gov.my/index.php/keratan-akhbar/pegawai-anggota-di-pintu-masuk-digabung-satu-agensi/",
+                                          "status":  200,
+                                          "title":  "Pegawai, anggota di pintu masuk digabung satu agensi â€“ Jabatan Imigresen Malaysia",
+                                          "h1":  [
+                                                     "F.A.Q",
+                                                     "Hubungi Kami",
+                                                     "SISPAA"
+                                                 ],
+                                          "h2_count":  3,
+                                          "h2_first5":  [
+                                                            "KERATAN AKHBAR",
+                                                            "Maklumat Keratan Akhbar",
+                                                            "Ibu Pejabat Jabatan Imigresen Malaysia (Kementerian Dalam Negeri)"
+                                                        ],
+                                          "h3_count":  1,
+                                          "raw_text_chars":  9396,
+                                          "raw_html_chars":  221189,
+                                          "script_tags":  18,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "MYHRMIS Mobile MYHRMIS Mobile splwpk-electronic-archive splwpk-publicising splwpk-w3c Feedback Form Carian Laman Carian Laman splwpk-boradcast splwpk-about-us s",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  339,
+                                          "summary_input_chars":  1711
+                                      },
+                                      {
+                                          "url":  "https://www.imi.gov.my/index.php/keratan-akhbar/warga-asing-bersidai-elak-pemeriksaan-masuk-di-klia/",
+                                          "status":  200,
+                                          "title":  "Warga asing â€˜bersidaiâ€™ elak pemeriksaan masuk di KLIA â€“ Jabatan Imigresen Malaysia",
+                                          "h1":  [
+                                                     "F.A.Q",
+                                                     "Hubungi Kami",
+                                                     "SISPAA"
+                                                 ],
+                                          "h2_count":  3,
+                                          "h2_first5":  [
+                                                            "KERATAN AKHBAR",
+                                                            "Maklumat Keratan Akhbar",
+                                                            "Ibu Pejabat Jabatan Imigresen Malaysia (Kementerian Dalam Negeri)"
+                                                        ],
+                                          "h3_count":  1,
+                                          "raw_text_chars":  9395,
+                                          "raw_html_chars":  220996,
+                                          "script_tags":  18,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "MYHRMIS Mobile MYHRMIS Mobile splwpk-electronic-archive splwpk-publicising splwpk-w3c Feedback Form Carian Laman Carian Laman splwpk-boradcast splwpk-about-us s",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  340,
+                                          "summary_input_chars":  1712
+                                      },
+                                      {
+                                          "url":  "https://www.imi.gov.my/index.php/keratan-akhbar/about-140-foreigners-denied-entry-every-day/",
+                                          "status":  200,
+                                          "title":  "About 140 foreigners denied entry every day â€“ Jabatan Imigresen Malaysia",
+                                          "h1":  [
+                                                     "F.A.Q",
+                                                     "Hubungi Kami",
+                                                     "SISPAA"
+                                                 ],
+                                          "h2_count":  3,
+                                          "h2_first5":  [
+                                                            "KERATAN AKHBAR",
+                                                            "Maklumat Keratan Akhbar",
+                                                            "Ibu Pejabat Jabatan Imigresen Malaysia (Kementerian Dalam Negeri)"
+                                                        ],
+                                          "h3_count":  1,
+                                          "raw_text_chars":  9380,
+                                          "raw_html_chars":  220851,
+                                          "script_tags":  18,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "MYHRMIS Mobile MYHRMIS Mobile splwpk-electronic-archive splwpk-publicising splwpk-w3c Feedback Form Carian Laman Carian Laman splwpk-boradcast splwpk-about-us s",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  322,
+                                          "summary_input_chars":  1702
+                                      }
+                                  ],
+                      "estimates":  {
+                                        "avg_index_entry_chars":  308,
+                                        "index_total_chars":  356356,
+                                        "index_total_tokens_chars_div_4":  89089,
+                                        "avg_summary_input_chars":  1703,
+                                        "summary_input_tokens_total":  723993,
+                                        "summary_output_tokens_total":  115700
+                                    },
+                      "sample_urls_from_sitemap":  [
+                                                       "https://www.imi.gov.my/index.php/2018/01/21/mesyuarat-agung-puspanita-bm/",
+                                                       "https://www.imi.gov.my/index.php/2018/01/11/perhimpunan-bulanan-kdn-11-januari-2018/",
+                                                       "https://www.imi.gov.my/index.php/2018/01/09/perhimpunan-bulanan-jim-januari-bm/",
+                                                       "https://www.imi.gov.my/index.php/2022/07/14/lawatan-dari-jabatan-pengangkutan-jalan-jpj-8-januari-2018/",
+                                                       "https://www.imi.gov.my/index.php/2022/07/26/sambutan-hari-imigresen-2021/"
+                                                   ]
+                  },
+                  {
+                      "host":  "jpj.gov.my",
+                      "base":  "https://www.jpj.gov.my",
+                      "robots":  {
+                                     "url":  "https://www.jpj.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://www.jpj.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+                                                           "https://www.jpj.gov.my/sitemap.xml",
+                                                           "https://www.jpj.gov.my/sitemap.rss"
+                                                       ],
+                                     "groups":  [
+                                                    {
+                                                        "agents":  [
+                                                                       "*"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/wp-admin/"
+                                                                     ],
+                                                        "allow":  [
+                                                                      "/wp-admin/admin-ajax.php"
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    }
+                                                ]
+                                 },
+                      "tried":  [
+                                    {
+                                        "url":  "https://jpj.gov.my/robots.txt",
+                                        "status":  0,
+                                        "error":  "ENOTFOUND"
+                                    }
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://www.jpj.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  9
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/sitemap.rss",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "final":  "https://www.jpj.gov.my/sitemap.xml",
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  9
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "final":  "https://www.jpj.gov.my/sitemap.xml",
+                                                "xml":  true,
+                                                "index":  true,
+                                                "entries":  9
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/post-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  14
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/page-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  519
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/accordions-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  22
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/elementskit_content-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  5
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/3d-flip-book-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  34
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/mastermega_content-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  3
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/post-archive-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  1
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/category-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  5
+                                            },
+                                            {
+                                                "url":  "https://www.jpj.gov.my/language-sitemap.xml",
+                                                "from":  "child",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  9,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+                                                   "page-sitemap.xml":  519,
+                                                   "3d-flip-book-sitemap.xml":  34,
+                                                   "accordions-sitemap.xml":  22,
+                                                   "post-sitemap.xml":  14,
+                                                   "elementskit_content-sitemap.xml":  5,
+                                                   "category-sitemap.xml":  5,
+                                                   "mastermega_content-sitemap.xml":  3,
+                                                   "post-archive-sitemap.xml":  1
+                                               },
+                      "url_count":  604,
+                      "lastmod":  {
+                                      "with_lastmod":  604,
+                                      "share":  1,
+                                      "newest":  "2026-11-25",
+                                      "oldest":  "1970-01-01",
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  10,
+                                      "changed_last_365d":  96
+                                  },
+                      "langs_by_first_path_segment":  {
+                                                          "none(default)":  362,
+                                                          "en":  242
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+                                                      {
+                                                          "href":  "https://www.jpj.gov.my/maklumat-korporat-3/bahagian/bahagian-keselamatan-jalan-raya/",
+                                                          "text":  "Bahagian Keselamatan Jalan Raya"
+                                                      }
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://www.jpj.gov.my/",
+                                          "status":  200,
+                                          "title":  "Landing Page - Portal Rasmi JPJ",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  1835,
+                                          "raw_html_chars":  335536,
+                                          "script_tags":  73,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "ENG BM Portal Rakan Strategik MySIKAP Portal Rasmi JPJ Portal Orang Awam MySIKAP Portal JPJ eBid Aplikasi JPJvBID Portal Kakitangan JPJ Aplikasi MyJPJ Aplikasi ",
+                                          "content_in_raw_html":  0,
+                                          "index_entry_chars":  97,
+                                          "summary_input_chars":  1531
+                                      },
+                                      {
+                                          "url":  "https://www.jpj.gov.my/sistem-perantara-berdaftar-spb/",
+                                          "status":  200,
+                                          "title":  "SISTEM PERANTARA BERDAFTAR (SPB) - Portal Rasmi JPJ",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  5,
+                                          "h2_first5":  [
+                                                            "SISTEM PERANTARA BERDAFTAR (SPB)",
+                                                            "Hubungi Kami",
+                                                            "Ikuti Kami di Media Sosial",
+                                                            "Jumlah Pengunjung",
+                                                            "Pengiktirafan"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  4714,
+                                          "raw_html_chars":  387645,
+                                          "script_tags":  68,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Skip to content Search BM EN Portal Rasmi JABATAN PENGANGKUTAN JALAN MALAYSIA Laman Utama Maklumat Korporat Perutusan Ketua Pengarah Sejarah JPJ Visi Misi Objek",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  262,
+                                          "summary_input_chars":  1655
+                                      },
+                                      {
+                                          "url":  "https://www.jpj.gov.my/pusat-media-3/soalan-lazim/soalan-lazim-teknikal/",
+                                          "status":  200,
+                                          "title":  "Soalan Lazim Teknikal - Portal Rasmi JPJ",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  5,
+                                          "h2_first5":  [
+                                                            "Soalan Lazim (Teknikal)",
+                                                            "Hubungi Kami",
+                                                            "Ikuti Kami di Media Sosial",
+                                                            "Jumlah Pengunjung",
+                                                            "Pengiktirafan"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  8157,
+                                          "raw_html_chars":  405832,
+                                          "script_tags":  73,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Skip to content Search BM EN Portal Rasmi JABATAN PENGANGKUTAN JALAN MALAYSIA Laman Utama Maklumat Korporat Perutusan Ketua Pengarah Sejarah JPJ Visi Misi Objek",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  260,
+                                          "summary_input_chars":  1635
+                                      },
+                                      {
+                                          "url":  "https://www.jpj.gov.my/dasar-privasi/",
+                                          "status":  200,
+                                          "title":  "Dasar Privasi - Portal Rasmi JPJ",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  5,
+                                          "h2_first5":  [
+                                                            "Dasar Privasi",
+                                                            "Hubungi Kami",
+                                                            "Ikuti Kami di Media Sosial",
+                                                            "Jumlah Pengunjung",
+                                                            "Pengiktirafan"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  6342,
+                                          "raw_html_chars":  377804,
+                                          "script_tags":  67,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Skip to content Search BM EN Portal Rasmi JABATAN PENGANGKUTAN JALAN MALAYSIA Laman Utama Maklumat Korporat Perutusan Ketua Pengarah Sejarah JPJ Visi Misi Objek",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  207,
+                                          "summary_input_chars":  1617
+                                      },
+                                      {
+                                          "url":  "https://www.jpj.gov.my/en/melaka-ngv-workshops/",
+                                          "status":  200,
+                                          "title":  "Melaka NGV Workshops - Portal Rasmi JPJ",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  5,
+                                          "h2_first5":  [
+                                                            "List Of Workshops",
+                                                            "Contact Information",
+                                                            "Follow Us on Social Media",
+                                                            "Visitor Info",
+                                                            "Recognitions"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  4461,
+                                          "raw_html_chars":  392217,
+                                          "script_tags":  74,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Skip to content Search BM EN Official Portal Road Transport Department Malaysia Laman Utama Maklumat Korporat Perutusan Ketua Pengarah Sejarah JPJ Visi Misi Obj",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  228,
+                                          "summary_input_chars":  1628
+                                      }
+                                  ],
+                      "estimates":  {
+                                        "avg_index_entry_chars":  211,
+                                        "index_total_chars":  127444,
+                                        "index_total_tokens_chars_div_4":  31861,
+                                        "avg_summary_input_chars":  1613,
+                                        "summary_input_tokens_total":  364363,
+                                        "summary_output_tokens_total":  60400
+                                    },
+                      "sample_urls_from_sitemap":  [
+                                                       "https://www.jpj.gov.my/sistem-perantara-berdaftar-spb/",
+                                                       "https://www.jpj.gov.my/permohonan-subsidi-petrol-ron95-budi95-untuk-warganegara-malaysia-yang-mempunyai-lesen-memandu-singapura-lms/",
+                                                       "https://www.jpj.gov.my/bagaimana-jika-masalah-berkaitan-mydigital-id-masih-berterusan/",
+                                                       "https://www.jpj.gov.my/bagaimana-cara-memasang-semula-aplikasi-myjpj-bagi-pengguna-iphone-ios/",
+                                                       "https://www.jpj.gov.my/bagaimana-cara-memasang-semula-aplikasi-myjpj-bagi-pengguna-android/"
+                                                   ]
+                  },
+                  {
+                      "host":  "perkeso.gov.my",
+                      "base":  "https://perkeso.gov.my",
+                      "robots":  {
+                                     "url":  "https://perkeso.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://perkeso.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+                                                    {
+                                                        "agents":  [
+                                                                       "*"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/administrator/",
+                                                                         "/bin/",
+                                                                         "/cache/",
+                                                                         "/cli/",
+                                                                         "/components/",
+                                                                         "/includes/",
+                                                                         "/installation/",
+                                                                         "/language/",
+                                                                         "/layouts/",
+                                                                         "/libraries/",
+                                                                         "/logs/",
+                                                                         "/modules/",
+                                                                         "/plugins/",
+                                                                         "/tmp/",
+                                                                         "/en/component/finder/",
+                                                                         "/component/finder/",
+                                                                         "/*search.html?q=",
+                                                                         "/en/component/finder/search.html"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    }
+                                                ]
+                                 },
+                      "tried":  [
+
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://perkeso.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  500
+                                            },
+                                            {
+                                                "url":  "https://perkeso.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://perkeso.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  0,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+                                                   "sitemap.xml":  500
+                                               },
+                      "url_count":  500,
+                      "lastmod":  {
+                                      "with_lastmod":  500,
+                                      "share":  1,
+                                      "newest":  "2026-08-19",
+                                      "oldest":  "2019-08-15",
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  0,
+                                      "changed_last_365d":  305
+                                  },
+                      "langs_by_first_path_segment":  {
+                                                          "none(default)":  402,
+                                                          "en":  98
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+                                                      {
+                                                          "href":  "/mengenai-kami/maklumat-korporat/prinsip-perlindungan-keselamatan-sosial.html",
+                                                          "text":  "Prinsip Perlindungan Keselamatan Sosial"
+                                                      },
+                                                      {
+                                                          "href":  "/mengenai-kami/pautan-berkaitan/jemaah-rayuan-keselamatan-sosial.html",
+                                                          "text":  "Jemaah Rayuan Keselamatan Sosial"
+                                                      },
+                                                      {
+                                                          "href":  "/ejen-keselamatan-sosial-pekerjaan-sendiri.html",
+                                                          "text":  "Ejen Keselamatan Sosial Pekerjaan Sendiri"
+                                                      },
+                                                      {
+                                                          "href":  "/senarai-penamatan-ejen-keselamatan-sosial-pekerjaan-sendiri.html",
+                                                          "text":  "Senarai Penamatan Ejen Keselamatan Sosial Pekerjaan Sendiri"
+                                                      },
+                                                      {
+                                                          "href":  "/mengenai-kami/maklumat-korporat/prinsip-perlindungan-keselamatan-sosial.html",
+                                                          "text":  "Prinsip Perlindungan Keselamatan Sosial"
+                                                      },
+                                                      {
+                                                          "href":  "/mengenai-kami/pautan-berkaitan/jemaah-rayuan-keselamatan-sosial.html",
+                                                          "text":  "Jemaah Rayuan Keselamatan Sosial"
+                                                      }
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://perkeso.gov.my/",
+                                          "status":  200,
+                                          "title":  "Pertubuhan Keselamatan Sosial (PERKESO)",
+                                          "h1":  [
+                                                     "Terkini",
+                                                     "Kategori Pencarum",
+                                                     "Perkhidmatan Atas Talian",
+                                                     "Untuk Majikan",
+                                                     "Untuk Pekerja \u0026 Pekerjaan Sendiri",
+                                                     "Ketahui Dunia Keselamatan Sosial Anda",
+                                                     "Muat turun aplikasi Prihatin",
+                                                     "Pertubuhan Keselamatan Sosial (PERKESO)",
+                                                     "LINDUNG",
+                                                     "Online Services",
+                                                     "Policies"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  21,
+                                          "raw_text_chars":  12540,
+                                          "raw_html_chars":  352327,
+                                          "script_tags":  30,
+                                          "platform_signals":  [
+                                                                   "joomla"
+                                                               ],
+                                          "first_text":  "Accessibility Tools Invert colors Monochrome Dark contrast Light contrast Low saturation High saturation Highlight links Highlight headings Screen reader Read m",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  112,
+                                          "summary_input_chars":  1777
+                                      },
+                                      {
+                                          "url":  "https://www.perkeso.gov.my/perkhidmatan-kami/perlindungan/pekerjaan-sendiri.html",
+                                          "status":  200,
+                                          "title":  "Skim Keselamatan Sosial Pekerjaan Sendiri",
+                                          "h1":  [
+                                                     "Pekerjaan Sendiri (LINDUNG KENDIRI)",
+                                                     "Perlindungan Keselamatan Sosial Untuk Individu Menjalankan Pekerjaan Sendiri (LINDUNG KENDIRI)",
+                                                     "Sektor Pekerjaan Sendiri",
+                                                     "Kelayakan",
+                                                     "Dokumen Yang Diperlukan",
+                                                     "Perlindungan Sosial Pekerjaan Sendiri (LINDUNG KENDIRI)",
+                                                     "Pelan Caruman",
+                                                     "Muat turun aplikasi Prihatin untuk mendaftar di bawah Skim Pekerjaan Sendiri (LINDUNG KENDIRI) dan uruskan pelan caruman anda.",
+                                                     "Pendaftaran \u0026 pembayaran juga boleh dilakukan melalui Web Prihatin",
+                                                     "Info Berkaitan",
+                                                     "Muat-turun Risalah",
+                                                     "Pertubuhan Keselamatan Sosial (PERKESO)",
+                                                     "LINDUNG",
+                                                     "Online Services",
+                                                     "Policies"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  16378,
+                                          "raw_html_chars":  194220,
+                                          "script_tags":  27,
+                                          "platform_signals":  [
+                                                                   "joomla"
+                                                               ],
+                                          "first_text":  "Accessibility Tools Invert colors Monochrome Dark contrast Light contrast Low saturation High saturation Highlight links Highlight headings Screen reader Read m",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  199,
+                                          "summary_input_chars":  2101
+                                      },
+                                      {
+                                          "url":  "https://www.perkeso.gov.my/pemerkasa/pengekalan-pekerjaan-dan-insentif-penggajian.html",
+                                          "status":  200,
+                                          "title":  "Pengekalan Pekerjaan \u0026 Insentif Penggajian",
+                                          "h1":  [
+                                                     ".",
+                                                     "Pengekalan Pekerjaan \u0026 Insentif Penggajian",
+                                                     "Pertubuhan Keselamatan Sosial (PERKESO)",
+                                                     "LINDUNG",
+                                                     "Online Services",
+                                                     "Policies"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  9949,
+                                          "raw_html_chars":  168987,
+                                          "script_tags":  27,
+                                          "platform_signals":  [
+                                                                   "joomla"
+                                                               ],
+                                          "first_text":  "Accessibility Tools Invert colors Monochrome Dark contrast Light contrast Low saturation High saturation Highlight links Highlight headings Screen reader Read m",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  172,
+                                          "summary_input_chars":  1659
+                                      },
+                                      {
+                                          "url":  "https://www.perkeso.gov.my/en/our-services/other-services/belanjawan-2023.html",
+                                          "status":  200,
+                                          "title":  "Belanjawan 2026",
+                                          "h1":  [
+                                                     "Belanjawan 2026",
+                                                     "Pertubuhan Keselamatan Sosial (PERKESO)",
+                                                     "LINDUNG",
+                                                     "Online Services",
+                                                     "Policies"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  10216,
+                                          "raw_html_chars":  171674,
+                                          "script_tags":  27,
+                                          "platform_signals":  [
+                                                                   "joomla"
+                                                               ],
+                                          "first_text":  "Accessibility Tools Invert colors Monochrome Dark contrast Light contrast Low saturation High saturation Highlight links Highlight headings Screen reader Read m",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  151,
+                                          "summary_input_chars":  1603
+                                      },
+                                      {
+                                          "url":  "https://www.perkeso.gov.my/en/e-penyertaan/polisi-e-penyertaan.html",
+                                          "status":  200,
+                                          "title":  "Policy e-Participation",
+                                          "h1":  [
+                                                     "e-PARTICIPATION",
+                                                     "Policy",
+                                                     "Pertubuhan Keselamatan Sosial (PERKESO)",
+                                                     "LINDUNG",
+                                                     "Online Services",
+                                                     "Policies"
+                                                 ],
+                                          "h2_count":  0,
+                                          "h2_first5":  [
+
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  12423,
+                                          "raw_html_chars":  172624,
+                                          "script_tags":  27,
+                                          "platform_signals":  [
+                                                                   "joomla"
+                                                               ],
+                                          "first_text":  "Accessibility Tools Invert colors Monochrome Dark contrast Light contrast Low saturation High saturation Highlight links Highlight headings Screen reader Read m",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  147,
+                                          "summary_input_chars":  1617
+                                      }
+                                  ],
+                      "estimates":  {
+                                        "avg_index_entry_chars":  156,
+                                        "index_total_chars":  78000,
+                                        "index_total_tokens_chars_div_4":  19500,
+                                        "avg_summary_input_chars":  1751,
+                                        "summary_input_tokens_total":  318875,
+                                        "summary_output_tokens_total":  50000
+                                    },
+                      "sample_urls_from_sitemap":  [
+                                                       "https://www.perkeso.gov.my/",
+                                                       "https://www.perkeso.gov.my/en/",
+                                                       "https://www.perkeso.gov.my/perkhidmatan-kami/perlindungan/skim-bencana-pekerjaan.html",
+                                                       "https://www.perkeso.gov.my/perkhidmatan-kami/perlindungan/skim-keilatan.html",
+                                                       "https://www.perkeso.gov.my/perkhidmatan-kami/perlindungan/pekerja-bermajikan.html"
+                                                   ]
+                  },
+                  {
+                      "host":  "sara.gov.my",
+                      "base":  "https://sara.gov.my",
+                      "robots":  {
+                                     "url":  "https://sara.gov.my/robots.txt",
+                                     "status":  404,
+                                     "final":  "https://sara.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+
+                                                ]
+                                 },
+                      "tried":  [
+
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://sara.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://sara.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://sara.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  0,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+
+                                               },
+                      "url_count":  0,
+                      "lastmod":  {
+                                      "with_lastmod":  0,
+                                      "share":  null,
+                                      "newest":  null,
+                                      "oldest":  null,
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  0,
+                                      "changed_last_365d":  0
+                                  },
+                      "langs_by_first_path_segment":  {
+
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://sara.gov.my/",
+                                          "status":  200,
+                                          "title":  "Sumbangan Asas Rahmah (SARA)",
+                                          "h1":  [
+                                                     "SARA Bulanan dan SARA Untuk Semua"
+                                                 ],
+                                          "h2_count":  4,
+                                          "h2_first5":  [
+                                                            "15 Kategori Barangan yang Diluluskan",
+                                                            "Langkah-Langkah Membeli Barangan",
+                                                            "Ketahui Cara Membelanja dengan MyKad - Tonton Video Panduan!",
+                                                            "Pautan Tambahan"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  7587,
+                                          "raw_html_chars":  91225,
+                                          "script_tags":  9,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "SARA Bulanan dan SARA Untuk Semua SARA Bulanan 2026 akan bermula pada 9 Januari 2026 untuk 5 juta penerima Isi Rumah dan Warga Emas . Ini diikuti dengan 3.1 jut",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  278,
+                                          "summary_input_chars":  1708
+                                      },
+                                      {
+                                          "url":  "https://sara.gov.my/en/home.html",
+                                          "status":  200,
+                                          "title":  "Sumbangan Asas Rahmah (SARA)",
+                                          "h1":  [
+                                                     "SARA Bulanan and SARA Untuk Semua"
+                                                 ],
+                                          "h2_count":  4,
+                                          "h2_first5":  [
+                                                            "15 Approved Product Categories",
+                                                            "Steps To Make Your Purchase",
+                                                            "Learn How to Shop with MyKad - Watch the Video Guide!",
+                                                            "Additional Links"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  7500,
+                                          "raw_html_chars":  91601,
+                                          "script_tags":  9,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "SARA Bulanan and SARA Untuk Semua The SARA Bulanan 2026 disbursement will start on 9 January 2026 for 5 million low-income Household and Senior Citizens recipie",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  273,
+                                          "summary_input_chars":  1691
+                                      }
+                                  ],
+                      "estimates":  null,
+                      "sample_urls_from_sitemap":  [
+
+                                                   ]
+                  },
+                  {
+                      "host":  "malaysia.gov.my",
+                      "base":  "https://www.malaysia.gov.my",
+                      "robots":  {
+                                     "url":  "https://www.malaysia.gov.my/robots.txt",
+                                     "status":  200,
+                                     "final":  "https://www.malaysia.gov.my/robots.txt",
+                                     "sitemap_lines":  [
+
+                                                       ],
+                                     "groups":  [
+                                                    {
+                                                        "agents":  [
+                                                                       "*"
+                                                                   ],
+                                                        "disallow":  [
+                                                                         "/portal",
+                                                                         "/portal-protected",
+                                                                         "/service-protected"
+                                                                     ],
+                                                        "allow":  [
+
+                                                                  ],
+                                                        "crawl_delay":  null
+                                                    }
+                                                ]
+                                 },
+                      "tried":  [
+                                    {
+                                        "url":  "https://malaysia.gov.my/robots.txt",
+                                        "status":  0,
+                                        "error":  "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+                                    }
+                                ],
+                      "sitemap_files":  [
+                                            {
+                                                "url":  "https://www.malaysia.gov.my/sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  200,
+                                                "xml":  true,
+                                                "index":  false,
+                                                "entries":  2315
+                                            },
+                                            {
+                                                "url":  "https://www.malaysia.gov.my/sitemap_index.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            },
+                                            {
+                                                "url":  "https://www.malaysia.gov.my/wp-sitemap.xml",
+                                                "from":  "candidate",
+                                                "status":  404,
+                                                "xml":  false
+                                            }
+                                        ],
+                      "child_sitemaps_unique_fetched":  0,
+                      "child_cap":  40,
+                      "urls_by_sitemap_file":  {
+                                                   "sitemap.xml":  2307
+                                               },
+                      "url_count":  2307,
+                      "lastmod":  {
+                                      "with_lastmod":  2307,
+                                      "share":  1,
+                                      "newest":  "2026-11-13",
+                                      "oldest":  "2026-01-15",
+                                      "changed_last_7d":  0,
+                                      "changed_last_30d":  2274,
+                                      "changed_last_365d":  2307
+                                  },
+                      "langs_by_first_path_segment":  {
+                                                          "none(default)":  1,
+                                                          "ms":  1154,
+                                                          "en":  1152
+                                                      },
+                      "urls_with_hreflang_alternates":  0,
+                      "legal_links_on_homepage":  [
+                                                      {
+                                                          "href":  "/my/policy/dasar-keselamatan",
+                                                          "text":  "Dasar Keselamatan"
+                                                      },
+                                                      {
+                                                          "href":  "/my/policy/dasar-privasi",
+                                                          "text":  "Dasar Privasi"
+                                                      },
+                                                      {
+                                                          "href":  "/my/policy/penafian",
+                                                          "text":  "Penafian"
+                                                      },
+                                                      {
+                                                          "href":  "/my/policy/notis-hak-cipta",
+                                                          "text":  "Notis Hak Cipta"
+                                                      },
+                                                      {
+                                                          "href":  "https://protecthealth.com.my/skimperubatanmadani-ms/",
+                                                          "text":  "Semak rawatan yang tidak termasuk di dalam skim ini"
+                                                      }
+                                                  ],
+                      "samples":  [
+                                      {
+                                          "url":  "https://www.malaysia.gov.my/",
+                                          "final":  "https://www.malaysia.gov.my/my",
+                                          "status":  200,
+                                          "title":  "MyGovernment - Portal Rasmi Kerajaan Malaysia",
+                                          "h1":  [
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "E-Penyertaan"
+                                                 ],
+                                          "h2_count":  6,
+                                          "h2_first5":  [
+                                                            "Apa yang anda cari?",
+                                                            "Apa yang anda cari?",
+                                                            "Adakah Portal ini Membantu Anda?",
+                                                            "Topik Popular",
+                                                            "Siapa Anda?"
+                                                        ],
+                                          "h3_count":  26,
+                                          "raw_text_chars":  16825,
+                                          "raw_html_chars":  647863,
+                                          "script_tags":  72,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log Masuk Apa yang anda cari? Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log ",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  278,
+                                          "summary_input_chars":  2127
+                                      },
+                                      {
+                                          "url":  "https://www.malaysia.gov.my",
+                                          "final":  "https://www.malaysia.gov.my/my",
+                                          "status":  200,
+                                          "title":  "MyGovernment - Portal Rasmi Kerajaan Malaysia",
+                                          "h1":  [
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "Perkhidmatan Digital Kerajaan",
+                                                     "E-Penyertaan"
+                                                 ],
+                                          "h2_count":  6,
+                                          "h2_first5":  [
+                                                            "Apa yang anda cari?",
+                                                            "Apa yang anda cari?",
+                                                            "Adakah Portal ini Membantu Anda?",
+                                                            "Siapa Anda?",
+                                                            "Topik Popular"
+                                                        ],
+                                          "h3_count":  26,
+                                          "raw_text_chars":  16825,
+                                          "raw_html_chars":  647863,
+                                          "script_tags":  72,
+                                          "platform_signals":  [
+                                                                   "wordpress"
+                                                               ],
+                                          "first_text":  "Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log Masuk Apa yang anda cari? Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log ",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  278,
+                                          "summary_input_chars":  2127
+                                      },
+                                      {
+                                          "url":  "https://www.malaysia.gov.my/my/digital-services/semakan-status-permohonan-khidmat-nasihat-sppim",
+                                          "status":  200,
+                                          "title":  "Semakan Status Permohonan Khidmat Nasihat (SPPIM)",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "Apa yang anda cari?",
+                                                            "Apa yang anda cari?"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  2118,
+                                          "raw_html_chars":  301047,
+                                          "script_tags":  61,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log Masuk Apa yang anda cari? Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log ",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  230,
+                                          "summary_input_chars":  1588
+                                      },
+                                      {
+                                          "url":  "https://www.malaysia.gov.my/my/e-penyertaan/sistem-penyampaian-perkhidmatan-awam-dan-kerajaan-tempatan",
+                                          "status":  200,
+                                          "title":  "MyGovernment - Portal Rasmi Kerajaan Malaysia",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "Apa yang anda cari?",
+                                                            "Apa yang anda cari?"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  1168,
+                                          "raw_html_chars":  245352,
+                                          "script_tags":  40,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log Masuk Apa yang anda cari? Portal Rasmi Kerajaan Malaysia Ambil tahu Go to Non-Citizen BM Log ",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  233,
+                                          "summary_input_chars":  1252
+                                      },
+                                      {
+                                          "url":  "https://www.malaysia.gov.my/en/digital-services/sppim-document-copy-application-status-check",
+                                          "status":  200,
+                                          "title":  "SPPIM Document Copy Application Status Check",
+                                          "h1":  [
+
+                                                 ],
+                                          "h2_count":  2,
+                                          "h2_first5":  [
+                                                            "What are you looking for?",
+                                                            "What are you looking for?"
+                                                        ],
+                                          "h3_count":  0,
+                                          "raw_text_chars":  2031,
+                                          "raw_html_chars":  298694,
+                                          "script_tags":  61,
+                                          "platform_signals":  [
+
+                                                               ],
+                                          "first_text":  "Official Malaysia Government Website Find out Go to Non-Citizen EN Log In What are you looking for? Official Malaysia Government Website Find out Go to Non-Citi",
+                                          "content_in_raw_html":  true,
+                                          "index_entry_chars":  234,
+                                          "summary_input_chars":  1595
+                                      }
+                                  ],
+                      "estimates":  {
+                                        "avg_index_entry_chars":  251,
+                                        "index_total_chars":  579057,
+                                        "index_total_tokens_chars_div_4":  144764,
+                                        "avg_summary_input_chars":  1738,
+                                        "summary_input_tokens_total":  1463792,
+                                        "summary_output_tokens_total":  230700
+                                    },
+                      "sample_urls_from_sitemap":  [
+                                                       "https://www.malaysia.gov.my",
+                                                       "https://www.malaysia.gov.my/my/personas/lepasan-menengah",
+                                                       "https://www.malaysia.gov.my/my/personas/pelajar-ipt",
+                                                       "https://www.malaysia.gov.my/my/personas/pencari-kerja",
+                                                       "https://www.malaysia.gov.my/my/personas/tenaga-kerja-muda"
+                                                   ]
+                  }
+              ],
+    "notes":  [
+                  "child_sitemaps_unique_fetched counts unique child sitemap files; all were fetched (cap 40 not reached).",
+                  "jpj.gov.my lastmod values were re-read after fixing a CDATA parsing bug (one extra pass over its 9 sitemap files).",
+                  "malaysia.gov.my homepage was fetched twice (with and without trailing slash) by a script bug; 4 unique pages.",
+                  "estimates: index_entry_chars = JSON length of {url,title,h1,headings}; tokens = chars/4; summary_input_tokens_total = url_count * (avg_summary_input_chars/4 + 200 prompt tokens); output = 100 tokens per page. All estimates are inferences from \u003c=5 samples.",
+                  "content_in_raw_html = sample has an h1 or h2 in the raw HTML and \u003e800 chars of non-script body text. No browser rendering was done."
+              ]
+}

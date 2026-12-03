@@ -1,0 +1,31 @@
+ok   wrangler dev is serving the Worker
+ok   GET /v1/models relayed
+ok   proxy sends its own key upstream and drops the client authorization header
+ok   missing install id rejected (400)
+ok   unknown route 404 (404)
+ok   wrong method 405 (405)
+ok   body over MAX_BODY_BYTES rejected (413)
+ok   chat model pinned by env (upstream got chat-pinned)
+ok   Server-Timing header on the response (upstream;dur=7)
+ok   GET /v1/pack?host=www.hasil.gov.my returns only hasil.gov.my entries, each with its URL and fetch date (4 entries)
+ok   the pack reply names the help link and leaves out quotes and local file paths
+ok   a sub-domain matches its agency (imigresen-online.imi.gov.my gets the imi.gov.my entries)
+ok   a *.gov.my host with no pack entries gets an empty list
+ok   a host outside *.gov.my, or no host, is rejected (400)
+ok   the pack route also needs the install id
+ok   the pack route makes no call to ILMU
+ok   streamed reply is relayed chunk by chunk (first chunk at 12 ms, end at 427 ms)
+ok   each request logs t, route, status, upstream_ms, total_ms, req_bytes, res_bytes, stream (3 chat lines)
+ok   the streamed request's total_ms covers the whole body ({"t":"2026-12-03T05:56:29.240Z","route":"/v1/chat/completions","status":200,"upstream_ms":6,"total_ms":418,"req_bytes":60,"res_bytes":148,"stream":true})
+ok   a plain request logs byte counts and upstream_ms
+ok   log output holds no question text and no install id
+ok   STT multipart relayed
+ok   STT upstream got multipart with the audio and the pinned model
+ok   extension chat went through the proxy, with no key in the extension
+ok   ring on "Perkhidmatan e-Filing" from the proxied reply (diff 1.778564453125 px)
+ok   reply text went to TTS through the proxy with pinned model and voice ({"input":"Tekan menu ini dahulu.","response_format":"pcm","stream":true,"model":"tts-pinned","voice":"voice-pinned"})
+ok   the extension streams: chat with stream:true, speech as a PCM stream through the proxy
+ok   the extension's latency row has every stage (the mock streams 0.2 s of PCM silence, which plays) and the proxy's Server-Timing for chat and speech ({"ms":{"audioEnded":689,"audioPlaying":138,"release":0,"reply":58,"replyDone":460,"ring":1091,"ttsRequest":63},"up":{"chat":12,"speech":9}})
+ok   extension made an install id for rate limiting
+ok   rate limit returns 429 after ~30 calls/min per install (21 of 40 limited)
+PASS

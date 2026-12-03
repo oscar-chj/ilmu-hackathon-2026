@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-03T04:01:12.215Z",
+  "proxy": "http://127.0.0.1:8787",
+  "text": "This is the MyTax login link. You will need your IC number and your password.",
+  "rows": [
+    {
+      "try": 1,
+      "status": 200,
+      "contentType": "audio/pcm",
+      "wavHeader": {
+        "channels": 1,
+        "rate": 48000,
+        "bits": 16
+      },
+      "wavSec": 4.134,
+      "pcmBytes": 399360,
+      "pcmSecAt48k": 4.16,
+      "ratio": 1.006,
+      "pcmSecIf24k": 8.32,
+      "firstChunkMs": 223,
+      "chunks": 99,
+      "rms": 0.0584,
+      "peak": 0.707,
+      "zeroCrossingsPerSec": 3310,
+      "wavMs": 1265
+    },
+    {
+      "try": 2,
+      "status": 200,
+      "contentType": "audio/pcm",
+      "wavHeader": {
+        "channels": 1,
+        "rate": 48000,
+        "bits": 16
+      },
+      "wavSec": 4,
+      "pcmBytes": 414720,
+      "pcmSecAt48k": 4.32,
+      "ratio": 1.08,
+      "pcmSecIf24k": 8.64,
+      "firstChunkMs": 307,
+      "chunks": 111,
+      "rms": 0.0575,
+      "peak": 0.706,
+      "zeroCrossingsPerSec": 3336,
+      "wavMs": 1350
+    }
+  ]
+}

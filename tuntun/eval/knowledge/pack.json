@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "builtAt": "2026-12-03",
+  "about": "Knowledge pack for Tuntun C6 (source 3). Static JSON, built by tuntun-guide-eval from public *.gov.my pages fetched with node:https (no login, no personal data). Each fact has text (English, close paraphrase) and quotes (exact fragments of the fetched page; node eval/knowledge/verify-pack.mjs checks every fragment against eval/knowledge/raw/*.txt). Page language is in entry.lang; quotes are in the page language. kind is one of document, step, amount, deadline, limit, rule, contact. Facts of kind document, step, amount, deadline and limit are actionable (C8: they must be visible in the card, not only spoken).",
+  "tasks": [
+    {
+      "id": "lhdn-be",
+      "title": "File the BE income tax return (individual, employment income only) with LHDN/HASiL",
+      "agency": "LHDN (HASiL)",
+      "helpUrl": "https://www.hasil.gov.my/en/hubungi-kami/meja-bantuan-hasil/",
+      "helpLabel": "HASiL Helpdesk",
+      "entries": ["lhdn-income-declaration", "lhdn-faq-individual", "lhdn-late-payment", "lhdn-helpdesk"]
+    },
+    {
+      "id": "passport-renewal",
+      "title": "Renew a Malaysian passport (Imigresen)",
+      "agency": "Jabatan Imigresen Malaysia",
+      "helpUrl": "https://www.imi.gov.my/index.php/hubungi-kami-2/hubungi-kami/",
+      "helpLabel": "Imigresen contact page",
+      "entries": ["imi-myonline-pasport", "imi-passport-page", "imi-contact"]
+    },
+    {
+      "id": "mykad-lost",
+      "title": "Replace a lost MyKad (JPN)",
+      "agency": "Jabatan Pendaftaran Negara (JPN)",
+      "helpUrl": "https://www.jpn.gov.my/en/contact-us-2/branch-directory/",
+      "helpLabel": "JPN branch directory",
+      "entries": ["jpn-lost-mykad", "jpn-counter-hours", "jpn-branches"]
+    }
+  ],
+  "entries": [
+    {
+      "id": "lhdn-income-declaration",
+      "task": "lhdn-be",
+      "url": "https://www.hasil.gov.my/en/individu/lapor-pendapatan/",
+      "fetchedAt": "2026-12-03",
+      "pageUpdated": "25/05/2026",
+      "title": "Income Declaration (Lapor Pendapatan), HASiL",
+      "lang": "en",
+      "raw": "raw/hasil-lapor.txt",
+      "facts": [
+        { "id": "lhdn.deadline.be-manual", "kind": "deadline", "text": "Manual (paper) Form BE for employment income: on or before 30 April.", "quotes": ["Employment income (BE Form)", "on or before 30th April"] },
+        { "id": "lhdn.deadline.be-online", "kind": "deadline", "text": "Online (e-BE) for employment income: on or before 15 May.", "quotes": ["Employment income (e-BE)", "on or before 15th May"] },
+        { "id": "lhdn.deadline.b-manual", "kind": "deadline", "text": "Business income, manual Form B: on or before 30 June.", "quotes": ["Business income (B Form)", "on or before 30th June"] },
+        { "id": "lhdn.deadline.b-online", "kind": "deadline", "text": "Business income, online e-B: on or before 15 July.", "quotes": ["Business income (e-B)", "on or before 15th July"] },
+        { "id": "lhdn.deadline.caveat", "kind": "rule", "text": "The page says the online submission date may change; check the Return Form (RF) Programme on the HASiL portal.", "quotes": ["Date of online submission may subject to change"] },
+        { "id": "lhdn.step.online-mytax", "kind": "step", "text": "File online through MyTax at mytax.hasil.gov.my.", "quotes": ["Online submission via MyTax at", "https://mytax.hasil.gov.my"] },
+        { "id": "lhdn.step.first-login", "kind": "step", "text": "First-time login for registered taxpayers without a digital certificate: choose Identification Number, enter it, click Submit. The system shows 'Digital Certificate does not exist'. Then pick one method to register the certificate: e-CP55D (on the web) or e-KYC (face identification).", "quotes": ["First Time Login", "Choose", "Enter", "Digital Certificate does not exist", "e-CP55D", "e-KYC - to continue digital certificate registration via face identification"] },
+        { "id": "lhdn.step.manual", "kind": "step", "text": "Manual filing: send the hardcopy to the Tax Information and Record Management Section, HASiL, Karung Berkunci 00222, 43650 Bandar Baru Bangi, Selangor. Read the guide notes first.", "quotes": ["Hardcopy submission (manually) to Tax Information and Record Management Section, HASiL", "Karung Berkunci 00222", "43650 Bandar Baru Bangi"] },
+        { "id": "lhdn.step.get-form", "kind": "step", "text": "Paper forms and guide notes are on www.hasil.gov.my under Forms > Download Forms > Individual > Year of Assessment.", "quotes": ["Forms &gt; Download Forms &gt; Individual &gt; Year of Assesment"] }
+      ]
+    },
+    {
+      "id": "lhdn-faq-individual",
+      "task": "lhdn-be",
+      "url": "https://www.hasil.gov.my/en/individu/soalan-lazim-individu/",
+      "fetchedAt": "2026-12-03",
+      "title": "Frequently Asked Questions (Individual), HASiL",
+      "lang": "en",
+      "raw": "raw/hasil-faq.txt",
+      "facts": [
+        { "id": "lhdn.rule.form-be", "kind": "rule", "text": "Form BE is for a resident individual who does not carry on business.", "quotes": ["Form BE : Resident Individual Who Does Not Carry On Business"] },
+        { "id": "lhdn.rule.tin-auto", "kind": "rule", "text": "Tax Identification Number (TIN) registration is automatic for citizens and permanent residents aged 18 and above, using data from JPN. Others register through e-Daftar at MyTax.", "quotes": ["is automatic through data obtained from National Registration Department", "e-Daftar application at MyTax Portal"] },
+        { "id": "lhdn.document.no-attach", "kind": "document", "text": "You do not submit supporting documents with the return, but you must keep them for seven (7) years.", "quotes": ["Do I need to submit supporting documentation along with ITRF?", "it shall be kept for seven (7) years"] },
+        { "id": "lhdn.document.examples", "kind": "document", "text": "Examples of documents to keep: EA/EC form, dividend vouchers, insurance premium receipt, book purchase receipt, donation receipt, zakat payment receipt, child's birth certificate, marriage certificate.", "quotes": ["EA/EC Form", "Dividen vouchers", "Insurance premium receipt", "Donation receipt", "Receipt of payment of zakat", "Child's birth certificate", "Marriage certificate"] },
+        { "id": "lhdn.rule.mtd", "kind": "rule", "text": "Even if your employer deducts Monthly Tax Deduction (MTD), you still submit the return unless MTD is your Final Tax.", "quotes": ["you need to submit your annual income via e-Filing or manually if you are not subject to the MTD as the Final Tax"] },
+        { "id": "lhdn.rule.success", "kind": "rule", "text": "A confirmation notification appears when an e-Filing submission is successful.", "quotes": ["A confirmation notification will appear once the ITRF is successfully submitted"] },
+        { "id": "lhdn.rule.once", "kind": "rule", "text": "The return is submitted only once. To amend, send an appeal letter with the mistakes, supporting documents and a manual recalculation to the HASiL office that handles your file.", "quotes": ["ITRF is only to be submitted once", "send an appeal letter"] },
+        { "id": "lhdn.limit.medical", "kind": "limit", "text": "Relief for medical expenses for serious illness: up to RM6,000 a year for yourself, spouse or child, and up to RM5,000 a year for parents. Keep the original receipt from the medical practitioner.", "quotes": ["up to a maximum of RM6, 000.00 per annum", "parents up to RM5, 000.00 per annum", "original receipt issued by a medical practitioner"] },
+        { "id": "lhdn.amount.refund", "kind": "deadline", "text": "Tax refund is processed within 30 working days of an e-Filing submission, or 90 working days for a manual submission, if filed on or before the deadline. You do not need to apply separately.", "quotes": ["30 working days from the date of submission via e-Filing", "90 working days from the date of manual submission"] },
+        { "id": "lhdn.amount.penalty", "kind": "amount", "text": "Late tax payment: a 10% penalty on tax not paid after 30 April of the following year, plus another 5% if the tax and first penalty are not paid within 60 days.", "quotes": ["A 10% late payment penalty will be imposed on the amount not paid after April 30th of the following year", "An additional of 5% penalty"] }
+      ]
+    },
+    {
+      "id": "lhdn-late-payment",
+      "task": "lhdn-be",
+      "url": "https://www.hasil.gov.my/en/individu/bayaran/kenaikan-cukai-lewat-bayar/",
+      "fetchedAt": "2026-12-03",
+      "pageUpdated": "13/05/2026",
+      "title": "Penalty on Late Payment, HASiL",
+      "lang": "en",
+      "raw": "raw/hasil-lewat.txt",
+      "facts": [
+        { "id": "lhdn.amount.late-10", "kind": "amount", "text": "A 10% penalty applies to tax not paid after 30 April or 15 May (individual, non-business), or after 30 June or 15 July (individual, business).", "quotes": ["A late payment of 10% will be imposed on the balance of tax not paid after April 30th / May 15th (Individual: Non-Business) or June 30th / July 15th (Individual: Business)"] },
+        { "id": "lhdn.rule.appeal-penalty", "kind": "rule", "text": "To appeal a late-payment increase, send a written appeal to the Collection Unit of the HASiL office handling your file. Pay the increase meanwhile; it is refunded if the appeal is approved.", "quotes": ["submitting a written appeal to Collection Unit", "must be paid regardless an appeal has been lodged"] }
+      ]
+    },
+    {
+      "id": "lhdn-helpdesk",
+      "task": "lhdn-be",
+      "url": "https://www.hasil.gov.my/en/hubungi-kami/meja-bantuan-hasil/",
+      "fetchedAt": "2026-12-03",
+      "title": "Helpdesk (Meja Bantuan HASiL)",
+      "lang": "en",
+      "raw": "raw/hasil-helpdesk.txt",
+      "facts": [
+        { "id": "lhdn.contact.centre", "kind": "contact", "text": "HASiL Contact Centre: 03-8911 1000, Monday to Friday, 9:00 a.m. to 5:00 p.m., except public holidays.", "quotes": ["HASiL Contact Centre", "603-8911 1000", "9:00 morning - 5:00 afternoon", "Monday - Friday"] }
+      ]
+    },
+    {
+      "id": "imi-myonline-pasport",
+      "task": "passport-renewal",
+      "url": "https://imigresen-online.imi.gov.my/eservices/myPasport?passportPMA",
+      "fetchedAt": "2026-12-03",
+      "title": "MyOnline Pasport: Permohonan Pasport Malaysia Antarabangsa (PMA)",
+      "lang": "ms",
+      "raw": "raw/imi-myonline.txt",
+      "facts": [
+        { "id": "ppt.rule.online-renewal", "kind": "rule", "text": "MyOnline Pasport lets Malaysian citizens renew an international Malaysian passport online.", "quotes": ["warganegara Malaysia membuat permohonan PEMBAHARUAN Pasport Malaysia Antarabangsa secara dalam talian"] },
+        { "id": "ppt.rule.payment", "kind": "rule", "text": "Pay online by debit card, credit card or internet banking (FPX).", "quotes": ["Kad Debit / Kad Kredit / Perbankan Internet (FPX)"] },
+        { "id": "ppt.rule.age13", "kind": "rule", "text": "The applicant must be 13 years or older to apply online.", "quotes": ["Pemohon hendaklah berumur 13 tahun dan ke atas"] },
+        { "id": "ppt.document.photo", "kind": "document", "text": "Upload a recent face photo (taken within 1 month), 35mm x 50mm, plain white background with no shadow. A photo generated or altered with AI is rejected.", "quotes": ["Gambar bersaiz 35mm x 50mm berlatar belakang PUTIH tanpa bayang", "dalam masa 1 bulan", "Artificial Intelligence (AI)"] },
+        { "id": "ppt.amount.fee-adult", "kind": "amount", "text": "Fee for ages 18 to 59: RM200 for 5 years, RM350 for 10 years.", "quotes": ["5 Tahun (RM200), 10 Tahun (RM350)"] },
+        { "id": "ppt.amount.fee-child", "kind": "amount", "text": "Under 18: RM200 for 5 years (10 years not eligible). Under 12: RM100 for 5 years (10 years not eligible).", "quotes": ["Pemohon yang berumur di bawah 18 tahun", "5 Tahun (RM200), 10 Tahun (Tidak Layak)", "5 Tahun (RM100), 10 Tahun (Tidak Layak)"] },
+        { "id": "ppt.amount.fee-senior", "kind": "amount", "text": "Age 60 and above: RM100 for 5 years, RM175 for 10 years.", "quotes": ["Pemohon yang berumur 60 tahun dan ke atas", "5 Tahun (RM100), 10 Tahun (RM175)"] },
+        { "id": "ppt.rule.counter-only", "kind": "rule", "text": "These applicants cannot apply online and must go to the counter: disabled persons (OKU), children aged 13 and below, students going abroad for a bachelor's degree, and Hajj pilgrims.", "quotes": ["tidak boleh memohon secara dalam talian dan dikehendaki hadir ke kaunter", "Orang Kurang Upaya (OKU)", "Kanak-kanak berumur 13 tahun ke bawah", "Jemaah haji"] },
+        { "id": "ppt.document.collect-adult", "kind": "document", "text": "Applicants 18 and above collect the passport in person and bring the MyKad, the current passport (valid or expired) and the printed payment receipt.", "quotes": ["Pasport Semasa (masih sah laku atau telah tamat tempoh) dan cetakan resit bayaran"] },
+        { "id": "ppt.document.collect-minor", "kind": "document", "text": "For an applicant under 18, a parent or legal guardian must come along and bring: the applicant's MyKad, birth certificate, current passport, the parent's or guardian's MyKad, and the printed payment receipt.", "quotes": ["Sijil Kelahiran Pemohon", "MyKad Ibu/Bapa/Penjaga yang sah yang hadir bersama"] },
+        { "id": "ppt.rule.condition", "kind": "rule", "text": "The current passport must be in good condition (not damaged, marked, wet or burnt) and not lost.", "quotes": ["Pasport semasa hendaklah berada dalam keadaan baik", "Pasport semasa hendaklah berada dalam simpanan (tidak hilang)"] },
+        { "id": "ppt.rule.no-refund", "kind": "rule", "text": "An application can be rejected for an AI photo or not following the rules, and the payment is NOT refunded.", "quotes": ["wang bayaran TIDAK AKAN DIKEMBALIKAN (No Refund)"] },
+        { "id": "ppt.rule.collection-office", "kind": "rule", "text": "You choose which listed passport office to collect from.", "quotes": ["Pemohon boleh memilih untuk mengambil pasport di pejabat pengeluar pasport yang disenaraikan dalam sistem"] }
+      ]
+    },
+    {
+      "id": "imi-passport-page",
+      "task": "passport-renewal",
+      "url": "https://www.imi.gov.my/index.php/perkhidmatan-utama/pasport/pasport-malaysia-antarabangsa/",
+      "fetchedAt": "2026-12-03",
+      "title": "Pasport Malaysia Antarabangsa, Jabatan Imigresen Malaysia",
+      "lang": "ms",
+      "raw": "raw/imi-pma.txt",
+      "facts": [
+        { "id": "ppt2.rule.where", "kind": "rule", "text": "Apply at any Immigration office in Malaysia, or at a Malaysian mission abroad. Only Malaysian citizens are eligible.", "quotes": ["Semua Pejabat Imigresen di Malaysia dan di Pejabat Perwakilan Malaysia luar negara", "Warganegara Malaysia"] },
+        { "id": "ppt2.rule.validity", "kind": "rule", "text": "A passport is valid for 5 years or 10 years from the issue date.", "quotes": ["LIMA(5) tahun dan SEPULUH (10) tahun"] },
+        { "id": "ppt2.document.adult", "kind": "document", "text": "Adult (18 and above) born in Malaysia: MyKad (or temporary identity document KPPK 09) and, for renewal, the previous passport.", "quotes": ["MyKad/ Dokumen Pengenalan Sementara (KPPK 09)", "Kemukakan pasport terdahulu (Pembaharuan)"] },
+        { "id": "ppt2.document.child", "kind": "document", "text": "Under 18 born in Malaysia: MyKad (if 12 or older) or KPPK 09, the child's birth certificate, the previous passport for renewal, and the MyKad of the parent or guardian, who must come along.", "quotes": ["Sijil Kelahiran pemohon", "MyKad ibu/ bapa/ penjaga yang sah (ibu atau bapa hendaklah hadir sama)"] },
+        { "id": "ppt2.document.senior", "kind": "document", "text": "Age 60 and above: MyKad (or KPPK 09) and the previous passport.", "quotes": ["Pemohon Berumur 60 Tahun dan Ke Atas (Warga Emas)"] },
+        { "id": "ppt2.amount.replace-5y", "kind": "amount", "text": "Replacement of a lost or damaged valid passport, adult 18 to 59, 5-year validity: RM400 the first time (ordinary 5-year fee RM200). For the 10-year passport the first replacement is RM550 (ordinary fee RM350).", "quotes": ["BAYARAN GANTIAN ADALAH BAGI KES HILANG/ROSAK YANG MASIH SAH LAKU", "RM400", "RM550"] },
+        { "id": "ppt2.rule.lost-decision", "kind": "rule", "text": "Approval of a replacement for a lost passport depends on the Director General of Immigration; the result of the investigation is told within 5 working days of receiving the application. A police report is among the documents.", "quotes": ["tempoh keputusan siasatan dimaklumkan dalam tempoh LIMA (5) hari bekerja", "Laporan Polis"] }
+      ]
+    },
+    {
+      "id": "imi-contact",
+      "task": "passport-renewal",
+      "url": "https://www.imi.gov.my/index.php/hubungi-kami-2/hubungi-kami/",
+      "fetchedAt": "2026-12-03",
+      "title": "Alamat dan Lokasi (Hubungi Kami), Jabatan Imigresen Malaysia",
+      "lang": "ms",
+      "raw": "raw/imi-hubungi.txt",
+      "facts": [
+        { "id": "imi.contact.mygcc", "kind": "contact", "text": "General enquiries: MyGCC line 03-8000 8000. The page lists the head office and 118 offices by state, with phone numbers and opening hours; check office hours before visiting.", "quotes": ["Talian MyGCC 03-8000 8000", "118 pejabat", "Sila semak waktu operasi pejabat sebelum berkunjung"] }
+      ]
+    },
+    {
+      "id": "jpn-lost-mykad",
+      "task": "mykad-lost",
+      "url": "https://www.jpn.gov.my/en/services/identity-card/replacement-application-for-lost-identity-card-mykad-mytentera-mypr-or-mykas/",
+      "fetchedAt": "2026-12-03",
+      "pageUpdated": "1 December 2026",
+      "title": "Replacement Application for Lost Identity Card (MyKad, MyTentera, MyPR or MyKAS), JPN",
+      "lang": "en",
+      "raw": "raw/jpn-lost.txt",
+      "facts": [
+        { "id": "ic.rule.immediately", "kind": "rule", "text": "A person who has lost an identity card must apply for a replacement immediately (National Registration Regulations 1990, regulation 13).", "quotes": ["shall immediately apply for a replacement"] },
+        { "id": "ic.step.where", "kind": "step", "text": "Go to any NRD counter in person, or apply online at www.jpn.gov.my using the 'MyKad Replacement System' if there is no change of photo or particulars (Malaysian applicants).", "quotes": ["required to go to any NRD counter", "MyKad Replacement System", "if no change of photograph or particulars of the Malaysian applicant is involved"] },
+        { "id": "ic.document.police", "kind": "document", "text": "A police report is needed when the card was lost to crime (first and later losses) or through negligence (compulsory for the second and later losses). The report must give details of the incident and the lost card.", "quotes": ["Need submit a police report", "compulsory for second and subsequent missed cases"] },
+        { "id": "ic.document.address", "kind": "document", "text": "To verify your address, bring a utility bill (electricity, water, sewerage), property or income tax assessment, sale and purchase or tenancy agreement, or a supporting document from a village head, ADUN, MP or employer. Original or certified copy.", "quotes": ["electricity bill/ water bill / sewerage bill / utility bill", "ORIGINAL OR CERTIFIED COPY"] },
+        { "id": "ic.document.welfare", "kind": "document", "text": "Poor, needy or disabled applicants can submit a certification letter or Welfare Card from the Department of Social Welfare, or a letter from a village headman or district office. Victims of natural disasters can submit a certification letter from the Social Welfare or Fire and Rescue Department or a village headman.", "quotes": ["Certification letter or Welfare Card from the Department of Social Welfare", "for those impacted by natural disasters"] },
+        { "id": "ic.amount.fee-citizen", "kind": "amount", "text": "Citizens (MyKad, MyTentera): first loss RM110 (RM10 application plus RM100 processing), second loss RM310, third and later losses RM1,010.", "quotes": ["First Instance", "110.00", "Second Instance", "310.00", "1,010.00"] },
+        { "id": "ic.amount.fee-noncitizen", "kind": "amount", "text": "Non-citizens (MyPR, MyKAS): first loss RM140, second RM340, third and later RM1,040.", "quotes": ["140.00", "340.00", "1,040.00"] },
+        { "id": "ic.rule.no-refund", "kind": "rule", "text": "No refund once the lost-card application has been processed, or if the lost card is found afterwards.", "quotes": ["Refunds will not be considered for lost identity card applications that have been processed"] }
+      ]
+    },
+    {
+      "id": "jpn-counter-hours",
+      "task": "mykad-lost",
+      "url": "https://www.jpn.gov.my/en/contact-us-2/counter-operating-hours/",
+      "fetchedAt": "2026-12-03",
+      "title": "Counter Operating Hours, JPN",
+      "lang": "en",
+      "raw": "raw/jpn-hours.txt",
+      "facts": [
+        { "id": "jpnh.rule.most-states", "kind": "rule", "text": "Johor, Melaka, Negeri Sembilan, Pahang, Penang, Perak, Perlis, Selangor, Kuala Lumpur and Putrajaya: Monday to Friday, 8.00 a.m. to 4.45 p.m. Break Monday to Thursday 1.00 to 2.00 p.m., Friday 12.15 to 2.45 p.m.", "quotes": ["Johor, Melaka, Negeri Sembilan, Pahang,", "8.00 a.m. – 4.45 p.m.", "12.15 p.m. – 2.45 p.m."] },
+        { "id": "jpnh.rule.utc", "kind": "rule", "text": "UTC branches: working days 8.00 a.m. to 7.00 p.m., weekends 8.00 a.m. to 5.00 p.m.", "quotes": ["8.00 a.m. – 7.00 p.m.", "8.00 a.m. – 5.00 p.m."] },
+        { "id": "jpnh.rule.check", "kind": "rule", "text": "Hours can change during public holidays or Ramadan; contact the JPN office before visiting.", "quotes": ["Operating hours may change during public holidays", "contact the"] }
+      ]
+    },
+    {
+      "id": "jpn-branches",
+      "task": "mykad-lost",
+      "url": "https://www.jpn.gov.my/en/contact-us-2/branch-directory/",
+      "fetchedAt": "2026-12-03",
+      "title": "NRD Branches (Directory of Branches), JPN",
+      "lang": "en",
+      "raw": "raw/jpn-branch.txt",
+      "facts": [
+        { "id": "jpnb.contact.directory", "kind": "contact", "text": "Pick a state or federal territory to see NRD branch office details, contact numbers and a location map.", "quotes": ["Select a state or federal territory to view NRD branch office information, contact details and location map"] }
+      ]
+    }
+  ],
+  "failed": [
+    { "url": "https://www.kwsp.gov.my/en/member/i-akaun", "reason": "HTTP 403, Cloudflare challenge page ('Just a moment...'). Same for /en/, /en/member/member-services/i-akaun and /ms/ahli/i-akaun. Not bypassed; no KWSP facts in this pack. Needs a manual copy from a normal browser session or a different official source." },
+    { "url": "https://i-akaun.kwsp.gov.my/", "reason": "DNS ENOTFOUND (guessed host does not exist)." },
+    { "url": "https://www.jpn.gov.my/en/?page_id=2165", "reason": "HTTP 404 (the 'Contact Us' link on the JPN home page is dead). Used contact-us-2/branch-directory instead." },
+    { "url": "https://www.hasil.gov.my/en/ , https://www.imi.gov.my/ , https://mytax.hasil.gov.my/", "reason": "Global fetch() fails with UND_ERR_CONNECT_TIMEOUT: these hosts take about 20 s to answer and node's fetch connect timeout is 10 s. Fetched with node:https (family 4, 60 s timeout) instead; all HASiL and Imigresen pages in this pack came from that. mytax.hasil.gov.my is a login portal and was not fetched (not a public information page)." }
+  ]
+}

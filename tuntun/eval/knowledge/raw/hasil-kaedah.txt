@@ -1,0 +1,656 @@
+Skip to content 
+🌐 
+BM 
+| 
+ENG 
+STR 
+EduZone 
+Ask HAFY 
+Home Individual Fee Payment Method 
+Service 
+Individual 
+Company 
+Employers 
+RPGT 
+Stamp Duty 
+Tax Corporate Governance 
+e-Invoice 
+e-Services 
+Tax Agent 
+Special Government Aid 
+Institutions/Organizations/Funds 
+International 
+Global Minimum Tax (GMT) 
+Exchange of Information 
+Country-by-Country Reporting (CbCR) 
+Automatic Exchange of Information (AEOI) 
+HiDEF 
+IRBM Public Key 
+Double Taxation Avoidance Agreement (DTA/DTAA) 
+Transfer Pricing 
+Mutual Agreement Procedure (MAP) 
+Instrumen Multilateral (MLI) 
+Certificate of Residence / e-Residence 
+Advance Pricing Arrangement (APA) 
+Foreign Exchange Rate 
+Average Lending Rate Bank Negara Malaysia Schedule Section 140B 
+Sekatan ke atas Kebolehpotongan Faedah [Seksyen 140C, Akta Cukai Pendapatan 1967] &#8211; Edisi Bahasa Inggeris Sahaja 
+International Affairs 
+Legislation 
+Act 
+Public Rulings 
+Guidelines 
+Framework 
+Tax Case 
+Withholding Tax 
+Practice Note 
+Minutes of Dialogue on Operational and Technical Issues 
+Offences, Fines and Penalties 
+Budget 
+Form 
+Criteria on Incomplete ITRF 
+Format of Dividend Voucher 
+Return Form (RF) Filing Programme 
+Filing Programme For Return Of Profits By A Labuan Entity For The Year Of Assessment 2025 Under The Self Assessment System 
+Capital Gains Tax Return Form (CGTRF) Filing Programme 
+Real Property Gains Tax Return Form (RPGTRF) Filing Programme 
+Filing Programme For Documents Specified Under Section 82B ITA 1967 Through MITRS 
+Filing Programme For Documents Specified Under Section 22EB LBATA 1990 Through MITRS 
+Download Forms 
+Procurement 
+Tender 
+Supplier 
+e-Procurement 
+Career 
+Search 
+Search 
+Individual
+Introduction Individual Income Tax 
+Registration 
+Residence Status 
+Income Declaration 
+Tax Relief 
+Rebates 
+Donations / Gifts 
+Tax Rate 
+Fee 
+Payment Method 
+Balance of Tax Payment 
+Tax Refund 
+Penalty on Late Payment 
+Tax Estimation Advance Payment 
+Amended Assessment 
+Appeal 
+Application for Relief Under the ITA 
+Dispute Resolution Proceedings (DRP) 
+Review and Update 
+Termination of Service / Employment 
+Offences 
+Stoppage Order 
+Frequently Asked Question (Individual) 
+Introduction Individual Income Tax 
+Registration 
+Residence Status 
+Income Declaration 
+Tax Relief 
+Rebates 
+Donations / Gifts 
+Tax Rate 
+Fee 
+Payment Method 
+Balance of Tax Payment 
+Tax Refund 
+Penalty on Late Payment 
+Tax Estimation Advance Payment 
+Amended Assessment 
+Appeal 
+Application for Relief Under the ITA 
+Dispute Resolution Proceedings (DRP) 
+Review and Update 
+Termination of Service / Employment 
+Offences 
+Stoppage Order 
+Frequently Asked Question (Individual) 
+Payment Method
+Expand All 
+The Introduction of Bill Number as New Payment Reference Other Than Tax Identification Number (TIN) 
+HASiL has introduced Bill Numbers as a mandatory reference for the payment of direct taxes except for the Monthly Tax Deduction (MTD) and Stamp Duty payment starting from 1st January 2023.
+However, the usage of TIN as a payment reference is still allowed for the transition period until further notice.
+ByrHASiL and e-PCB Plus via FPX 
+These services are using FPX as a gateway for the tax payment.
+Users should have an internet banking account with any FPX participating banks. For more information, kindly click the link below:
+https://www.paynet.my/business-solutions/fpx/contact-your-preferred-banks-tpa.html 
+Kindly log on to:
+ByrHASiL (using Bill Number or TIN as payment reference)
+The amount limit for each payment transaction for the FPX service at ByrHASiL is as follows:
+ACCOUNT TYPE TRANSACTION LIMIT 
+Individual RM5,000,000 
+(previously RM500,000) 
+Corporate/Business RM250,000,000 
+(previously RM100,000,000) 
+https://byrhasil.hasil.gov.my/ 
+However, this payment transaction limit also depends on the maximum withdrawal/transaction limit set by the account owner or related bank.
+For example, although the transaction limit for individuals through FPX at ByrHASiL is up to RM500,000, nevertheless, the maximum withdrawal limit of the taxpayer's bank account is set at RM50,000, the taxpayer is still unable to make a one-time payment because the maximum withdrawal limit has been exceeded. In this situation, the taxpayers need to refer to the bank to increase the transaction limit.
+e-PCB Plus 
+https://mytax.hasil.gov.my/ 
+Log in and choose a role
+HASiL Revenue Management Center (PPTH - Pusat Pengurusan Terimaan Hasil) 
+Following the implementation of the termination of manual acceptance of tax payment instruments (cash, cheque and bank draft) for all direct tax payment at Revenue Collection Management Centre (PPTH - Pusat Pengurusan Terimaan HASiL) in Kuching and Kota Kinabalu starting from 1st of February 2024, a manual instrument of tax payment can only be received at PPTH Kuala Lumpur for the following tax payment:
+No. Tax Payments Payment Medium Payment Reference 
+1. Compound Cash
+Bank Draft Bill Number 
+2. Income Tax Credit Card/
+Debit card issued in Malaysia Bill Number 
+The Administration Charge for tax payments using a credit card/ debit card of 0.8% is fully borne by the government starting December 2nd , 2024.
+Other types of payment will no longer be accepted at PPTH but can only be made thorough options below:
+MyTax Portal at https://mytax.hasil.gov.my via ‘ezHasil Services’ &gt; ‘ByrHASiL
+Commercial internet banking portal appointed as HASiL collection agents.
+Pos Malaysia and commercial banks appointed as HASiL collection agents.
+Cash deposit machines (CDM) of banks appointed as collection agents
+Automated Teller Machines (ATMs) of banks appointed as collection agents for HASiL
+HASiL has implemented the discontinuation of cheque and Money Order/Postal Order (MOPO) as payment instrument for direct tax payments at all PPTH, Stamp Duty Payment Counters, HASiL payment collection agent and Post Office starting from 1st of August 2023.
+This implementation applies to all types of direct tax payments except ;
+Income Tax Payments for advanced payment and instalments of Audit, Investigation and Civil Lawsuit cases using Post Dated Cheques (PDC) that have been submitted to HASiL before 1st of August 2023.
+Tax Payment using Credit/Debit Card at HASiL Revenue Management Center 
+The counter at HASiL Revenue Management Center Kuala Lumpur (PPTH KL) provides payment methods using credit cards and debit cards
+This service can be used for all VISA and Mastercard credit/debit cards issued in Malaysia.
+The payment code using credit/debit cards for individuals are as follows:
+Item Payment Code Description 
+1 084 Indvidual Tax Instalment Payment/ Tax Balance 
+2 088 Investigation (Composite) Instalment Payment 
+3 095 Income Tax Payment (excluding instalment scheme) 
+4 150 Penalty Payment For Section 103A / 103 
+5 153 Composite Penalty Payment 
+6 154 Penalty Payment For Section 107C(9) / 107B(3) 
+7 155 Penalty Payment For Section 107C(10) / 107B(4) 
+8 156 Court Fees 
+9 157 Interest Payment On Judgement Amounts 
+10 158 Instalment Payment Approved by Audit Unit 
+11 159 Instalment Payment Approved by Collection Unit 
+12 160 Instalment Payment Approved by Civil Suit Unit 
+13 173 Legal Fees Payment 
+14 196 Tax Settlement 
+15 197 Tax settlement - Employer 
+16 259 Payment for Foreign Artists (Public Entertainer) 
+17 351 Compensation on Late Refund of Overpayment of Tax (2%) 
+18 353 Increment on Wrongly Paid Compensation 
+19 361 Penalty Payment under Subsection 113(1)/114(1) 
+20 362 Payment of LBATA Assessment Fee
+(Fixed Rate at RM 20,000.00) 
+Tax Payment via HASiL Collection Agents (Post Offices and Banks) 
+Over the Counter 
+Payments of Income Tax dan Real Property Gains Tax (RPGT) 
+IRBM has already stopped accepting cheque and Money Order/Postal Order (MOPO) as payment instrument for direct tax payments at all PPTH, Stamp Duty Payment Counters, IRBM payment collection agents and Post Offices starting from 1st of August 2023
+In line with the implementation of Bill Number as payment reference for the payment of direct taxes starting from 1st of January 2023, the following is the information on the type of service, type of payment, charges and payment reference for revenue collection agents;
+Collection Agent Services Types of Payment Charges Payment Reference 
+Public Bank Bayaran Cukai Pendapatan & CKHT IBG
+(Current Account) No Charges Bill Number 
+Affin Bank IBG
+(Current Account) No Charges Bill Number 
+BSN - Temporarily suspended due to enhancement process by bank from 30th of August 2023 Cash No Charges Tax Identification Number (TIN) 
+IBG
+(Current Account) 
+Maybank Cash RM1.00 Bill Number 
+CIMB Bank Cash
+(Full Payment) No Charges Bill Number 
+IBG
+(Current Account)
+(Full Payment) 
+Pos Malaysia Cash No Charges Bill Number 
+RHB IBG
+(Current Account) No Charges Bill Number 
+Bank imposes certain charges for cash payments at the service counter as shown in the table above.
+The following information must be provided in the payment slip:
+Payment using Bill Number or TIN as payment reference
+TIN Bill Number 
+Payment Code
+Taxpayer/Employer’s Name
+Taxpayer/Employer’s TIN
+Identification Number
+Year Assessment of payment/ Year and month of MTD Payment
+Total Payment Amount
+Bill Number
+Total Payment Amount
+MTD Payment 
+Monthly Tax Deduction (MTD) payment can be made at (upon submission of MTD data via (e-PCB Plus) through e-PCB, e-Data PCB or e-CP39):
+Financial Process Exchange (FPX)
+Bank Counter/Automated Teller Machine (ATM)
+IBG/RENTAS/Telegraphic Transfer (TT)/Cash Transfer
+Payment via Internet Banking 
+Payment via Internet Banking 
+Income Tax payment can be paid through electronic banking channels by various banks which have been appointed as direct tax collection agents as follows:
+Bank 
+Types of Payment 
+Income Tax 
+MTD 
+Alliance Bank 
+Yes 
+Yes 
+CIMB Bank 
+Yes 
+Yes 
+Citibank 
+&#8211; 
+Yes 
+Hong Leong Bank 
+Yes 
+Yes 
+Maybank 
+Yes 
+Yes 
+Public Bank 
+Yes 
+Yes 
+RHB Bank 
+Yes 
+Yes 
+POS Malaysia 
+&#8211; 
+&#8211; 
+Ambank 
+&#8211; 
+Yes 
+OCBC Bank 
+&#8211; 
+Yes 
+HSBC Bank 
+&#8211; 
+Yes 
+Bank Islam 
+Temporarily suspended due to enhancement process by bank 
+Yes 
+Bank Simpanan Nasional 
+Temporarily suspended due to enhancement process by bank 
+Yes 
+Agro Bank 
+&#8211; 
+Yes 
+MBSB Bank 
+Yes 
+Yes 
+Affin Bank 
+&#8211; 
+Yes 
+JP Morgan Chase Berhad 
+Yes 
+Yes 
+Bank Muamalat 
+Yes 
+Yes 
+Payment via ATM Machines 
+Income tax and Real Property Gains Tax (RPGT) payments can be made at the following banks’ ATM machines:
+Bank 
+Payment Reference 
+1. Public Bank 
+Bill Number 
+2. Maybank 
+Bill Number 
+3. CIMB Bank 
+Bill Number 
+4. RHB Bank 
+Bill Number 
+ATM card of particular bank and Bill Number are needed for the payment to be successful. 
+Payment via Telebanking 
+Tax Payment can be made via bank tele-banking service as follow;
+Income Tax payment through RHB Mobile Banking application (Individual Tax Only).
+Payment via Cash Deposit Machine 
+Tax Payment is made available only in CIMB Bank branches using Bill Number as payment reference. 
+Payment via Telegraphic Transfer (TT)/ Electronic Funds Transfer (EFT) and Interbank Giro (IBG) 
+IRBM introduced the e-Telegraphic Transfer (e-TT) system starting from 1 April 2022 to facilitate income tax payment via Telegraphic Transfer (TT) / Electronic Funds Transfer (EFT) and Interbank Giro (IBG) methods for both domestic and outside Malaysia taxpayers.
+e-TT System has undergone the enhancement process starting 22th July 2025, which involves the option of generating VA number using Bill number and payment receipts via email.
+e-TT is a system that generates a Virtual Account Number (VA) as the payment identification reference. Taxpayers who wish to make tax payments via Telegraphic Transfer (TT) from within or outside Malaysia are required to access the e-TT System, which can be reached through the MyTax Portal at mytax.hasil.gov.my via “ezHasil Services” &gt; “e-TT” , and complete the payment information before the Virtual Account (VA) Number is generated. The VA number provided must be used as the account number when making the payment.
+This system was introduced for the payment of Income Tax, Petroleum Income Tax, Tax Compound, and Withholding Tax.
+Taxpayer can perform tax payment using the VA numbers generated by the e-TT system through several payment methods:
+Internet banking portal: IBG/RENTAS/ Telegraphic Transfer/ Electronic Fund Transfer
+Payment at the bank counter: IBG/RENTAS/ Telegraphic Transfer/ Fund Transfer method only*
+*Payment by cheque using the VA numbers is not accepted at the bank counter
+Automated Teller Machine (ATM)
+Payment receipts will be issued based on the information received through the e-TT Portal and the bill number. No amendments to the receipt will be made for information such as changes/additions to the payer’s name, recipient’s name, reference number amendments, payment codes, year of assessment, and other related information. Taxpayers must refer to the HASiL office for requests related to receipt amendments/adjustments.
+Payment Code 
+Jadual Kod Bayaran Cukai Pendapatan dan Cukai Keuntungan Harta Tanah (CKHT) 
+Item 
+Payment Code 
+Description 
+1 
+084 
+Indvidual Tax Instalment Payment/ Tax Balance 
+2 
+086 
+Tax Instalment Payment - Company 
+3 
+088 
+Investigation (Composite) Instalment Payment 
+4 
+090 
+Real Property Gain Tax Payment (RPGT) 
+5 
+095 
+Income Tax Payment (excluding instalment scheme) 
+6 
+150 
+Penalty Payment For Section 103A / 103 
+7 
+151 
+Section 108 Payment 
+8 
+152 
+Section 108 Penalty Payment 
+9 
+153 
+Composite Penalty Payment 
+10 
+154 
+Penalty Payment For Section 107C(9) / 107B(3) 
+11 
+155 
+Penalty Payment For Section 107C(10) / 107B(4) 
+12 
+156 
+Court Fees 
+13 
+157 
+Interest Payment On Judgement Amounts 
+14 
+158 
+Instalment Payment Approved by Audit Unit 
+15 
+159 
+Instalment Payment Approved by Collection Unit 
+16 
+160 
+Instalment Payment Approved by Civil Suit Unit 
+17 
+173 
+Legal Fees Payment 
+18 
+178 
+Section 108 (Sec 25) Payment 
+19 
+181 
+Penalty Payment Section 25 
+20 
+196 
+Tax Settlement 
+21 
+197 
+Tax settlement - Employer 
+22 
+250 
+RPGT Penalty Payment by the Disposer 
+23 
+286 
+RPGT Penalty Payment by Acquirer 
+24 
+092 
+Monthly Tax Deduction (MTD) 
+25 
+253 
+Interest Payment on Judgment - RPGT 
+26 
+254 
+Audit Instalment Payment – RPGT 
+27 
+255 
+Instalment Payment (Collection Unit) – RPGT 
+28 
+256 
+Instalment Payment (Civil Suit Unit) - RPGT 
+29 
+257 
+Legal Fees Payment - RPGT 
+Payment Service Chart Via HASiL Collection Agents 
+Collection Agent 
+Income Tax 
+MTD Payment 
+Types of Payment 
+Counter 
+ATM 
+Banking
+Internet 
+Banking
+Phone / Mobile 
+Cash Deposit
+Machine (CDM) 
+References
+Fee 
+Counter 
+Banking
+Internet*** 
+Alliance Bank 
+&#8211; 
+&#8211; 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+Affin Bank 
+Yes 
+&#8211; 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+CIMB Bank 
+Yes
+(Cash & Debit Account) 
+(Full Amount) 
+Yes 
+Yes
+(Full Amount) 
+&#8211; 
+Yes 
+Bill Number 
+Cash / IBG* 
+Yes 
+Citibank 
+Temporarily suspended due to enhancement process by bank 
+IBG* 
+Yes 
+Hong Leong Bank 
+&#8211; 
+&#8211; 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+Maybank 
+Yes 
+Yes 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+Public Bank 
+Yes
+(Debit Account Only) 
+Yes 
+Yes 
+&#8211; 
+Yes 
+Bill Number 
+IBG* 
+Yes 
+RHB Bank 
+Yes
+(Debit Account Only) 
+Yes 
+Yes
+(Individual Tax Only) 
+Yes 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+POS Malaysia 
+Yes
+(Cash Only) 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+Bill Number 
+Cash Only** 
+&#8211; 
+Ambank 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+IBG* 
+Yes 
+OCBC Bank 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+IBG* 
+Yes 
+HSBC Bank 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+IBG* 
+Yes 
+Bank Islam 
+Temporarily suspended due to enhancement process by bank 
+IBG* 
+Yes 
+Bank Rakyat 
+&#8211; 
+IBG* 
+Yes 
+Bank Simpanan Nasional 
+Temporarily suspended due to enhancement process by bank 
+Agro Bank 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+&#8211; 
+IBG* 
+Yes 
+MBSB Bank 
+&#8211; 
+&#8211; 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+J.P. Morgan Chase Berhad 
+&#8211; 
+&#8211; 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+Bank Muamalat 
+&#8211; 
+&#8211; 
+Yes 
+&#8211; 
+&#8211; 
+Bill Number 
+IBG* 
+Yes 
+IBG* (Using MTD/ CP39 Account number)
+Cash Only** - upon submission of MTD data via e-PCB or e-Data PCB system
+Internet Banking*** - MTD data filling and payment through online banking 
+Last updated on: 13/07/2026 04:51 PM 
+Inland Revenue Board of Malaysia (IRBM)
+Ibu Pejabat Lembaga Hasil Dalam Negeri Malaysia, 
+Menara Hasil, Persiaran Rimba Permai, 
+Cyber 8, 63000 Cyberjaya Selangor.
+About HASiL 
+Corporate Profile 
+Corporate Culture 
+IRBM Governance Framework 
+HASiL Directory 
+Academy 
+Career 
+HASiL Integrity 
+Best Tax Payer Award 
+About HASiL 
+Corporate Profile 
+Corporate Culture 
+IRBM Governance Framework 
+HASiL Directory 
+Academy 
+Career 
+HASiL Integrity 
+Best Tax Payer Award 
+Portal Policy 
+Policy Privacy 
+Security Policy 
+Online Security 
+Scam Alert 
+Portal Policy 
+Policy Privacy 
+Security Policy 
+Online Security 
+Scam Alert 
+Contact Us 
+e-Janji Temu 
+Customer Care Officer 
+Customer Feedback Form 
+Helpdesk 
+Report Tax Evasion 
+Report Misconduct of HASiL Officer 
+Location 
+Contact Us 
+e-Janji Temu 
+Customer Care Officer 
+Customer Feedback Form 
+Helpdesk 
+Report Tax Evasion 
+Report Misconduct of HASiL Officer 
+Location 
+HASiL Contact Centre
+603-8911 1000
+Government's Special Aid Helpline
+1800-88-2747
+Operating Hours
+9:00 morning - 5:00 afternoon
+Monday - Friday
+(except public holidays) 
+Visitor Statistics
+Today's Visitors
+187
+Monthly Visitors 
+( 12 / 2026 ) 
+60,526
+Monthly Visitors 
+( 11 / 2026 ) 
+672,324
+Year-to-Date Visitors 
+( 2026 ) 
+36,455,941
+Year-to-Date Visitors 
+( 2025 ) 
+79,747,945
+Total Visitors
+460,226,068
+Best viewed using Chrome, Microsoft Edge or Mozilla Firefox with 1920x1080 screen resolution
+DISCLAIMER : Inland Revenue Board of Malaysia shall not be liable for any loss or damage caused by the usage of any information obtained from this website.
+© 2026 Lembaga HASiL Dalam Negeri Malaysia. All Right Reserved
+Sitemap 
+HASiLIAN
