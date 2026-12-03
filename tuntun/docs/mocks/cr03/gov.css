@@ -1,0 +1,21 @@
+/* A plain *.gov.my-style page for the mocks: white, blue header, system fonts, a chat widget bottom-right. */
+html, body { margin: 0; background: #fff; color: #1f2328; font: 16px/1.5 "Segoe UI", Arial, sans-serif; }
+.gov-wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+.gov-top { background: #0b3d91; color: #fff; }
+.gov-top .gov-wrap { display: flex; align-items: center; gap: 14px; height: 76px; }
+.gov-top small { display: block; opacity: .8; font-size: 13px; }
+.gov-crest { width: 40px; height: 40px; border-radius: 50%; background: #f2c200; }
+.gov-top nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+.gov-crumb { font-size: 14px; color: #57606a; padding-top: 14px; padding-bottom: 6px; }
+.gov-main { display: grid; grid-template-columns: 1fr 280px; gap: 40px; padding-top: 6px; }
+.gov-col h1 { font-size: 28px; margin: 6px 0 8px; color: #0b3d91; }
+.gov-col p { margin: 0 0 18px; max-width: 560px; }
+.gov-form { display: grid; gap: 14px; max-width: 420px; padding: 22px; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; }
+.gov-form label { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+.gov-form input { font: inherit; padding: 9px 10px; border: 1px solid #8c959f; border-radius: 4px; background: #fff; }
+.gov-form button { justify-self: start; font: 600 16px "Segoe UI", Arial, sans-serif; color: #fff; background: #0b57d0; border: 0; border-radius: 4px; padding: 10px 26px; }
+.gov-link { color: #0b57d0; text-decoration: underline; font-size: 15px; }
+.gov-side { border-left: 4px solid #0b3d91; padding: 4px 0 0 18px; }
+.gov-side h2 { font-size: 18px; margin: 0 0 6px; }
+.gov-side ul { margin: 0; padding-left: 18px; color: #0b57d0; }
+.gov-chat { position: fixed; right: 24px; bottom: 24px; background: #0b57d0; color: #fff; font-weight: 600; padding: 14px 20px; border-radius: 28px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }

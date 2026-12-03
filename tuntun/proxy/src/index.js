@@ -44,20 +44,22 @@ function withTiming(res, request, ctx) {
   const path = new URL(request.url).pathname;
   const route = Object.keys(ROUTES).some((r) => r.endsWith(` ${path}`)) ? path : '(other)';
   const upstreamMs = ctx.upstreamAt ? ctx.upstreamAt - ctx.start : null;
-  let resBytes = 0, logged = false;
+  let resBytes = 0, firstAt = null, logged = false;
   const log = () => {
     if (logged) return;
     logged = true;
     console.log(JSON.stringify({
       t: new Date().toISOString(), route, status: res.status, upstream_ms: upstreamMs, total_ms: Date.now() - ctx.start,
+      first_byte_ms: firstAt ? firstAt - ctx.start : null,
       req_bytes: Number(request.headers.get('content-length') || 0), res_bytes: resBytes, stream: ctx.stream,
+      model: ctx.model ?? null, voice: ctx.voice ?? null, format: ctx.format ?? null, language: ctx.language ?? null,
     }));
   };
   const headers = new Headers(res.headers);
   if (upstreamMs != null) headers.set('server-timing', `upstream;dur=${upstreamMs}`);
   if (!res.body) { log(); return new Response(null, { status: res.status, headers }); }
   const count = new TransformStream({
-    transform(chunk, out) { resBytes += chunk.byteLength; out.enqueue(chunk); },
+    transform(chunk, out) { if (firstAt == null) firstAt = Date.now(); resBytes += chunk.byteLength; out.enqueue(chunk); },
     flush: log,
     cancel: log, // client went away mid-body (ignored by runtimes without transformer cancel)
   });
@@ -119,6 +121,7 @@ async function chat(request, env, max, ctx) {
   const body = await readJson(request, max);
   if (env.CHAT_MODEL) body.model = env.CHAT_MODEL;
   ctx.stream = body.stream === true;
+  ctx.model = body.model ?? null;
   return relay(await fetch(upstream(env, '/chat/completions'), {
     method: 'POST', headers: { ...auth(env), 'content-type': 'application/json' }, body: JSON.stringify(body),
   }), ctx);
@@ -129,6 +132,7 @@ async function speech(request, env, max, ctx) {
   if (env.TTS_MODEL) body.model = env.TTS_MODEL;
   if (env.TTS_VOICE) body.voice = env.TTS_VOICE;
   ctx.stream = body.stream === true;
+  Object.assign(ctx, { model: body.model ?? null, voice: body.voice ?? null, format: body.response_format ?? null });
   return relay(await fetch(upstream(env, '/audio/speech'), {
     method: 'POST', headers: { ...auth(env), 'content-type': 'application/json' }, body: JSON.stringify(body),
   }), ctx);
@@ -140,6 +144,7 @@ async function transcriptions(request, env, max, ctx) {
   if (!file || typeof file === 'string') throw Object.assign(new Error('Missing audio file'), { status: 400 });
   if (file.size > max) throw Object.assign(new Error(`Audio over ${max} bytes`), { status: 413 });
   if (env.STT_MODEL) form.set('model', env.STT_MODEL);
+  Object.assign(ctx, { model: form.get('model') || null, language: form.get('language') || null });
   // fetch() writes a fresh multipart boundary for the FormData body.
   return relay(await fetch(upstream(env, '/audio/transcriptions'), { method: 'POST', headers: auth(env), body: form }), ctx);
 }

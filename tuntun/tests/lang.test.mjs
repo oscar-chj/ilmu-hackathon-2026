@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { launchWithExtension, serveDir } from './_harness/launch.mjs';
 import { until, reporter } from './_harness/util.mjs';
-import { prepare, command, overlay, waitOverlay } from './_harness/onpage.mjs';
+import { prepare, command, overlay, waitOverlay, askTyped } from './_harness/onpage.mjs';
 import '../extension/i18n.js';
 
 const { check, info, done } = reporter();
@@ -14,6 +14,9 @@ const { STR } = globalThis.TT_I18N;
 check(JSON.stringify(Object.keys(STR.en).sort()) === JSON.stringify(Object.keys(STR.ms).sort()), `en and ms tables have the same ${Object.keys(STR.en).length} keys`);
 const malayInEn = Object.entries(STR.en).filter(([, v]) => /\b(Tanya|Sedia|Tetapan|Simpan|Mula semula|Langkah|Benarkan|Ralat|Sedang fikir|Mendengar)\b/.test(v));
 check(malayInEn.length === 0, `no Malay UI words in the English table ${JSON.stringify(malayInEn)}`);
+// The status words and the bar's "listening…" are lowercase in both languages (CR-03 decision 4).
+const WORD_KEYS = ['listening', 'wordHearing', 'wordReading', 'wordChecking', 'wordAnswering', 'wordNewPage'];
+check(['en', 'ms'].every((l) => WORD_KEYS.every((k) => STR[l][k] === STR[l][k].toLowerCase() && STR[l][k].endsWith('…'))), 'the status words are lowercase and end in "…", in English and in Malay');
 const SAME_OK = new Set(['langEn', 'langMs', 'optProviderIlmu', 'optBase', 'optTitle']); // names and technical labels
 const sameText = Object.keys(STR.en).filter((k) => STR.en[k] === STR.ms[k] && !SAME_OK.has(k));
 check(sameText.length === 0, `every Malay string differs from its English string (same: ${JSON.stringify(sameText)})`);
@@ -42,19 +45,20 @@ try {
   const sp = await context.newPage(); await sp.goto(url('setup.html'));
   await pop.evaluate(() => (window.__marker = 'same page'));
   await until(async () => (await text(pop, '#lang-en')) === 'English');
-  check(await text(pop, '.label') === 'Language' && await text(pop, '#voice-state') === 'On' && /^Shortcut: Alt \+ T/.test(await text(pop, '.tip')), 'popup: English by default (Language, On, shortcut tip)');
-  check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Voice,Captions,Buddy', 'popup: Voice, Captions, Buddy');
+  check(await text(pop, '.label') === 'Language' && await text(pop, '#voice-state') === 'On' && /^Press Alt \+ T to talk\. Hold Alt \+ T for more\./.test(await text(pop, '.tip')), 'popup: English by default (Language, On, shortcut tip)');
+  check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Voice,Captions,Side button', 'popup: Voice, Captions, Side button');
   check((await pop.getAttribute('#lang-en', 'aria-pressed')) === 'true' && (await pop.getAttribute('#lang-ms', 'aria-pressed')) === 'false', 'popup: English segment is pressed');
   check(await pop.evaluate(() => document.documentElement.lang) === 'en', 'popup <html lang> is en');
   check(await text(op, 'h1') === 'Tuntun - Settings' && /Language/.test(await text(op, 'label')) && await op.inputValue('#lang') === 'en', 'options: English, Language select on English');
   check(await text(op, '#save') === 'Save' && /^Warning:/.test(await text(op, '.warn')), 'options: Save and warning in English');
   check(await text(sp, 'h1') === 'Let Tuntun hear you' && await text(sp, '#allow') === 'Allow microphone', 'setup page: English');
   check(await text(sp, '#body') === 'Tuntun listens only after you press Alt + T. Nothing is recorded otherwise.', 'setup page: body text in English');
-  const fabEn = await portal.evaluate(() => document.getElementById('__tt_overlay').shadowRoot.querySelector('.fab').getAttribute('aria-label'));
-  check(fabEn === 'Ask Tuntun (Alt + T)', `floating button label in English (${fabEn})`);
+  const dockEn = await portal.evaluate(() => document.getElementById('__tt_overlay').shadowRoot.querySelector('.dock').getAttribute('aria-label'));
+  check(dockEn === 'Ask Tuntun (Alt + T)', `dock label in English (${dockEn})`);
+  check((await overlay(portal)).dock.opts.map((x) => x.text).join() === 'Speak,Type', 'dock circles are labelled Speak and Type in English');
   await command(sw, origin);
   let o = await waitOverlay(portal, (x) => x.bubble?.kind === 'listening');
-  check(/^👂\nListening\nStops when you pause · Esc to cancel\nType instead$/.test(o?.bubble?.all), `listening bubble in English (${JSON.stringify(o?.bubble?.all)})`);
+  check(o?.bubble?.all === 'listening…', `speaking bar in English (${JSON.stringify(o?.bubble?.all)})`);
   await portal.keyboard.press('Escape');
 
   // ---- model request: system prompt follows the setting; STT language too ----
@@ -76,17 +80,17 @@ try {
   await pop.click('#lang-ms');
   check((await local('lang')).lang === 'ms', 'the popup language control stores lang=ms in chrome.storage.local');
   await until(async () => (await text(pop, '.toggle .label')) === 'Suara');
-  check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Suara,Sari kata,Teman' && await text(pop, '#voice-state') === 'Hidup' && /^Pintasan: Alt \+ T/.test(await text(pop, '.tip')), 'popup switches to Malay without a reload');
+  check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Suara,Sari kata,Butang tepi' && await text(pop, '#voice-state') === 'Hidup' && /^Tekan Alt \+ T untuk bercakap/.test(await text(pop, '.tip')), 'popup switches to Malay without a reload');
   check((await pop.evaluate(() => window.__marker)) === 'same page' && (await pop.getAttribute('#lang-ms', 'aria-pressed')) === 'true', 'it was the same page (no reload) and Bahasa Melayu is pressed');
   await until(async () => (await text(op, 'h1')) === 'Tuntun - Tetapan');
   check(await text(op, 'h1') === 'Tuntun - Tetapan' && await op.inputValue('#lang') === 'ms' && await text(op, '#save') === 'Simpan', 'open options page switches to Malay');
   await until(async () => (await text(sp, 'h1')) === 'Benarkan Tuntun mendengar');
   check(await text(sp, '#allow') === 'Benarkan mikrofon' && /^Tuntun hanya mendengar/.test(await text(sp, '#body')), 'open setup page switches to Malay');
-  const fabMs = await until(() => portal.evaluate(() => document.getElementById('__tt_overlay').shadowRoot.querySelector('.fab').getAttribute('aria-label') === 'Tanya Tuntun (Alt + T)'));
-  check(!!fabMs, 'the floating button label switches to Malay on the open page');
+  const dockMs = await until(() => portal.evaluate(() => document.getElementById('__tt_overlay').shadowRoot.querySelector('.dock').getAttribute('aria-label') === 'Tanya Tuntun (Alt + T)'));
+  check(!!dockMs && (await overlay(portal)).dock.opts.map((x) => x.text).join() === 'Cakap,Taip', 'the dock label and its circles switch to Malay on the open page');
   await command(sw, origin);
   o = await waitOverlay(portal, (x) => x.bubble?.kind === 'listening');
-  check(/^👂\nMendengar\nBerhenti bila anda diam · Esc untuk batal\nTaip saja$/.test(o?.bubble?.all), `listening bubble in Malay (${JSON.stringify(o?.bubble?.all)})`);
+  check(o?.bubble?.all === 'sedang mendengar…', `speaking bar in Malay (${JSON.stringify(o?.bubble?.all)})`);
   await portal.keyboard.press('Escape');
   req = await turn('How do I fill in Form BE?'); // an English question in Malay mode
   check(/Reply in Bahasa Melayu/.test(req[0].content) && !/Reply in English/.test(req[0].content), 'prompt (lang=ms): "Reply in Bahasa Melayu"');
@@ -99,10 +103,7 @@ try {
 
   // ---- error bubbles follow the language ----
   await sw.evaluate(() => chrome.storage.local.set({ provider: 'openai-compatible', baseUrl: 'http://127.0.0.1:1/v1' })); // nothing listens there
-  await command(sw, origin);
-  await portal.locator('.bubble .link').click();
-  await portal.locator('.bubble input').fill('Ada soalan');
-  await portal.locator('.bubble input').press('Enter');
+  await askTyped(portal, sw, origin, 'Ada soalan');
   o = await waitOverlay(portal, (x) => x.bubble?.err);
   check(o?.bubble?.text === 'Tuntun tidak dapat dihubungi sekarang. Semak sambungan internet anda dan cuba lagi.' && /Cuba lagi/.test(o.bubble.all), `network error bubble in Malay (${o?.bubble?.text})`);
   await sw.evaluate(() => chrome.storage.local.set({ provider: 'mock' }));

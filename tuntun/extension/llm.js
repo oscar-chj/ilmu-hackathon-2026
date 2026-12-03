@@ -139,7 +139,7 @@ function parseSrc(raw) {
 // Tags may sit anywhere; a missing SHOW is allowed (the bubble then falls back to SPEAK).
 export function parseReply(reply) {
   let open = ''; // a SHOW tag cut off before its "]" still counts
-  const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
+  const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC|FOR):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
   const show = [...raw.matchAll(SHOW_TAG), ...(open ? [[0, open]] : [])]
     .map((m) => cleanText(m[1].replace(/\s+/g, ' ').trim())).filter(Boolean);
   const srcRaw = [...raw.matchAll(SRC_TAG)].at(-1)?.[1] ?? /\[(S\d+)\]/i.exec(raw)?.[1];
@@ -152,6 +152,8 @@ export function parseReply(reply) {
   const first = tags[0];
   const pointTag = first == null ? 'missing' : /^\d+$/.test(first) ? 'ref' : /^none$/i.test(first) ? 'none' : 'bad';
   const s = body.match(/\[STEP:(\d+)\/(\d+):([^\]]*)\]/);
+  // Optional [FOR:<task>]: what the card is for, shown as "For your {task}" under the big fact. No tag, no line (never the portal's name).
+  const task = ([...body.matchAll(/\[FOR:([^\]]*)\]/gi)].at(-1)?.[1] || '').replace(/\s+/g, ' ').trim().slice(0, 50);
   const text = body.replace(/\[POINT:[^\]]*\]/gi, '').replace(TAGS, '').replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim();
   const spoken = cleanText(text); // only what the model said, with no fallback to SHOW (the stream needs to know when speech has started)
   const speak = spoken || show.join(' ');
@@ -164,7 +166,7 @@ export function parseReply(reply) {
     showText: show[0] || speak, // what the bubble shows when voice is on and captions are off
     src,
     // A card holds what the user must act on or remember: a title, the lines under it, and where it came from.
-    card: show.length > 1 || src ? { title: show[0] || '', items: show.slice(1), src } : null,
+    card: show.length > 1 ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
     point: pointTag === 'ref' ? { id: first } : null, // the id of the PAGE MAP line; the page decides whether it is an element or a text line
     pointTag,
     pointCount: tags.length,
@@ -226,7 +228,9 @@ const numbersOf = (s) => new Set([...String(s).replace(/^viewport .*$/gm, '').re
 
 // pageText (optional): the PAGE MAP text the model saw. With it, a reply that says [SRC:page] although its numbers are not on the page
 // but are in one of the listed sources gets that source instead (the model labels pack facts "page" about 1 time in 6, eval/results-r1.md).
-export function groundCheck(p, sources, pageText) {
+// selText (optional): the text of an explain turn (right-click on selected text). The user chose those words, so a reply with no source tag counts as "this page"
+// when every number in it is in the selection (the model leaves the tag out about 1 time in 6).
+export function groundCheck(p, sources, pageText, selText) {
   if (p.noSrc) return { ok: false, why: 'noSrc' };
   const listed = (s) => ({ ok: true, src: { url: s.url, date: s.date, page: false } });
   const s = p.src;
@@ -248,6 +252,10 @@ export function groundCheck(p, sources, pageText) {
   }
   if (s) return { ok: false, why: 'badSource' };
   // No source tag: fine for pointing and chat, but a reply that states a fact (or fills a card) never comes from memory.
+  if (selText) {
+    const inSel = numbersOf(selText);
+    if ([...numbersOf(`${p.show.join(' ')} ${p.spoken}`)].every((n) => inSel.has(n))) return { ok: true, src: { page: true } };
+  }
   return p.card?.items.length || pointsAtText(p.point, pageText) || FACT.test(`${p.show.join(' ')} ${p.spoken}`) ? { ok: false, why: 'noSource' } : { ok: true, src: null };
 }
 

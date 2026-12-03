@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Tuntun</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -18,9 +19,10 @@
     <input type="checkbox" id="voice" role="switch"><i class="track"></i></label>
   <label class="toggle"><span class="label" data-i18n="popCaptions">Captions</span><span class="state" id="captions-state"></span>
     <input type="checkbox" id="captions" role="switch"><i class="track"></i></label>
-  <label class="toggle"><span class="label" data-i18n="popBuddy">Buddy</span><span class="state" id="buddy-state"></span>
+  <label class="toggle"><span class="label" data-i18n="popBuddy">Side button</span><span class="state" id="buddy-state"></span>
     <input type="checkbox" id="buddy" role="switch"><i class="track"></i></label>
-  <p class="tip" data-i18n="shortcutTip">Shortcut: Alt + T. Change it in chrome://extensions/shortcuts</p>
+  <p class="tip" data-i18n="shortcutTip" data-i18n-keys>Press Alt + T to talk. Hold Alt + T for more.</p>
+  <p class="tip2" data-i18n="shortcutChange">Change it in chrome://extensions/shortcuts</p>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

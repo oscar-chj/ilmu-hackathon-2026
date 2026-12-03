@@ -37,7 +37,7 @@ try {
     if (transcript) {
       await setLocal({ mockTranscript: transcript });
       await command(sw, origin);
-      await portal.locator('.bubble .meter').waitFor();
+      await portal.locator('.bar .wave').waitFor();
       await portal.keyboard.down('Space'); await sleep(1200); await portal.keyboard.up('Space');
     } else await askTyped(portal, sw, origin, question || `question number ${n} zxq`);
     await until(async () => (await local('mockIndex')).mockIndex >= 1);
@@ -51,8 +51,8 @@ try {
   const SPEAK1 = 'This box is for the monthly income.';
   let o = await ask(`[SHOW:Fill this in.] ${SPEAK1} [POINT:${efiling}]`);
   check(o?.bubble?.text === 'Fill this in.' && o.bubble.small === '', `voice on, captions off: the bubble shows SHOW ("${o?.bubble?.text}")`);
-  check(!!o?.ring && !o.card, 'the ring is drawn and a single SHOW makes no card');
-  check(!hit(o.bubble, o.ring), 'the bubble does not cover the ring');
+  check(o?.marks?.corners === 4 && !o.card, 'the four corner marks are drawn and a single SHOW makes no card');
+  check(!hit(o.bubble, o.marks), 'the bubble does not cover the marks');
   await until(async () => (await ttsCount()) >= 1);
   const spoken = (await local('mockTtsLog')).mockTtsLog.at(-1);
   check(spoken === SPEAK1, `the voice (TTS) got SPEAK, not SHOW ("${spoken}")`);
@@ -84,33 +84,37 @@ try {
 
   // ---- card: several SHOW tags + a source ----
   o = await ask(`[SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:https://www.imi.gov.my/passport|2025-11-20] You need two documents, and I put them on screen. [POINT:${efiling}]`);
-  check(o?.card?.title === 'What to bring' && o.card.items.join('|') === 'Your MyKad|Your old passport', `card shows the title and one line per document (${JSON.stringify(o?.card?.items)})`);
-  check(o.card.src === 'Source: Passport · 20 Nov 2025' && o.card.href === 'https://www.imi.gov.my/passport', `card names its source and date, as a link (${o.card.src})`);
-  const dateWrap = await portal.evaluate(() => { const d = document.getElementById('__tt_overlay').shadowRoot.querySelector('.card .src .nowrap'); return d && { text: d.textContent, ws: getComputedStyle(d).whiteSpace }; });
+  check(o?.card?.title === 'What to bring' && o.card.items.join('|') === 'Your MyKad|Your old passport', `card shows the title as its big fact and one line per document (${JSON.stringify(o?.card?.items)})`);
+  check(o.card.src === 'Source: Passport · 20 Nov 2025' && o.card.href === 'https://www.imi.gov.my/passport' && o.card.goLabel === 'Open the official page', `card names its source and date in a quiet line, and offers the official page as a button (${o.card.src}; ${o.card.goLabel})`);
+  const dateWrap = await portal.evaluate(() => { const d = document.getElementById('__tt_overlay').shadowRoot.querySelector('.card .source .nowrap'); return d && { text: d.textContent, ws: getComputedStyle(d).whiteSpace }; });
   check(dateWrap?.text === '20 Nov 2025' && dateWrap.ws === 'nowrap', `the date in the source line cannot wrap (${JSON.stringify(dateWrap)})`);
-  check(o.bubble.text === 'What to bring', 'with voice on the bubble shows only the title; the documents are in the card, not only in the voice');
-  check(!hit(o.card, o.ring) && !hit(o.card, o.bubble), 'the card covers neither the ring nor the bubble');
+  check(o.bubble.text === 'Perkhidmatan e-Filing' && o.bubble.text !== o.card.title, 'with voice on and a card, the bubble names what the marks are on and never repeats the card\'s big fact (m3); the documents are in the card, not only in the voice');
+  check(!hit(o.card, o.marks) && !hit(o.card, o.bubble), 'the card covers neither the marks nor the bubble');
   check(o.fonts.every((f) => f >= 16), `all overlay text is 16 px or more (${[...new Set(o.fonts)]})`);
 
   await setLocal({ lang: 'ms' });
   o = await ask(`[SRC:https://www.imi.gov.my/passport|2025-10-05][SHOW:Bawa bersama][SHOW:MyKad anda] Anda perlukan MyKad. [POINT:${efiling}]`);
-  check(o?.card?.src === 'Sumber: Passport · 20 Nov 2025' && o.card.closeLabel === 'Tutup', `Malay mode: source line and close label in Malay, and the date is the source's own, not the model's 5 Okt (${o?.card?.src})`);
+  check(o?.card?.src === 'Sumber: Passport · 20 Nov 2025' && o.card.closeLabel === 'Tutup' && o.card.shrinkLabel === 'Kecilkan' && o.card.goLabel === 'Buka laman rasmi', `Malay mode: source line, button and icon labels in Malay, and the date is the source's own, not the model's 5 Okt (${o?.card?.src})`);
   await setLocal({ lang: 'en' });
 
   o = await ask(`[SHOW:Limit][SHOW:RM5,000 a day][SRC:page] It is on this page. [POINT:${efiling}]`);
-  check(/^Source: This page · \d{1,2} \w{3} \d{4}$/.test(o?.card?.src) && o.card.href === '', `a page source reads "This page" with today's date and no link (${o?.card?.src})`);
+  check(/^Source: This page · \d{1,2} \w{3} \d{4}$/.test(o?.card?.src) && o.card.href === '', `a page source reads "This page" with today's date and no official-page button (${o?.card?.src})`);
   o = await ask(`[SRC:https://evil.example.com/x|2025-01-01][SHOW:Where to ask][SHOW:The agency desk] Ask there. [POINT:${efiling}]`);
-  check(!o?.card && /^I couldn't find that on the official pages\./.test(o?.bubble?.text), `a source the worker never gave the model is not shown: Tuntun says it couldn't find it (${o?.bubble?.text})`);
+  check(o?.card?.title !== 'Where to ask' && !/evil/.test(o?.card?.href || '') && /^I couldn't find that on the official pages\./.test(o?.bubble?.text), `a source the worker never gave the model is not shown: Tuntun says it couldn't find it (${o?.bubble?.text}); the kept card is still the earlier one (${o?.card?.title})`);
   o = await ask(`[SHOW:Where to ask][SHOW:The agency desk][SRC:page] Ask there. [POINT:${efiling}]`);
-  await portal.locator('.card .x').click();
+  check(o?.card?.title === 'Where to ask', 'a new card replaces the kept one');
+  await portal.locator('.card .ghost[aria-label="Close"]').click();
   check((await overlay(portal)).card === null, 'the close button hides the card');
   o = await ask(`[SHOW:What to bring][SHOW:Your MyKad][SRC:page] Bring it. [POINT:${efiling}]`);
   await portal.keyboard.press('Escape');
-  check((await overlay(portal)).card === null, 'Escape hides the card');
+  await sleep(300);
+  o = await overlay(portal);
+  check(o.card?.title === 'What to bring' && !o.marks && !o.bubble, 'Escape ends the marks and the bubble, and leaves the checklist (the user keeps it while working)');
+  await portal.locator('.card .ghost[aria-label="Close"]').click();
 
   // ---- multi-step card (S13) and a long list (S12) ----
   o = await ask(`[SHOW:Your steps][SHOW:Open e-Filing][SHOW:Pick Form BE][SHOW:Fill in income][SRC:page] Here they are. [POINT:${efiling}] [STEP:2/3:Pick Form BE]`);
-  check(o?.card?.step === 'Step 2 of 3' && o.card.items.join('|') === '✓ Open e-Filing|Pick Form BE|Fill in income', `a multi-step card names the step and ticks the done ones (${o?.card?.step}; ${JSON.stringify(o?.card?.items)})`);
+  check(o?.card?.step === 'Step 2 of 3' && o.card.eyebrow.startsWith('Steps') && o.card.items.join('|') === 'Open e-Filing|Pick Form BE|Fill in income' && o.card.done.join() === 'true,false,false', `a multi-step card names the step and ticks the done ones (${o?.card?.step}; ${JSON.stringify(o?.card?.items)}; ${o?.card?.done})`);
   const many = Array.from({ length: 8 }, (_, i) => `[SHOW:Item ${i + 1}]`).join('');
   o = await ask(`[SHOW:Papers]${many}[SRC:page] Eight things. [POINT:${efiling}]`);
   check(o?.card?.items.length === 6, `a card shows at most 6 items first (${o?.card?.items.length})`);
@@ -119,7 +123,7 @@ try {
 
   // ---- no pointer: words alone, card still shown ----
   o = await ask('[SHOW:Steps][SHOW:Open the menu][SHOW:Pick a form][SRC:page] Here are the steps.', { pointed: false });
-  check(!o?.ring && o?.card?.items.length === 2 && o.bubble.text === 'Steps', 'a reply with no pointer shows the bubble and the card, no ring');
+  check(!o?.marks && o?.card?.items.length === 2 && o.bubble.text === 'Steps' && o.bubble.centre, 'a reply with no pointer shows the bubble at the bottom centre and the card, no marks');
 
   // ---- L1: latency log of full turns (typed, then spoken) ----
   const QTEXT = 'latency question zxq-' + Date.now();
