@@ -1,0 +1,186 @@
+{
+  "at": "2026-12-02T17:36:30.505Z",
+  "proxy": "http://127.0.0.1:8788",
+  "model": "ilmu-v3.1",
+  "ttsModel": "ilmu-tts-v2.1",
+  "voice": null,
+  "verdict": {
+    "chatStreaming": "SUPPORTED, chunks arrive early",
+    "chatFirstTokenMs": {
+      "stream": 124,
+      "nonStream": 453
+    },
+    "speechStreaming": "single block (buffered)",
+    "speechFirstByteMs": 701,
+    "speechTotalMs": 805,
+    "speechStreamFlag": "rejected 400"
+  },
+  "results": {
+    "chatPlain": {
+      "status": 200,
+      "contentType": "application/json",
+      "transferEncoding": "chunked",
+      "contentLength": null,
+      "headersMs": 445,
+      "chunks": [
+        {
+          "ms": 452,
+          "bytes": 583
+        }
+      ],
+      "bytes": 583,
+      "totalMs": 453,
+      "firstByteMs": 452,
+      "chunkCount": 1,
+      "streams": false,
+      "sample": "{\"id\":\"chatcmpl-4f533e2b-9346-4c01-88a1-b04456c40328\",\"object\":\"chat.completion\",\"created\":1796232988,\"model\":\"ilmu-v3.1\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\\nSalam, nenek! Saya harap nenik sihat dan ceria hari ini.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":28,\""
+    },
+    "chatStream1": {
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "transferEncoding": "chunked",
+      "contentLength": null,
+      "headersMs": 123,
+      "chunks": [
+        {
+          "ms": 124,
+          "bytes": 8
+        },
+        {
+          "ms": 171,
+          "bytes": 274
+        },
+        {
+          "ms": 172,
+          "bytes": 557
+        },
+        {
+          "ms": 213,
+          "bytes": 277
+        },
+        {
+          "ms": 213,
+          "bytes": 839
+        },
+        {
+          "ms": 222,
+          "bytes": 279
+        }
+      ],
+      "bytes": 3809,
+      "totalMs": 286,
+      "firstByteMs": 124,
+      "chunkCount": 10,
+      "streams": true,
+      "sse": true,
+      "events": 15,
+      "endsWithDone": true,
+      "parseErrors": 1,
+      "joinedText": "\nSalam sejahtera, nenek saya harap nenek sihat hari ini.",
+      "sample": ": open\n\ndata: {\"id\":\"chatcmpl-a4011c32-88a1-448b-869c-b9872bcbb8ac\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\\n\",\"role\":\"assistant\"},\"finish_reason\":null,\"logprobs\":null}],\"created\":1796232988,\"model\":\"ilmu-v3.1\",\"service_tier\":null,\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"id\": \"chat"
+    },
+    "chatStream2": {
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "transferEncoding": "chunked",
+      "contentLength": null,
+      "headersMs": 119,
+      "chunks": [
+        {
+          "ms": 120,
+          "bytes": 8
+        },
+        {
+          "ms": 169,
+          "bytes": 274
+        },
+        {
+          "ms": 170,
+          "bytes": 557
+        },
+        {
+          "ms": 187,
+          "bytes": 276
+        },
+        {
+          "ms": 187,
+          "bytes": 282
+        },
+        {
+          "ms": 221,
+          "bytes": 274
+        }
+      ],
+      "bytes": 3805,
+      "totalMs": 291,
+      "firstByteMs": 120,
+      "chunkCount": 11,
+      "streams": true,
+      "sse": true,
+      "events": 15,
+      "endsWithDone": true,
+      "parseErrors": 1,
+      "joinedText": "\nSelamat datang, nenek, gembira bertemu dengan anda!",
+      "sample": ": open\n\ndata: {\"id\":\"chatcmpl-1e489f69-a05e-45a6-a5b9-8b5c0c6e08ac\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\\n\",\"role\":\"assistant\"},\"finish_reason\":null,\"logprobs\":null}],\"created\":1796232989,\"model\":\"ilmu-v3.1\",\"service_tier\":null,\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"id\": \"chat"
+    },
+    "speechPlain": {
+      "status": 200,
+      "contentType": "audio/mpeg",
+      "transferEncoding": null,
+      "contentLength": "52269",
+      "headersMs": 700,
+      "chunks": [
+        {
+          "ms": 701,
+          "bytes": 8890
+        },
+        {
+          "ms": 702,
+          "bytes": 5598
+        },
+        {
+          "ms": 759,
+          "bytes": 4229
+        },
+        {
+          "ms": 764,
+          "bytes": 4229
+        },
+        {
+          "ms": 766,
+          "bytes": 4975
+        },
+        {
+          "ms": 773,
+          "bytes": 8906
+        }
+      ],
+      "bytes": 52269,
+      "totalMs": 805,
+      "firstByteMs": 701,
+      "chunkCount": 10,
+      "streams": false,
+      "looksLikeMp3": true
+    },
+    "speechStreamFlag": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "transferEncoding": "chunked",
+      "contentLength": null,
+      "headersMs": 95,
+      "chunks": [
+        {
+          "ms": 97,
+          "bytes": 190
+        }
+      ],
+      "bytes": 190,
+      "totalMs": 97,
+      "firstByteMs": 97,
+      "chunkCount": 1,
+      "streams": false,
+      "looksLikeMp3": false,
+      "errorText": "{\"error\":{\"message\":\"Streaming output is PCM; set 'response_format' to 'pcm' or omit it.\",\"type\":\"invalid_request_error\",\"param\":\"response_format\",\"code\":\"tts.streaming_format_unsupported\"}}"
+    }
+  }
+}

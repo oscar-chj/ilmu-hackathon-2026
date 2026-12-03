@@ -1,0 +1,501 @@
+// Tuntun service worker: Alt+T, recording through the offscreen document, guide turns, reply speech, session memory,
+// auto-continue after navigation, the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
+// recording and playback ported from p7-onpage-voice/extension/background.js.
+import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence } from './llm.js';
+import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
+import './i18n.js';
+import './redact.js';
+const { t: tr, getLang, getPrefs } = globalThis.TT_I18N; // named tr: t is used as a tab variable below
+const { redact } = globalThis.TT_REDACT;
+
+const HOSTS = [/^http:\/\/127\.0\.0\.1[:/]/, /^https:\/\/([a-z0-9-]+\.)*gov\.my\//i]; // = content_scripts matches
+const onHost = (u) => !!u && HOSTS.some((r) => r.test(u));
+const MAX_AUTO = 8, HISTORY = 10;
+
+// Memory: chrome.storage.session (in memory, survives worker restarts, cleared when the browser closes).
+const getS = async () => (await chrome.storage.session.get('guide')).guide || null;
+const setS = (guide) => chrome.storage.session.set({ guide });
+const cleanUrl = (u) => { try { const x = new URL(u); return redact(x.origin + x.pathname); } catch { return ''; } }; // no query: may hold personal data
+const toTab = (tabId, type, extra) => chrome.tabs.sendMessage(tabId, { type, ...extra }, { frameId: 0 }).catch(() => null);
+
+// Do not depend on window focus (a focused DevTools or popup window broke this in P3).
+async function pickTab() {
+  const s = await getS();
+  const tabs = (await chrome.tabs.query({ active: true, windowType: 'normal' })).filter((t) => onHost(t.url));
+  const t = tabs.find((x) => x.id === s?.tabId) ?? tabs[0];
+  if (!t) throw new Error(tr(await getLang(), 'noTab'));
+  return t;
+}
+
+async function getMap(tabId) {
+  try { return await chrome.tabs.sendMessage(tabId, { type: 'tt:map' }, { frameId: 0 }); }
+  catch (e) { throw new Error(tr(await getLang(), 'notLoaded', { msg: e.message })); }
+}
+
+// One model call at a time; turns and navigation events queue here.
+let queue = Promise.resolve();
+function serial(fn) { const p = queue.then(fn); queue = p.catch(() => {}); return p; }
+
+// ---------- latency log (L1) ----------
+// Every turn has a turnId. Stages are stored as ms since the user finished asking (Space released, silence, Alt+T again, or Enter),
+// so the log holds stage names and numbers only: no question, transcript or reply text. The last 50 turns are kept.
+//   transcript   speech-to-text came back (voice turns only)
+//   reply        the first text of the chat reply arrived (the reply streams in; it is still being written)
+//   replyDone    the whole chat reply has arrived (the last of up to two passes)
+//   ttsRequest   the first text-to-speech request was sent (after the first complete sentence, when speech streams)
+//   audioPlaying the audio started: the element fired 'playing', or the first PCM chunk was scheduled (the buddy starts its flight then)
+//   audioEnded   the speech ended (the bubble fades 4 s later)
+//   ring         the buddy landed and the ring or spotlight was drawn on the page
+// up.{transcribe,chat,speech} = the proxy's own "upstream" time from its Server-Timing header.
+const ONCE = new Set(['reply', 'ttsRequest']); // with two passes or two speech parts, only the first time counts
+const newTurnId = () => crypto.randomUUID().slice(0, 8);
+let latQ = Promise.resolve();
+function lat(turnId, stage, { at = Date.now(), kind, up } = {}) {
+  if (!turnId) return;
+  latQ = latQ.then(async () => {
+    const { latencyLog = [] } = await chrome.storage.session.get('latencyLog');
+    let r = latencyLog.find((x) => x.turnId === turnId);
+    if (!r) {
+      r = { turnId, kind: kind || '', t0: at, ms: {}, up: {} };
+      latencyLog.push(r);
+      if (latencyLog.length > 50) latencyLog.shift();
+    }
+    if (kind) r.kind = kind;
+    if (up) Object.assign(r.up, up);
+    if (stage === 'release') { r.t0 = at; r.ms.release = 0; }
+    else if (stage === 'noRing' || stage === 'noAudio') r[stage] = true; // nothing to wait for: no target, or voice off or failed
+    else if (stage) { if (ONCE.has(stage) && r.ms[stage] != null) return; r.ms[stage] = at - r.t0; }
+    if (!r.logged && (r.ms.ring != null || r.noRing) && (r.ms.audioPlaying != null || r.noAudio)) {
+      r.logged = true;
+      console.info('[tuntun-latency]', JSON.stringify(r));
+    }
+    await chrome.storage.session.set({ latencyLog });
+  }).catch((e) => console.error('latency log', e));
+}
+const upTo = (turnId) => (what, ms) => lat(turnId, null, { up: { [what]: ms } }); // the proxy's own upstream time
+
+// ---------- errors (S20, S23-S25) ----------
+// The page shows one of: network (cannot reach, 5xx), ratelimit (429), generic. Never the raw message.
+async function reportError(tabId, e) {
+  console.warn('[tuntun]', e?.message || e);
+  const status = e?.status;
+  const kind = status === 429 ? 'ratelimit' : (e instanceof TypeError || status >= 500 || e?.name === 'TimeoutError') ? 'network' : 'generic';
+  await toTab(tabId, 'tt:error', { kind, retryAfter: status === 429 ? e.retryAfter || 60 : 0 });
+}
+async function guarded(tabId, fn) { try { return await fn(); } catch (e) { await reportError(tabId, e); } }
+
+// ---------- reply speech ----------
+// The reply text goes to text-to-speech the moment it arrives. The offscreen document plays it; when the audio element fires
+// 'playing' the page is told to fly the buddy (C2). If speech fails, the page shows the spoken text and chrome.tts reads it.
+async function toBase64(blob) {
+  const u8 = new Uint8Array(await blob.arrayBuffer());
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function speakReply(text, turnId, tabId, lang) {
+  try {
+    lat(turnId, 'ttsRequest');
+    const blob = await speech(text, { onTiming: upTo(turnId) });
+    const r = await toOff({ type: 'play', base64: await toBase64(blob), mime: blob.type || 'audio/mpeg', turnId, tabId });
+    if (r?.error) throw new Error(`${r.error.name}: ${r.error.message}`);
+  } catch (e) {
+    console.warn('[tuntun] speech failed:', e.message);
+    audioFailed(turnId, tabId);
+    chrome.tts.speak(text, { lang: tr(lang, 'ttsLang') });
+  }
+}
+function audioFailed(turnId, tabId) {
+  lat(turnId, 'noAudio');
+  toTab(tabId, 'tt:audio-failed', { turnId });
+}
+
+// ---------- streamed speech (C3) ----------
+// One speech object per reply. While the reply streams in, feed() starts the voice with the first complete sentence; finish() sends
+// the rest. The offscreen document plays both as raw PCM, back to back. Without a speech stream (the mock provider) or when it fails
+// before anything was heard, finish() falls back to speakReply(): the whole text as one MP3 request. A part that fails after
+// the voice has started is dropped: the card and the bubble hold everything the user must act on (C8), the voice only adds to it.
+const speeches = new Map(); // turnId -> speech object; the last few
+function makeSpeech(turnId, tabId, lang) {
+  const st = { turnId, tabId, first: '', parts: 0, played: false, failed: false, noStream: false, fellBack: false, full: null, dead: false, q: Promise.resolve() };
+  speeches.set(turnId, st);
+  if (speeches.size > 5) speeches.delete(speeches.keys().next().value);
+  const fallBack = () => {
+    if (st.fellBack || st.dead) return;
+    st.fellBack = true;
+    if (st.parts) toOff({ type: 'speak-stop' }).catch(() => {}); // only if a stream was started
+    speakReply(st.full, turnId, tabId, lang);
+  };
+  st.send = (text) => (st.q = st.q.then(async () => {
+    if (st.dead || st.noStream || st.failed) return;
+    const req = await speechStreamRequest(text);
+    if (!req) { st.noStream = true; return; }
+    lat(turnId, 'ttsRequest');
+    await toOff({ type: 'speak-stream', turnId, tabId, part: st.parts++, url: req.url, init: req.init });
+  }).catch((e) => { console.warn('[tuntun] speech stream request failed:', e?.message); st.failed = true; }));
+  // Called with the reply so far, as it grows. Starts the voice once the first sentence is whole and the reply is grounded.
+  st.feed = (raw, sources) => {
+    if (st.first || st.dead) return;
+    const sentence = firstSentence(raw);
+    if (!sentence || !groundCheck(parseReply(raw.replace(/\[[^\]]*$/, '')), sources).ok) return;
+    st.first = sentence;
+    st.send(sentence);
+  };
+  st.finish = async (full) => {
+    st.full = full;
+    if (!st.first) st.send(full);
+    else { const rest = full.startsWith(st.first) ? full.slice(st.first.length).trim() : ''; if (rest) st.send(rest); }
+    await st.q;
+    if (st.dead) return;
+    if (st.noStream || (st.failed && !st.played)) return fallBack();
+    await toOff({ type: 'speak-end', turnId });
+  };
+  st.streamFailed = (played) => { // the offscreen document reports a failed stream
+    if (played) return void console.warn('[tuntun] the speech stream broke after the voice had started');
+    st.failed = true;
+    if (st.full != null) fallBack(); // finish() has already run; otherwise finish() sees st.failed
+  };
+  st.cancel = () => { // this reply is not going to be shown (ungrounded): stop whatever has started
+    st.dead = true;
+    if (st.parts) toOff({ type: 'speak-stop' }).catch(() => {});
+  };
+  return st;
+}
+
+// ---------- offscreen document: microphone and playback ----------
+let creating = null;
+async function ensureOffscreen() {
+  if ((await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length) return;
+  creating ??= chrome.offscreen.createDocument({
+    url: 'offscreen.html',
+    reasons: ['USER_MEDIA', 'AUDIO_PLAYBACK'],
+    justification: 'Record the question after the user presses Alt+T, and play the spoken reply, without opening a tab.',
+  }).finally(() => { creating = null; });
+  await creating;
+}
+// The offscreen document may exist a moment before its script listens, so a message that finds no receiver is tried again.
+async function toOff(msg) {
+  await ensureOffscreen();
+  for (let i = 0; ; i++) {
+    try { return await chrome.runtime.sendMessage({ target: 'offscreen', ...msg }); }
+    catch (e) { if (i >= 8 || !/Receiving end does not exist/.test(e?.message)) throw e; await new Promise((r) => setTimeout(r, 100)); }
+  }
+}
+
+let rec = null; // { tabId } while the microphone is open
+let recQ = Promise.resolve(); // start, hold and stop run in the order they were sent
+const recSerial = (fn) => (recQ = recQ.then(fn, fn));
+
+const fromOffscreen = (sender) => sender.id === chrome.runtime.id && !!sender.url?.startsWith(chrome.runtime.getURL('offscreen.html'));
+
+function onOffscreen(m) {
+  if (m.type === 'rms') { if (rec) toTab(rec.tabId, 'tt:rms', { v: m.v }); }
+  else if (m.type === 'rec-done') {
+    const r = rec; rec = null;
+    if (!r || m.cancelled) return;
+    if (m.stopReason === 'nospeech') return void toTab(r.tabId, 'tt:error', { kind: 'nospeech' });
+    toTab(r.tabId, 'tt:stopped'); // the page may still show 'listening' (silence stopped the recorder, not the user)
+    voiceTurn(r.tabId, m);
+  } else if (m.type === 'audio') {
+    audioEvents.push({ ev: m.ev, turnId: m.turnId, at: m.at ?? Date.now(), stream: !!m.stream, bytes: m.bytes, chunks: m.chunks, message: m.message, played: m.played });
+    if (audioEvents.length > 40) audioEvents.shift();
+    if (m.ev === 'playing') { if (m.stream) { const st = speeches.get(m.turnId); if (st) st.played = true; } toTab(m.tabId, 'tt:go', { turnId: m.turnId }); lat(m.turnId, 'audioPlaying', { at: m.at }); }
+    else if (m.ev === 'ended') { toTab(m.tabId, 'tt:speech-end', { turnId: m.turnId }); lat(m.turnId, 'audioEnded', { at: m.at }); }
+    else if (m.ev === 'timing') lat(m.turnId, null, { up: { [m.what]: m.ms } });
+    else if (m.ev === 'stream-failed') { console.warn('[tuntun] speech stream failed:', m.message); speeches.get(m.turnId)?.streamFailed(!!m.played); }
+    else if (m.ev === 'error') audioFailed(m.turnId, m.tabId);
+  }
+}
+const audioEvents = []; // the last audio events from the offscreen document (tests read them through self.tt)
+
+const b64ToBlob = (b64, mime) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: mime });
+
+// A recorded question: speech-to-text, then a guide turn. The latency clock starts when the recording stopped.
+function voiceTurn(tabId, m) {
+  const turnId = newTurnId();
+  lat(turnId, 'release', { at: m.tStop, kind: 'voice' });
+  serial(() => guarded(tabId, async () => {
+    const text = await transcribe(b64ToBlob(m.base64, m.mime), { onTiming: upTo(turnId) });
+    lat(turnId, 'transcript');
+    if (!text?.trim()) return void (await toTab(tabId, 'tt:error', { kind: 'nospeech' }));
+    await toTab(tabId, 'tt:status', { kind: 'thinking', transcript: text });
+    await remember({ question: text, tabId });
+    return turn({ question: text, tabId, turnId });
+  }));
+}
+
+// "Try again" after a network error resends the last question without recording again.
+const remember = (ask) => chrome.storage.session.set({ lastAsk: ask });
+
+// ---------- sources (C6) ----------
+// A reply may state a fact only from: (1) the page (its map and text), (2) official pages the page links to, on the same host,
+// (3) the knowledge pack. The first pass gives the model the page and the pack, which cost no waiting. Only when that pass finds no
+// answer does the worker fetch the linked pages (second pass), so a question the page already answers never waits for a fetch.
+const hostOfUrl = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
+
+// The pack for a host, kept for the session so only the first turn waits for it. A failed fetch is not retried for a minute.
+async function getPackFor(host, onSlow) {
+  if (!host) return null;
+  const mock = (await chrome.storage.local.get({ provider: 'mock' })).provider === 'mock'; // tests change the mock pack between turns
+  const { packCache = {} } = mock ? {} : await chrome.storage.session.get('packCache');
+  const hit = packCache[host];
+  if (hit && Date.now() - hit.at < (hit.pk ? 600000 : 60000)) return hit.pk;
+  const slow = setTimeout(onSlow, 150);
+  let pk = null;
+  try { pk = await pack(host); } catch (e) { console.warn('[tuntun] knowledge pack:', e.message); } finally { clearTimeout(slow); }
+  if (!mock) {
+    const cur = (await chrome.storage.session.get('packCache')).packCache || {};
+    cur[host] = { at: Date.now(), pk };
+    await chrome.storage.session.set({ packCache: cur });
+  }
+  return pk;
+}
+
+// ---------- one guide turn ----------
+// question = user's words; auto = continue after a page load in the guide tab; sel = explain the selected text (ring on it).
+async function turn({ question, tabId, auto = false, turnId, sel = false }) {
+  const lang = await getLang();
+  const prefs = await getPrefs();
+  const tab = tabId != null ? await chrome.tabs.get(tabId) : await pickTab();
+  const host = hostOfUrl(tab.url);
+  const slow = auto || sel ? 0 : setTimeout(() => toTab(tab.id, 'tt:status', { kind: 'looking', which: 'page' }), 150); // S06 only if reading the page is slow
+  let map, pk;
+  try {
+    [map, pk] = await Promise.all([getMap(tab.id), auto ? null : getPackFor(host, () => toTab(tab.id, 'tt:status', { kind: 'looking', which: 'sources' }))]); // S07
+  } finally { clearTimeout(slow); }
+  let s = await getS();
+  if (auto) {
+    if (!s || s.done || s.tabId !== tab.id || map.doc === s.lastDoc) return { skipped: true };
+    if (s.autoCount >= MAX_AUTO) {
+      if (!s.capped) { s.capped = true; await setS(s); await toTab(tab.id, 'tt:say', { speak: tr(lang, 'autoCap', { max: MAX_AUTO }), showText: tr(lang, 'autoCap', { max: MAX_AUTO }), voice: false }); }
+      return { skipped: true, capped: true };
+    }
+    s.autoCount++;
+  } else if (!s || s.done) {
+    s = { goal: question, turns: s?.turns ?? [], step: null, done: false, autoCount: 0 }; // new goal keeps earlier turns as history
+  }
+  // A turn that was skipped above never gets a log row. Asks from the page bring their own turnId and release time.
+  if (!turnId || auto) { turnId = newTurnId(); lat(turnId, 'release', { kind: auto ? 'auto' : sel ? 'explain' : 'direct' }); }
+  s.tabId = tab.id;
+  s.lastDoc = map.doc;
+  const url = cleanUrl(map.url), title = map.title;
+  const text = auto ? tr(lang, 'autoPrompt', { title, url }) : question;
+  if (auto) await toTab(tab.id, 'tt:status', { kind: 'looking', which: 'newpage' }); // S14
+  else if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking', transcript: question });
+  const history = s.turns.filter((t) => t.role === 'user' || t.role === 'assistant').slice(-HISTORY)
+    .map((t) => ({ role: t.role, content: t.role === 'assistant' ? t.raw ?? t.text : t.text }));
+  s.turns.push({ role: 'user', text, url, title, ts: Date.now(), ...(auto && { auto: true }) }); // never the page map
+  await setS(s);
+  const messagesFor = (sources) => [
+    { role: 'system', content: systemPrompt(lang) }, ...history,
+    { role: 'user', content: `PAGE: ${title} ${url}\nPAGE MAP:\n${map.text}\n\n${sourcesBlock(sources)}\n\n${text}` },
+  ];
+
+  // Pass 1: the page and the pack. Pass 2 (only if pass 1 found no answer): linked pages first, then the pack.
+  const packSrc = packSources(pk);
+  let sources = packSrc, p = null, speaker = null, grounded = null;
+  for (let pass = 1; pass <= 2; pass++) {
+    speaker = prefs.voice ? makeSpeech(turnId, tab.id, lang) : null;
+    const live = livePartial(tab.id, turnId, prefs);
+    try {
+      const raw = await chat(messagesFor(sources), {
+        onTiming: upTo(turnId),
+        onDelta: (soFar) => { lat(turnId, 'reply'); speaker?.feed(soFar, sources); live(soFar, sources); },
+      });
+      p = parseReply(raw);
+      lat(turnId, 'replyDone'); // the end of the last pass: the whole reply is here
+    } catch (e) { speaker?.cancel(); await toTab(tab.id, 'tt:clear'); throw e; }
+    await partialQ; // a partial bubble update must not arrive after the answer
+    grounded = groundCheck(p, sources, map.text); // the page map tells groundCheck whether the pointer is on a text line
+    if (grounded.ok) break;
+    speaker?.cancel();
+    if (pass === 2 || auto) break;
+    const picks = rankLinks(map.links, question, tab.url);
+    if (!picks.length) break;
+    await toTab(tab.id, 'tt:status', { kind: 'looking', which: 'sources' }); // S07 while the linked pages are fetched
+    const linked = await fetchLinked(map.links, question, tab.url);
+    if (!linked.length) break;
+    sources = [...linked, ...packSrc];
+  }
+
+  if (!grounded.ok) {
+    if (auto) { await toTab(tab.id, 'tt:clear'); return { skipped: true, ungrounded: true }; }
+    return notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel });
+  }
+  if (p.card && grounded.src) { // the card shows our source and date, never the model's, and the source's title, not its address (S12)
+    const used = grounded.src.url ? sources.find((x) => x.url === grounded.src.url) : null;
+    p.card.src = used?.title ? { ...grounded.src, title: shortTitle(used.title) } : grounded.src;
+  }
+
+  // Voice leads (C2): the voice is already on its way (it starts with the first sentence); this sends the rest of the reply.
+  if (prefs.voice && p.speak) speaker.finish(p.speak).catch((e) => console.warn('[tuntun] speech:', e?.message)); else lat(turnId, 'noAudio');
+  s = await getS();
+  if (!s) return { reset: true }; // the conversation was reset during the call
+  // text = what is spoken (SPEAK); raw = the reply in SHOW/SPEAK form, so later turns see the format. No pointing tags, no page map.
+  s.turns.push({ role: 'assistant', text: p.speak, raw: replyForHistory(p), show: p.show, turnId, url, title, ts: Date.now(), ...(p.step && { step: p.step }), ...(p.done && { done: true }) });
+  if (p.step) s.step = p.step;
+  if (p.done) s.done = true;
+  await setS(s);
+  // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card.
+  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, step: p.step };
+  let pointed = null;
+  if (!sel && p.point) {
+    pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
+    if (!pointed.ok) await toTab(tab.id, 'tt:say', present);
+  } else await toTab(tab.id, 'tt:say', { ...present, sel }); // nothing to point at: show the words (and ring the selection, for an explain turn)
+  if (!(pointed?.ok || sel)) lat(turnId, 'noRing'); // otherwise the page reports 'landed' when the buddy arrives
+  return { parsed: p, pointed };
+}
+
+// While the reply streams in, a reader who has voice off or captions on sees the spoken text grow in the bubble (S11).
+// Only text that is already allowed (grounded so far) is shown, and at most about 12 updates a second.
+let partialQ = Promise.resolve();
+function livePartial(tabId, turnId, prefs) {
+  if (prefs.voice && !prefs.captions) return () => {};
+  let last = '', at = 0;
+  return (soFar, sources) => {
+    const p = parseReply(soFar.replace(/\[[^\]]*$/, ''));
+    if (!p.spoken || p.spoken === last || Date.now() - at < 80 || !groundCheck(p, sources).ok) return;
+    last = p.spoken; at = Date.now();
+    partialQ = partialQ.then(() => toTab(tabId, 'tt:partial', { turnId, text: p.spoken }));
+  };
+}
+
+// The name a card shows for its source: the page title up to its first ": " or " - " or " | ", cut at a word if still over 60 characters.
+function shortTitle(title) {
+  const t = String(title).split(/:\s|\s[-–|]\s/)[0].trim();
+  return t.length <= 60 ? t : t.slice(0, 60).replace(/\s+\S*$/, '') + '…';
+}
+
+// S15: no source supports an answer. Say so in the words the page speaks, and point at the page's own help or contact link.
+// With no such link, show the agency's help page from the pack as a link the user can click. Never a guess from memory.
+async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel }) {
+  const help = await toTab(tab.id, 'tt:find-help');
+  const hp = packHelp(pk);
+  const agency = hp?.agency || host.replace(/^www\./, '');
+  const line = tr(lang, 'notFound');
+  // A page link rings the help link; no link but a pack page shows it on the card, and the second sentence says what the card is (S15).
+  const spoken = help ? `${line} ${tr(lang, 'helpLink', { agency })}` : hp ? `${line} ${tr(lang, 'cardHelp', { agency })}` : line;
+  if (prefs.voice) makeSpeech(turnId, tab.id, lang).finish(spoken).catch((e) => console.warn('[tuntun] speech:', e?.message)); else lat(turnId, 'noAudio');
+  s = await getS();
+  if (!s) return { reset: true };
+  s.turns.push({ role: 'assistant', text: spoken, raw: spoken, turnId, url, title, ts: Date.now() });
+  await setS(s);
+  const present = { turnId, voice: prefs.voice, showText: spoken, speak: spoken, step: null,
+    card: !help && hp ? { title: hp.agency, items: [], src: null, link: { label: hp.label, url: hp.url } } : null };
+  let pointed = null;
+  if (help && !sel) {
+    pointed = await toTab(tab.id, 'tt:point', { id: help.id, label: help.label, ...present }) ?? { ok: false };
+    if (!pointed.ok) await toTab(tab.id, 'tt:say', present);
+  } else await toTab(tab.id, 'tt:say', { ...present, sel });
+  if (!pointed?.ok) lat(turnId, 'noRing');
+  return { notFound: true, pointed };
+}
+
+function onNavigated(tabId) {
+  serial(async () => {
+    const s = await getS();
+    if (s && !s.done && s.tabId === tabId) return turn({ tabId, auto: true });
+  }).catch((e) => reportError(tabId, e));
+}
+
+async function reset() {
+  const s = await getS();
+  await chrome.storage.session.remove(['guide', 'lastAsk']); // the latency log is not conversation memory, so it stays
+  if (s?.tabId != null) await toTab(s.tabId, 'tt:clear');
+}
+
+// ---------- Alt+T ----------
+async function onCommand(cmd, tab) {
+  if (cmd !== 'tuntun-ask') return;
+  tab ??= (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  if (tab?.id == null) return;
+  ensureOffscreen().catch(() => {}); // start creating the recorder now: it loads while the page shows the buddy
+  // tab.url is only known on hosts we may read, so an unknown url means "not a .gov.my page".
+  const r = onHost(tab.url) ? await chrome.tabs.sendMessage(tab.id, { type: 'tt:cmd' }, { frameId: 0 }).catch(() => null) : null;
+  if (!r) { // S19: not a supported page (or opened before the install: reload it)
+    chrome.action.setBadgeBackgroundColor({ color: '#C2410C', tabId: tab.id });
+    chrome.action.setBadgeText({ text: '?', tabId: tab.id });
+    setTimeout(() => chrome.action.setBadgeText({ text: '', tabId: tab.id }).catch(() => {}), 3000);
+  }
+}
+chrome.commands.onCommand.addListener((cmd, tab) => onCommand(cmd, tab));
+
+// ---------- install, right-click menu ----------
+const MENU = 'tt-explain';
+async function buildMenu() {
+  await chrome.contextMenus.removeAll();
+  chrome.contextMenus.create({
+    id: MENU, title: tr(await getLang(), 'explainMenu'), contexts: ['selection'],
+    documentUrlPatterns: ['https://*.gov.my/*', 'http://127.0.0.1/*'], // = content_scripts matches
+  });
+}
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  buildMenu();
+  if (reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); // S21: the one-time microphone grant
+});
+chrome.contextMenus.onClicked.addListener((info, tab) => { if (info.menuItemId === MENU && tab?.id != null) toTab(tab.id, 'tt:explain'); });
+chrome.storage.onChanged.addListener(async (ch, area) => {
+  if (area === 'local' && ch.lang) chrome.contextMenus.update(MENU, { title: tr(await getLang(), 'explainMenu') }).catch(() => {});
+});
+
+// ---------- messages ----------
+chrome.runtime.onMessage.addListener((m, sender, send) => {
+  if (m.target === 'offscreen') return false;
+  if (m.from === 'offscreen') { if (fromOffscreen(sender)) onOffscreen(m); return false; }
+  const tabId = sender.tab && sender.frameId === 0 ? sender.tab.id : null; // the rest only from the top frame of a tab (our content script)
+  if (tabId == null) return false;
+  switch (m.type) {
+    case 'tt:ready': onNavigated(tabId); return false;
+    case 'tt:hint': // S01: the hint shows once per browser session
+      chrome.storage.session.get('hintShown').then(({ hintShown }) => { chrome.storage.session.set({ hintShown: true }); send({ show: !hintShown }); });
+      return true;
+    case 'tt:rec-start':
+      recSerial(async () => {
+        rec = { tabId };
+        const r = await toOff({ type: 'start', vad: m.mode === 'toggle' });
+        if (r?.error) rec = null;
+        return r;
+      }).then(send, (e) => send({ error: { name: 'Error', message: String(e) } }));
+      return true;
+    case 'tt:rec-hold': recSerial(() => toOff({ type: 'hold' })); return false;
+    case 'tt:rec-stop': recSerial(() => toOff({ type: 'stop', reason: String(m.reason || 'release') })); return false;
+    case 'tt:rec-cancel': recSerial(() => { rec = null; return toOff({ type: 'cancel' }); }); return false;
+    case 'tt:ask-text': {
+      const text = String(m.text || '').trim().slice(0, 500);
+      if (!text) return false;
+      const turnId = newTurnId();
+      lat(turnId, 'release', { kind: 'typed' });
+      serial(() => guarded(tabId, async () => { await remember({ question: text, tabId }); return turn({ question: text, tabId, turnId }); }));
+      return false;
+    }
+    case 'tt:ask-selection': {
+      const text = redact(String(m.text || '')).slice(0, 500); // redacted again here: never trust the sender
+      if (!text) return false;
+      serial(() => guarded(tabId, async () => {
+        const ask = { question: tr(await getLang(), 'explainPrompt', { text }), tabId, sel: true };
+        await remember(ask);
+        return turn(ask);
+      }));
+      return false;
+    }
+    case 'tt:retry':
+      chrome.storage.session.get('lastAsk').then(({ lastAsk }) => {
+        if (!lastAsk) return;
+        const turnId = newTurnId();
+        lat(turnId, 'release', { kind: 'retry' });
+        serial(() => guarded(tabId, () => turn({ ...lastAsk, tabId, turnId })));
+      });
+      return false;
+    case 'tt:landed': lat(String(m.turnId), 'ring', { at: Number.isFinite(m.at) ? m.at : Date.now() }); return false;
+    case 'tt:open-setup': chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); return false;
+  }
+  return false;
+});
+
+// Fallback if the ready message was missed; the page token (map.doc) stops a double turn.
+chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+  if (info.status === 'complete' && onHost(tab.url)) setTimeout(() => onNavigated(tabId), 1500);
+});
+
+self.tt = { getMap, pickTab, turn, getS, onCommand, reset, ensureOffscreen, audioEvents, speeches }; // for tests through sw.evaluate

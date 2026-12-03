@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock 4: source card</title><link rel="stylesheet" href="tuntun.css">
+<style>
+  .nav-target { position: relative; display: inline-block; color: #0B3D91; }
+  .nav-target .ring { inset: -8px -10px; }
+  .nav-target .buddy { position: absolute; left: calc(100% + 3px); top: calc(100% + 14px); }
+  .nav-target .bubble { position: absolute; left: calc(100% + 28px); top: calc(100% + 44px); white-space: nowrap; }
+  .nav-target .bubble::after { top: -7px; bottom: auto; transform: rotate(225deg); }
+</style></head>
+<body>
+<div class="gov-top"><div class="crest"></div><div><div class="name">Portal Contoh Kerajaan</div><div class="sub">Mock *.gov.my page for design review</div></div></div>
+<div class="gov-nav"><a>Utama</a><span class="nav-target">e-Filing<span class="ring"></span>
+  <svg class="buddy" viewBox="0 0 26 26"><path d="M13 2 L23 23 L13 18 L3 23 Z"/></svg>
+  <span class="bubble reply">Documents to prepare.</span></span><a>Borang</a><a>Soalan Lazim</a><a>Hubungi Kami</a></div>
+<div class="gov-main">
+  <div class="gov-col">
+    <h1>Selamat datang</h1>
+    <p>Log in to file your return, check your status and update your details.</p>
+  </div>
+  <div class="gov-card">
+    <h2>Log Masuk</h2>
+    <label>No. Pengenalan (MyKad)</label><div class="field"></div>
+    <label>Kata Laluan</label><div class="field"></div>
+    <div class="gov-btn">Log Masuk</div>
+  </div>
+</div>
+
+<!-- S12 source-card: docked to the corner farthest from the ring, above the floating button -->
+<div class="card" style="right:24px;bottom:96px">
+  <div class="x">×</div>
+  <h3>Documents for e-Filing BE</h3>
+  <ol>
+    <li>Your MyKad number</li>
+    <li>EA form from your employer</li>
+    <li>Receipts for the reliefs you claim</li>
+    <li>Your e-Filing password</li>
+  </ol>
+  <div class="src">Source: <a>LHDN, Panduan e-Filing</a> · 2 Dec 2026</div>
+</div>
+<span class="label" style="left:40px;top:720px">S12 source-card · sample content, not checked against LHDN</span>
+<div class="fab"><svg class="buddy" viewBox="0 0 26 26"><path d="M13 2 L23 23 L13 18 L3 23 Z"/></svg></div>
+</body></html>

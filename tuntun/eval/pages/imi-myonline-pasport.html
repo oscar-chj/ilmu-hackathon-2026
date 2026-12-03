@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>e-Services</title>
+        <link rel="icon" href="/eservices/images/favicon.ico" />
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+
+        <!-- CSS -->
+        <!-- Bootstrap CSS  -->
+        <link href="/eservices/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+      <!--<link href="/eservices/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />-->
+      <!--<link rel="stylesheet" type="text/css" href="/eservices/plugins/cubeportfolio/css/cubeportfolio.min.css">-->
+        <link href="/eservices/css/nivo-lightbox.css" rel="stylesheet" />
+        <link href="/eservices/css/nivo-lightbox-theme/default/default.css" rel="stylesheet" type="text/css" />
+        <link href="/eservices/css/owl.carousel.css" rel="stylesheet" media="screen" />
+        <link href="/eservices/css/owl.theme.css" rel="stylesheet" media="screen" />
+        <link href="/eservices/css/animate.css" rel="stylesheet" />
+        <link href="/eservices/css/style.css" rel="stylesheet">
+        <link rel="stylesheet" href="/eservices/css/bootstrap.css" type="text/css" media="screen" />
+
+
+        <!-- JS File -->
+        	 
+        
+        
+        
+        
+        
+        
+        <!---->
+        
+        
+        
+        
+        <link rel="stylesheet" href="/eservices/css/datepicker.min.css" />
+        <!--<link rel="stylesheet" href="/eservices/css/datepicker3.min.css" />-->
+        <!--<link rel="stylesheet" href="/eservices/css/datetimepicker.css" />-->
+        
+        <!---->
+        <!---->
+        <link rel="stylesheet" type="text/css" href="/eservices/css/dataTables.css" />
+        
+        
+        
+        
+        
+        
+
+        
+        
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        
+        
+        <style>
+            div.ex3 {
+                height:400px;
+                overflow: auto;
+            }
+            .red { color: #FF0000; }
+            
+            
+            /* ===== POSTER OVERLAY STYLES - START ===== */
+            #posterOverlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.75);
+                z-index: 99999;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+                flex-direction: column;
+            }
+            #posterOverlay img {
+                max-width: 90%;
+                max-height: 80vh;
+                border-radius: 8px;
+                box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+                object-fit: contain;
+            }
+            #posterOverlay .poster-hint {
+                text-align: center;
+                color: #ffffff;
+                margin-top: 15px;
+                font-size: 14px;
+                font-family: Arial, sans-serif;
+                opacity: 0.85;
+            }
+            #posterOverlay .poster-dots {
+                margin-top: 10px;
+                display: flex;
+                gap: 8px;
+                justify-content: center;
+            }
+            #posterOverlay .poster-dots .dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background-color: rgba(255, 255, 255, 0.4);
+                transition: background-color 0.3s;
+            }
+            #posterOverlay .poster-dots .dot.active {
+                background-color: #ffffff;
+            }
+            /* ===== POSTER OVERLAY STYLES - END ===== */
+            
+        </style>
+    <!-- boxed bg -->
+        <link id="bodybg" href="/eservices/bodybg/bg1.css" rel="stylesheet" type="text/css" />
+        <!-- template skin -->
+        <link id="t-colors" href="/eservices/color/default.css" rel="stylesheet" />
+    </head>
+
+    <body id="page-top" data-spy="scroll" data-target=".navbar-custom">
+
+        <img src="/eservices/images/ajax-loader.gif" id="displayBox" style="display: none"/>
+        <div id="wrapper">
+
+            <!-- Start Header Section -->          
+
+
+            <!-- Start Navigation Section -->
+            <nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
+                <div class="top-area top-padding" style="background-color: white !important; background-image: url('img/new/bg2.png');background-repeat: repeat-x;">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-sm-6 col-md-6">
+                                <div>
+                                    <input type="hidden" name="hdCurrLang" id="hdCurrLang" value="ms">
+                                    <div style="float:left"> <img src="/eservices/img/new/jata.png" width="80px" height="auto" alt="" class="img-responsive"></div>
+                                    <div style="float:left; margin-left: 10px;"><img src="/eservices/img/new/jim.png" width="80px" height="auto" alt="" class="img-responsive"></div>
+                                    <div style="float:left; margin-left: 10px;"><img src="/eservices/img/new/headerText.png" width="240px" height="auto" alt="" class="img-responsive"></div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-6">
+                                <p class="bold text-right">                    
+                                    <span id="clock" style="color: black"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-menu">
+                    <div class="container navigation" >
+                        <div class="navbar-header">
+                            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-main-collapse">
+                                <i class="glyphicon glyphicon-list"></i>
+                            </button>
+                            <a class="navbar-brand" href="index.html">
+                                <!--<img src="/eservices/img/logo.png" alt="" width="50" height="56" />-->
+                            </a>
+                        </div>
+                        <!-- Collect the nav links, forms, and other content for toggling -->
+                        <div class="collapse navbar-collapse navbar-left navbar-main-collapse" >
+                                <ul class="nav navbar-nav">
+                                    <li class="active"><a href="/eservices/main"><span class="glyphicon glyphicon-home">&nbsp;</span>Utama</a></li>
+                                    <li class="active"><a href="/eservices/main?logMasuk"><span class="glyphicon glyphicon-list">&nbsp;</span>Log Masuk</a></li>
+                                </ul>
+                            </div>
+                            <div class="collapse navbar-collapse navbar-right navbar-main-collapse" >                               
+                                    <ul class="nav navbar-nav">
+                                        <td><a href="/eservices/myPasport?lang=ms">Bahasa Melayu</a> | <a href="/eservices/myPasport?lang=en">English</a></td>
+                                    </ul>
+                                </div>
+                            <!-- /.navbar-collapse -->
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <!-- /.container -->
+
+        <footer>
+            <!-- Section: intro -->
+            <section id="intro" class="intro">                
+                <div class="intro-content">
+                    
+        
+        <!-- ===== POSTER OVERLAY HTML - START ===== -->
+        <div id="posterOverlay" onclick="nextPoster()">
+            <img id="posterImage"
+                 src="/eservices/images/Poster 1.jpeg?v=1"
+                 alt="Poster" />
+            <div class="poster-dots">
+                <span class="dot active" id="dot1" onclick="event.stopPropagation(); showPoster(1);"></span>
+                <span class="dot" id="dot2" onclick="event.stopPropagation(); showPoster(2);"></span>
+                <span class="dot" id="dot3" onclick="event.stopPropagation(); showPoster(3);"></span>
+            </div>
+            <p class="poster-hint" id="posterHint">Klik untuk seterusnya. / Click for next.</p>
+        </div>
+        <!-- ===== POSTER OVERLAY HTML - END ===== -->
+    
+        <form method="post" action="/eservices/myPasport;jsessionid=9984FAB211914627020F61F2E79BA753.worker403"><div class="row">
+                <div class="col-md-12">
+                    <div class="welcome-text-2">
+                        <div class="content-section" >
+                            <div class="container" >
+                                <input type="hidden" name="hdCurrLang" id="hdCurrLang" value="" />
+                                <input type="hidden" name="passportCatType" value="PMA" />
+                                <div class="form-wrapper" >
+                                    <div class="wow fadeInRight" data-wow-duration="2s" data-wow-delay="0.2s">
+                                        <div class="panel panel-skin">
+                                            <!-- Toggle Heading -->
+                                            <div class="panel-heading">
+                                                <h4 class="panel-title" style="text-align:center " >
+                                                    <a data-toggle="collapse" data-parent="#accordion" href="#collapse-1">
+                                                        <i class="fa fa-angle-up control-icon"></i>MyOnline Pasport - PERMOHONAN PASPORT MALAYSIA ANTARABANGSA (PMA)
+                                                        </a>
+                                                </h4>
+                                            </div>
+                                            <!--end panel heading-->
+                                            <div id="collapse-1" class="panel-collapse collapse in ui-select">
+                                                <div class="panel-body">
+                                                    <div class="row">
+                                                        <div class="col-lg-10 col-lg-offset-1 ex3" style="border: 1px solid #ccc; border-radius: 5px;">
+                                                            <div class="row col-lg-12"><legend><h3 style="margin-bottom: 20px;" >PENGENALAN</h3></legend></div>
+                                                            <div class="row col-lg-12" style="margin-bottom: 25px;">
+                                                                <p class="text-justify">
+                                                                    My<font size="1">ONLINE* </font>PASPORT &nbsp;adalah satu kaedah  sebagai kemudahan kepada warganegara Malaysia membuat permohonan <b><u>PEMBAHARUAN</u></b> Pasport Malaysia Antarabangsa secara dalam talian.
+                                                                </p>
+                                                                <p>Bayaran hendaklah dilakukan secara dalam talian menggunakan Kad Debit / Kad Kredit / Perbankan Internet (FPX).</p>
+                                                                
+                                                            </div>
+                                                            <!--end Introduction-->
+
+                                                            <div class="row col-lg-12">
+                                                                <hr><legend><h3 style="margin-bottom: 20px;">PEJABAT PUNGUTAN PASPORT</h3></legend>
+                                                            </div>
+                                                            <div class="row col-lg-12" style="margin-bottom: 25px;">
+                                                                <p class="text-justify">
+                                                                    Pemohon boleh memilih untuk mengambil pasport di pejabat pengeluar pasport yang disenaraikan dalam sistem.
+                                                                </p>
+                                                            </div>
+
+                                                            <div class="row col-lg-12">
+                                                                <hr><legend><h3 style="margin-bottom: 20px;">SPESIFIKASI FOTO PASPORT</h3></legend>
+                                                            </div>
+                                                            <div class="row col-lg-12" style="margin-bottom: 25px;">
+                                                                <br>
+                                                                <div class="row"  style="margin-bottom: 0px;" align="center">
+                                                                    <div class="col-md-12" align="center">
+                                                                        <img src="/eservices/images/sample_pic2.jpeg" class="img-thumbnail" alt="150x150" data-holder-rendered="true" width="300" height="360"/>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row"  style="margin-bottom: 0px;" align="center">
+                                                                    <div class="col-md-12" align="center">
+                                                                        <a href="#">
+                                                                            <button type="button" class="btn btn-default btn-lg" data-toggle="modal" data-target="#modalInfo" style="border:0">
+                                                                                <img src="/eservices/images/info.gif" class="img-thumbnail" alt="50x50" data-holder-rendered="true" width="50" height="150" style="border:0"/>
+                                                                            </button>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row col-lg-10 col-sm-offset-1">
+                                                                    <ul class="list-group list-group-numbered">
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Gambar bersaiz 35mm x 50mm berlatar belakang PUTIH tanpa bayang. Latar belakang menggunakan warna lain tidak akan diterima.
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Saiz wajah pembawa pasport berukuran minima 25-30mm (50% - 60% ukuran ruang gambar mengikut ICAO).
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Bagi yang memakai tudung kepala/ hijab/ turban tidak boleh menutupi kening dan muka.
+                                                                        </li>
+                                                                        <li class="list-group-item">
+                                                                            Boleh memakai kanta lekap dengan syarat:
+                                                                            <ol type="a" style="padding-left: 25px; margin-top: 5px;">
+                                                                                <li>Tidak berwarna</li>
+                                                                                <li>Tidak memantulkan cahaya (<i>reflection</i>)</li>
+                                                                            </ol>
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Tanda keagamaan di bahagian muka adalah dibenarkan bagi kaum India sahaja.
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Pemakaian subang/ tindik hidung dan telinga sahaja adalah dibenarkan dengan syarat bersaiz kecil serta tidak memantulkan cahaya.
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Rambut berwarna adalah dibenarkan.
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Rambut tidak boleh menutupi sebahagian muka. Manakala rambut yang menutupi telinga adalah dibenarkan.
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Tatu kekal di bahagian muka adalah dibenarkan.
+                                                                        </li>
+                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Gambar yang dimuat naik adalah wajah terkini (gambar yang diambil dalam masa 1 bulan). 
+                                                                        </li>
+                                                                    </ul>
+                                                                    <div class="alert alert-danger">
+                                                                        <strong>
+                                                                            Permohonan akan DITANGGUHKAN jika foto tidak menepati spesifikasi yang telah ditetapkan dan pemohon hendaklah muat naik semula foto yang baharu.
+                                                                        </strong>
+                                                                    </div>
+                                                                    <div class="alert alert-danger">
+                                                                        <strong>
+                                                                            Permohonan akan DITOLAK jika foto dijana atau diubah suai dengan <i>Artificial Intelligence (AI)</i>.
+                                                                        </strong>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row col-lg-12">
+                                                                <hr><legend><h3 style="margin-bottom: 20px;" >TERMA & SYARAT</h3></legend>
+                                                            </div>
+                                                            <div class="row col-lg-12" style="margin-bottom: 25px;" >
+
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-12">
+                                                                        <p class="text-justify">
+                                                                            1. Pemohon hendaklah berumur 13 tahun dan ke atas.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-12">
+                                                                        <p>
+                                                                            2. Pemohon dikehendaki mengisi maklumat yang benar dan tepat di dalam ruangan yang disediakan dalam sistem.
+                                                                        </p>
+                                                                        <div class="alert alert-primary col-lg-9 col-sm-offset-1" style="background-color: #b3d6e6;">
+                                                                            <p style="text-align: center;">
+                                                                                <strong>"Jika terdapat maklumat/akuan palsu, permohonan akan ditolak dan boleh dikenakan tindakan di bawah Akta Pasport 1966 (Akta 150)."</strong></i>
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-11">
+                                                                        <p class="text-justify">
+                                                                            3. <strong>Bagi pemohon berumur di bawah 18 tahun,  </strong>Ibu/Bapa/Penjaga yang sah hendaklah hadir semasa pungutan pasport. Pasport tidak akan diserahkan kepada pemohon jika Ibu/Bapa/Penjaga yang sah tidak hadir bersama.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-9">
+                                                                        <p class="text-justify">
+                                                                            4. Pemohon dikehendaki muat naik foto wajah terkini mengikut ukuran dan spesifikasi yang ditetapkan.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-9">
+                                                                        <p class="text-justify">
+                                                                            5. Kadar bayaran adalah seperti berikut:
+                                                                        </p>
+                                                                        <div style="margin-left: 30px;">
+                                                                            <p class="text-justify">
+                                                                                a. Pemohon yang berumur 18 tahun dan ke atas hingga 59 tahun – 5 Tahun (RM200), 10 Tahun (RM350)
+                                                                            </p>
+                                                                            <p class="text-justify">
+                                                                                b. Pemohon yang berumur di bawah 18 tahun – 5 Tahun (RM200), 10 Tahun (Tidak Layak)
+                                                                            </p>
+                                                                            <p class="text-justify">
+                                                                                c. Pemohon yang berumur di bawah 12 tahun – 5 Tahun (RM100), 10 Tahun (Tidak Layak)
+                                                                            </p>
+                                                                            <p class="text-justify">
+                                                                                d. Pemohon yang berumur 60 tahun dan ke atas – 5 Tahun (RM100), 10 Tahun (RM175)
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-9">
+                                                                        <p class="text-justify">
+                                                                            6. Pemohon bagi kategori berikut tidak boleh memohon secara dalam talian dan dikehendaki hadir ke kaunter.
+                                                                        </p>
+                                                                        <div style="margin-left: 30px;">
+                                                                            <p class="text-justify">
+                                                                                a. Orang Kurang Upaya (OKU) 
+                                                                            </p>
+                                                                            <p class="text-justify">
+                                                                                b. Kanak-kanak berumur 13 tahun ke bawah
+                                                                            </p>
+                                                                            <p class="text-justify">
+                                                                                c. Pelajar yang akan menyambung pengajian ke luar negara peringkat Ijazah Sarjana Muda 
+                                                                            </p>
+                                                                            <p class="text-justify">
+                                                                                d. Jemaah haji
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-11">
+                                                                        <p class="text-justify">
+                                                                            7. Pemohon berumur <strong>18 tahun dan ke atas</strong> dikehendaki hadir untuk lakukan pungutan pasport dengan mengemukakan <strong>MyKad</strong>, <strong>Pasport Semasa</strong> (masih sah laku atau telah tamat tempoh) dan <strong>cetakan resit bayaran</strong>.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>           
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-11">
+                                                                        <p class="text-justify">
+                                                                            8. Pemohon berumur <strong>di bawah 18 tahun</strong> dikehendaki hadir bersama Ibu/Bapa/Penjaga yang sah untuk lakukan pungutan pasport dengan mengemukakan <strong>MyKad Pemohon</strong>, <strong>Sijil Kelahiran Pemohon</strong>, <strong>Pasport Semasa</strong> (masih sah laku atau telah tamat tempoh) <strong>Pemohon</strong>, <strong>MyKad Ibu/Bapa/Penjaga yang sah yang hadir bersama</strong> dan <strong>cetakan resit bayaran</strong>.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-11">
+                                                                        <p class="text-justify">
+                                                                            9. Pasport semasa hendaklah berada dalam keadaan baik (tidak rosak / tidak berconteng / tidak terkena air / tidak terbakar).
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-9">
+                                                                        <p class="text-justify">
+                                                                            10. Pasport semasa hendaklah berada dalam simpanan (tidak hilang).
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-11">
+                                                                        <p class="text-justify">
+                                                                            11. Warganegara Malaysia yang berada di luar negara secara tidak sah atau tidak memiliki visa/pas jangka panjang adalah tidak dibenarkan untuk membuat permohonan pembaharuan pasport secara dalam talian.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row" style="margin-bottom: 20px;">
+                                                                    <div class="col-sm-11">
+                                                                        <p class="text-justify">
+                                                                            12. Keputusan <strong>TOLAK</strong> boleh diberikan kepada permohonan yang mengemukakan <strong>foto AI </strong>atau yang tidak mengikut syarat yang ditetapkan dan <strong>wang bayaran TIDAK AKAN DIKEMBALIKAN</strong> (No Refund).
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div><!--end terms & condition-->
+                                                            <div class="container col-sm-12 " style="margin-bottom: 25px; background-color: #fceb9f;">
+                                                                <h3 style="margin-bottom: 20px;" ><u><em>Notis</em></u></h3>
+                                                                <div class="row" style="margin-bottom: 5px;">
+                                                                    <div class="col-sm-9">
+                                                                        <p class="text-justify">
+                                                                            <b>1.</b> Sekiranya terdapat sebarang masalah berkenaan bayaran, anda perlu membuat semakan dengan pihak bank.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+<!--                                                                <div class="row" style="margin-bottom: 5px;">
+                                                                    <div class="col-sm-12">
+                                                                        <p class="text-justify">
+                                                                            <b>2.</b> Sekiranya terdapat masalah gambar yang telah di muat naik, anda boleh datang ke pejabat JIM untuk mengambil gambar semula di Pejabat Pemungut.
+                                                                        </p>
+                                                                    </div>
+                                                                </div>-->
+                                                                <div class="row" style="margin-bottom: 5px;">
+                                                                    <div class="col-sm-12">
+                                                                        <p class="text-justify">
+                                                                            <b>2.</b> Sekiranya permohonan terdapat ralat <span class='red'>'Permohonan Bermasalah. Sila Rujuk Pejabat Imigresen'</span>, bermaksud permohonan anda tidak boleh dilaksanakan secara dalam talian disebabkan oleh:
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div style="margin-left:30px">
+                                                                    <div class="row" style="margin-bottom: 5px;">
+                                                                        <div class="col-sm-12">
+                                                                            <p class="text-justify">
+                                                                                <b>2.1</b> Data cap jari anda yang tersimpan telah rosak/tiada dan perlu lakukan imbasan semula cap jari di kaunter.
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row" style="margin-bottom: 5px;">
+                                                                        <div class="col-sm-12">
+                                                                            <p class="text-justify">
+                                                                                <b>2.2</b> Anda tidak memenuhi syarat-syarat seperti yang telah dimaklumkan dalam laman web 'MyOnline*Pasport'.
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row" style="margin-bottom: 5px;">
+                                                                        <div class="col-sm-12">
+                                                                            <p class="text-justify">
+                                                                                <b>2.3</b> Maklumat yang dimasukkan tidak tepat/bercanggah dalam sistem.
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div><br><br>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row paddingtop-20">
+                                                        <div class="col-lg-12">
+                                                            <div class="container col-sm-12 " style=" background-color: lavender;">
+                                                                <br>
+                                                                <div class="row" style="margin-bottom: 10px;">
+                                                                    <div>
+                                                                        <h4 class="text-center" >
+                                                                            Sila klik "Setuju" jika anda bersetuju mengikuti terma dan syarat yang dinyatakan.
+                                                                        </h4>
+                                                                    </div>
+                                                                </div>
+                                                            </div><!--end agree-->
+                                                        </div>
+                                                        
+                                                        <div class="form-group" align="center">
+                                                            <table>
+                                                                <tr class="pagination">
+                                                                    <td colspan="4" >
+                                                                        <!--<a href="/eservices/myPasport?applyPassport" class="btn btn-primary toggle-loading" style="text-transform: uppercase; width: 100px">Setuju</a>-->
+                                                                        <input name="applyPassport" type="submit" class="btn btn-primary toggle-loading" value="Setuju" /></td>
+                                                                </tr>
+                                                            </table>    
+                                                        </div>
+                                                    </div>
+                                                </div><!--end panel body-->
+                                            </div><!--end collapse-->
+                                        </div><!--end panel skin-->
+                                    </div><!--end panel body-->
+                                </div><!--end collapse-->
+                            </div><!--end panel skin-->
+
+                        </div><!--end panel body-->
+                    </div><!-- end class="wow_faded"-->
+                </div><!-- end class="form-wrapper"-->
+            </div><!-- end class="container"-->
+            <!-- End Copyright Section -->
+            <a href="#" class="back-to-top"><i class="fa fa-angle-up"></i></a>
+            
+            <!-- Modal -->
+            <div class="modal fade" id="modalInfo" role="dialog">
+                <div class="modal-dialog modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <h4 class="modal-title">Upload Photo Additional Info</h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-lg-10 col-lg-offset-1">
+                                    <ul class="list-group list-group-numbered">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Pemohon boleh menggunakan aplikasi Passport Photo Editor ( <a href="https://play.google.com/store/apps/details?id=np.com.njs.autophotos" target="_blank">https://play.google.com/store/apps/details?id=np.com.njs.autophotos</a>) untuk menyunting gambar yang diambil  bagi memenuhi spesifikasi gambar yang diperlukan sebelum memuat naik gambar sewaktu permohonan. 
+                                                <span><b>Applicants can use Pasport Photo Editor ( <a href="https://play.google.com/store/apps/details?id=np.com.njs.autophotos" target="_blank">https://play.google.com/store/apps/details?id=np.com.njs.autophotos</a> ) to edit photo to comply to the specifications before uploading.</b></span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Pemohon juga diingatkan untuk memastikan kamera telefon tidak menghasilkan imej cerminan (mirroring) yang mana hasil gambar adalah berlawanan atau terbalik daripada imej yang sebenar.
+                                            <b>Applicants must make sure that the camera do not generate mirror image. The mirror image will be opposite form actual features.</b>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Aplikasi ini merupakan produk pihak ketiga yang tiada kaitan dengan Jabatan ini dan Jabatan tidak bertanggungjawab di atas penggunaannya.
+                                            <b>Applications used might be from third party, the Department is not liable for any damages done while or after using the applications. </b>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: none;"><input type="hidden" name="_sourcePage" value="cD-D7u2OxDAhPIUyXefG_-qE2VmEqcbUe57RKJYj_gZHZ4lgPdL_VkifMJb_hPLa" /><input type="hidden" name="__fp" value="r7Yism9fh2Y=" /></div></form><!-- ===== POSTER OVERLAY JAVASCRIPT - START ===== -->
+        
+        <!-- ===== POSTER OVERLAY JAVASCRIPT - END ===== -->
+            
+    <br>
+                </div>
+            </section>
+        </footer>
+        <!-- End Navigation Section --> 
+        <div class="sub-footer">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-12 col-md-12 col-lg-12">
+                        <div class="wow fadeInLeft">
+                            <div class="text-left">
+                                <p ><strong>MyIMMs - eServices | &copy; Jabatan Imigresen Malaysia &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Keperluan Laman Web | Pelayar yang disyorkan : Firefox 30+,Safari 7+, Internet Explorer 11+</strong></p>                                  
+                            </div>
+                            <div class="text-right">
+                                <p><strong><br></strong></p>                            
+                            </div>
+                        </div>
+                    </div>
+                </div>	
+            </div>
+        </div>
+        <!-- End Copyright Section -->
+        <a href="#" class="back-to-top"><i class="fa fa-angle-up"></i></a>
+    </body>
+    <div class="modal" id="deleteModal">
+        <form data-toggle="validator" role="form">
+            <div class="modal-dialog" style="border: 1px">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">
+                            <div>Validation</div>
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure want to Log Out?
+                    </div>
+                    <div class="modal-footer">
+
+                        <a href="/eservices/logout" class="btn btn-primary" style="width:100px;">Yes</a>&nbsp;
+                        <input type="button" class="btn btn-warning" data-dismiss="modal" value="No" id="cancelBtn" style="width:100px;"/>
+                    </div>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal-dialog -->
+        </form>
+    </div>
+    <div class="modal" id="deleteModalPmt">
+        <form data-toggle="validator" role="form">
+            <div class="modal-dialog" style="border: 1px">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">
+                            <div>Validation</div>
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        Anda pasti untuk Log Keluar?
+                    </div>
+                    <div class="modal-footer">
+
+                        <a href="/eservices/logoutPmt" class="btn btn-primary" style="width:100px;">Yes</a>&nbsp;
+                        <input type="button" class="btn btn-warning" data-dismiss="modal" value="No" id="cancelBtn" style="width:100px;"/>
+                    </div>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal-dialog -->
+        </form>
+    </div>
+</html>
+
