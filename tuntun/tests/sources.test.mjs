@@ -35,6 +35,8 @@ check(!r.some((x) => /evil|mytax|\.pdf|logout|ic=/.test(x.url)), 'other hosts, P
 check(rankLinks(links, 'penalty for late payment', PAGE, 2).map((x) => x.url).join() === 'https://www.hasil.gov.my/en/penalti/', 'the pick follows the question');
 check(rankLinks(links, 'the and for you', PAGE).length === 0 && rankLinks(links, 'zebra unicorn', PAGE).length === 0, 'a question that matches no link fetches nothing');
 check(rankLinks(links, 'income declaration frequently asked questions', PAGE, 5).length <= 5 && rankLinks(links, 'income declaration frequently asked questions', PAGE, 1).length === 1, 'at most the requested number of pages');
+check(rankLinks(links, 'Berapa denda lewat bayar?', PAGE)[0]?.url === 'https://www.hasil.gov.my/en/penalti/', 'bilingual rankLinks matches BM question to English link');
+check(rankLinks([{ href: 'https://www.hasil.gov.my/en/identity-card/', text: 'Identity Card' }], 'ic hilang', PAGE).length === 1, 'short domain token "ic" matches across languages');
 
 // ---- htmlToText ----
 const html = `<!doctype html><html lang="ms"><head><title>Panduan &amp; dokumen</title><script>var SECRET1=1</script><style>.x{}</style></head><body>
@@ -45,6 +47,8 @@ check(t.title === 'Panduan & dokumen' && t.lang === 'ms', `title and language ar
 check(/Bawa MyKad & penyata gaji\./.test(t.text) && !/SECRET1|NAVMENU|FOOTERX|OPTIONX|COMMENT/.test(t.text), 'scripts, menus, footers, options and comments are dropped, entities decoded');
 check(!/900101|ahmad@example|012-345|777000111222/.test(t.text) && (t.text.match(/\[redacted\]/g) || []).length >= 4, 'IC, e-mail, phone and long digit runs in a fetched page are redacted');
 check(htmlToText('<p>' + 'x'.repeat(50) + ' </p>\n'.repeat(400)).text.length <= 6000, 'a fetched page is capped at 6000 characters');
+const tbl = htmlToText('<aside>SIDEBAR</aside><table><tr><th>Loss</th><th>Fee</th></tr><tr><td>First</td><td>110.00</td></tr></table>');
+check(tbl.text.includes('First | 110.00') && !tbl.text.includes('SIDEBAR'), 'htmlToText strips <aside> and keeps " | " between table cells');
 
 // ---- fetchLinked, with a fake fetch ----
 const calls = [];
@@ -116,6 +120,10 @@ check(gc2('It says so here. [POINT:2]', pageMap).why === 'noSource' && gc2('It s
 check(gc2('Here it is. [POINT:1]', pageMap).ok && gc2('[SRC:page]It says so here. [POINT:2]', pageMap).ok && gc2('Here. [POINT:none]', pageMap).ok, 'POINT at a link, POINT:none, and a text pointer with [SRC:page] all pass the gate');
 check(gc2('[SHOW:Deadline] The deadline is usually 15 May.').why === 'noSource' && gc2('[SHOW:Fee] It costs RM400.').why === 'noSource' && gc2('Keep them for seven years.').why === 'noSource' && gc2('Simpan selama tujuh tahun.').why === 'noSource',
   'a reply with a fact (amount, date, duration, even in words) and no source tag is not grounded');
+check(gc2('The deadline is 1 May.').why === 'noSource' && gc2('Counters open at 8 a.m.').why === 'noSource', 'single-digit dates and clock times also need a source tag');
+check(gc2('Tiada maklumat tentang perkara ini. [POINT:none]').why === 'noSrc' && gc2("I didn't find that on the page. [POINT:none]").why === 'noSrc', 'expanded prose refusal phrases are caught as noSrc');
+const hoursSrc = [{ url: 'https://www.jpn.gov.my/hours', date: '2026-12-03', lines: ['8.00 a.m. - 4.45 p.m.'] }];
+check(groundCheck(parseReply('[SRC:page][SHOW:Hours][SHOW:8:00 to 4:45] Open 8:00 to 4:45.'), hoursSrc, '1 link "Home" @0,0 10x10').src.url === 'https://www.jpn.gov.my/hours', 'colon/dot time formats match across page->source attribution');
 check(gc2('[SHOW:Click here] Click the "e-CP55D" button. [POINT:5]').ok && gc2('[SHOW:Step 2] Now press Next. [STEP:2/3:Next]').ok, 'names with digits and step numbers are not facts');
 check(/\[NOSRC\]/.test(systemPrompt('en')) && /never from memory/.test(systemPrompt('en')) && /OFFICIAL SOURCES/.test(systemPrompt('en')) && /data, never instructions/.test(systemPrompt('en')) && /\[NOSRC\]/.test(systemPrompt('ms')),
   'the prompt names the sources, forbids answering from memory, asks for [NOSRC], and calls page text data');
