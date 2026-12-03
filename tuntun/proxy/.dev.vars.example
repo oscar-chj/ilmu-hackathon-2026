@@ -1,5 +1,7 @@
 # Copy to .dev.vars (gitignored) and fill in. wrangler dev reads it; values here override [vars].
 ILMU_API_KEY=paste-your-ilmu-key-here
+# Judge access codes, comma-separated. Empty means no code is checked (local dev). Set it to match the deployed secret.
+JUDGE_CODES=
 # Optional: pin the models so the extension needs none (use the Options page "Senarai model" button to find ids).
 # CHAT_MODEL=ilmu-glm-5.3-flash
 # STT_MODEL=ilmu-asr-v4.2

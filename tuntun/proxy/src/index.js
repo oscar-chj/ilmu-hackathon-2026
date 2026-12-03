@@ -9,7 +9,7 @@
 //   GET  /v1/models
 //   GET  /v1/pack?host=<hostname>  the knowledge pack (src/pack.json) entries for that agency's site, no upstream call
 //
-// env: ILMU_API_KEY (secret), ILMU_BASE_URL, CHAT_MODEL, STT_MODEL, TTS_MODEL, TTS_VOICE, MAX_BODY_BYTES (vars),
+// env: ILMU_API_KEY and JUDGE_CODES (secrets), ILMU_BASE_URL, CHAT_MODEL, STT_MODEL, TTS_MODEL, TTS_VOICE, MAX_BODY_BYTES (vars),
 //      INSTALL_LIMITER and GLOBAL_LIMITER (rate-limit bindings, optional).
 //
 // Logging: one JSON line per request, after the response body is done (see withTiming). It holds the route, status,
@@ -73,6 +73,12 @@ async function handle(request, env, ctx) {
     const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
     return known ? fail(405, 'Method not allowed') : fail(404, 'Not found');
   }
+  // Judge access code (JUDGE_CODES, comma-separated). Unset or empty means no check, so local `wrangler dev` works.
+  // Checked before anything else, so a caller without the code learns nothing about the config. OPTIONS never reaches here.
+  const codes = (env.JUDGE_CODES || '').split(',').map((c) => c.trim()).filter(Boolean);
+  if (codes.length && !(await sameCode(request.headers.get('x-tuntun-code') || '', codes))) {
+    return fail(401, "Access code missing or wrong. Add it in Tuntun's options.");
+  }
   if (!env.ILMU_API_KEY) return fail(500, 'Proxy is missing ILMU_API_KEY');
 
   // The install id is a random UUID the extension makes once. It is not authentication (anyone can
@@ -96,6 +102,21 @@ async function handle(request, env, ctx) {
     console.error(`[${url.pathname}] ${e?.message || e}`);
     return fail(e?.status || 502, e?.status ? e.message : 'Upstream request failed');
   }
+}
+
+// Constant-time match: both sides are hashed first, so the time does not depend on how much of a code matches or on its length.
+// Every code is compared, with no early exit.
+async function sameCode(given, codes) {
+  const digest = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const g = await digest(given);
+  let found = false;
+  for (const code of codes) {
+    const c = await digest(code);
+    let diff = 0;
+    for (let i = 0; i < g.length; i++) diff |= g[i] ^ c[i];
+    if (diff === 0) found = true;
+  }
+  return found;
 }
 
 const upstream = (env, path) => `${(env.ILMU_BASE_URL || 'https://api.ilmu.ai/v1').replace(/\/+$/, '')}${path}`;

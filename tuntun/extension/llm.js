@@ -4,8 +4,9 @@
 import './i18n.js';
 const { getLang } = globalThis.TT_I18N;
 
+// The default is the deployed Tuntun proxy, so a fresh install needs only the judge's access code (options page).
 export const DEFAULTS = {
-  provider: 'mock', baseUrl: 'https://api.ilmu.ai/v1', apiKey: '',
+  provider: 'openai-compatible', baseUrl: 'https://tuntun-proxy.229285.workers.dev/v1', apiKey: '', accessCode: '',
   chatModel: '', sttModel: '', ttsModel: '', voice: '',
 };
 const cfg = () => chrome.storage.local.get(DEFAULTS);
@@ -20,6 +21,7 @@ async function installId() {
 async function headers(c, extra = {}) {
   const h = { 'x-tuntun-install': await installId(), ...extra };
   if (c.apiKey) h.authorization = `Bearer ${c.apiKey}`;
+  if (c.accessCode) h['x-tuntun-code'] = c.accessCode; // the judge access code the proxy checks (JUDGE_CODES)
   return h;
 }
 // The proxy sends `Server-Timing: upstream;dur=<ms>` (time to ILMU's response headers). Report it to the caller.

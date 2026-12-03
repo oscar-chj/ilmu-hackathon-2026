@@ -9,28 +9,19 @@ Tuntun is a Chrome extension that guides people through Malaysian government web
 
 You need Chrome, Node.js (the repo was run on Node 24.15.0; `package.json` sets no `engines`), and an ILMU API key.
 
-1. Start the proxy. It holds the ILMU key and listens on `http://127.0.0.1:8787`.
+1. Load the extension. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the folder `tuntun\extension`. Chrome opens Tuntun's setup page. Click **Allow microphone**.
 
-   ```powershell
-   cd tuntun\proxy
-   npm install
-   Copy-Item .dev.vars.example .dev.vars   # then set ILMU_API_KEY in .dev.vars
-   npm run dev
-   ```
+2. Add your access code. Open Tuntun's options page, type the access code in **Access code**, and click **Save**. The extension uses the deployed proxy (`https://tuntun-proxy.229285.workers.dev/v1`) by default, so no key or model setup is needed. The access code is on the submission form. It is not in this README.
 
-   Keep this window open. `.dev.vars` is gitignored.
+   To run your own proxy instead, see `tuntun\proxy\README.md`. Then click **Use local proxy (127.0.0.1:8787)** on the options page. A local proxy needs no access code.
 
-2. Load the extension. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the folder `tuntun\extension`. Chrome opens Tuntun's setup page. Click **Allow microphone**.
-
-3. Point the extension at the proxy. Open Tuntun's options page. Click **Use local proxy (127.0.0.1:8787)**. Click **List models**, click a chat model id, then click **Save**.
-
-4. Try it. Open https://www.hasil.gov.my/en/individu/lapor-pendapatan/, an LHDN page the eval uses. Press **Alt + T** or click Tuntun's floating button, then ask:
+3. Try it. Open https://www.hasil.gov.my/en/individu/lapor-pendapatan/, an LHDN page the eval uses. Press **Alt + T** or click Tuntun's floating button, then ask:
    - English: "When is the deadline to file the BE form online?" The reply includes **15 May**.
    - Bahasa Melayu (choose it in the toolbar popup first): "Macam mana nak hantar borang BE secara dalam talian?" The reply names **MyTax**, and the pointer lands on the MyTax link.
 
    The live page may have changed since the eval snapshot (2026-12-03), so the wording can differ.
 
-5. Run the tests from `tuntun\`:
+4. Run the tests from `tuntun\`:
 
    ```powershell
    npm test                              # 14 suites; the proxy test uses a mock ILMU, no key

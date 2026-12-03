@@ -2,14 +2,14 @@ name = "tuntun-proxy"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# Non-secret settings. Leave a model empty to let the extension choose it.
-# Put ILMU_API_KEY in .dev.vars for `wrangler dev`, and use `npx wrangler secret put ILMU_API_KEY` before deploying.
+# Non-secret settings. Model ids are pinned here so the extension needs none. Leave a value empty to let the extension choose it.
+# Put ILMU_API_KEY and JUDGE_CODES in .dev.vars for `wrangler dev`. Before deploying, run `npx wrangler secret put` for both.
 [vars]
 ILMU_BASE_URL = "https://api.ilmu.ai/v1"
-CHAT_MODEL = ""
-STT_MODEL = ""
-TTS_MODEL = ""
-TTS_VOICE = ""
+CHAT_MODEL = "ilmu-v3.1"
+STT_MODEL = "ilmu-asr-v4.2"
+TTS_MODEL = "ilmu-tts-v2.1"
+TTS_VOICE = "sage"
 MAX_BODY_BYTES = "5000000"
 
 # Approximate, per Cloudflare location (https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
