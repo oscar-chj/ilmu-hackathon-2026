@@ -1,0 +1,213 @@
+viewport 1280x800 scroll 0,0
+1 link "Skip to content" @0,3 106x17 inview
+2 link "BM" @22,24 17x24 inview
+3 link "ENG" @54,24 24x24 inview
+4 link "" @0,1299 1824x17
+5 link "" @0,3116 2560x17
+6 link "" @0,3140 102x17
+7 link "STR" @0,3177 1280x1
+8 link "EduZone" @0,3194 1280x1
+9 link "Ask HAFY" @0,3210 1280x1
+10 link "" @1260,3228 20x20
+11 link "" @628,3253 24x27
+12 link "Home" @0,3358 39x24
+13 link "Individual" @64,3358 66x24
+14 dialog "Off-Canvas-Menu" @0,3422 1280x2834
+15 link "" @0,4672 422x17
+16 link "" @632,4695 17x27
+17 link "Service" @43,4743 1234x24
+18 link "Individual" @86,4773 68x17
+19 link "Company" @86,4801 68x17
+20 link "Employers" @86,4829 76x17
+21 link "RPGT" @86,4857 44x17
+22 link "Stamp Duty" @86,4885 84x17
+23 link "Tax Corporate Governance" @86,4913 192x17
+24 link "e-Invoice" @86,4941 65x17
+25 link "e-Services" @86,4969 76x17
+26 link "Tax Agent" @86,4997 70x17
+27 link "Special Government Aid" @86,5025 172x17
+28 link "Institutions/Organizations/Funds" @83,5050 229x17
+29 link "International" @43,5075 1234x24
+30 link "Global Minimum Tax (GMT)" @86,5105 195x17
+31 link "Exchange of Information" @86,5133 173x17
+32 link "Country-by-Country Reporting (CbCR)" @86,5161 272x17
+33 link "Automatic Exchange of Information (AEOI)" @86,5189 302x17
+34 link "HiDEF" @86,5217 47x17
+35 link "IRBM Public Key" @86,5245 120x17
+36 link "Double Taxation Avoidance Agreement (DTA/DTAA)" @86,5273 366x17
+37 link "Transfer Pricing" @86,5301 112x17
+38 link "Mutual Agreement Procedure (MAP)" @86,5329 258x17
+39 link "Instrumen Multilateral (MLI)" @86,5357 195x17
+40 link "Certificate of Residence / e-Residence" @86,5385 273x17
+41 link "Advance Pricing Arrangement (APA)" @86,5413 258x17
+42 link "Foreign Exchange Rate" @86,5441 168x17
+43 link "Average Lending Rate Bank Negara Malaysia Schedule Section 140B" @86,5469 495x17
+44 link "Sekatan ke atas Kebolehpotongan Faedah [Seksyen 140C, Akta Cukai Pendapatan 1967" @86,5497 864x17
+45 link "International Affairs" @83,5522 137x17
+46 link "Legislation" @43,5547 1234x24
+47 link "Act" @86,5577 23x17
+48 link "Public Rulings" @86,5605 101x17
+49 link "Guidelines" @86,5633 76x17
+50 link "Framework" @86,5661 80x17
+51 link "Tax Case" @86,5689 67x17
+52 link "Withholding Tax" @86,5717 113x17
+53 link "Practice Note" @86,5745 96x17
+54 link "Minutes of Dialogue on Operational and Technical Issues" @86,5773 404x17
+55 link "Offences, Fines and Penalties" @86,5801 213x17
+56 link "Budget" @83,5826 51x17
+57 link "Form" @43,5851 1234x24
+58 link "Criteria on Incomplete ITRF" @86,5881 197x17
+59 link "Format of Dividend Voucher" @86,5909 198x17
+60 link "Return Form (RF) Filing Programme" @86,5937 257x17
+61 link "Filing Programme For Return Of Profits By A Labuan Entity For The Year Of Assess" @86,5965 926x17
+62 link "Capital Gains Tax Return Form (CGTRF) Filing Programme" @86,5993 420x17
+63 link "Real Property Gains Tax Return Form (RPGTRF) Filing Programme" @86,6021 479x17
+64 link "Filing Programme For Documents Specified Under Section 82B ITA 1967 Through MITR" @86,6049 634x17
+65 link "Filing Programme For Documents Specified Under Section 22EB LBATA 1990 Through M" @83,6074 670x17
+66 link "Download Forms" @43,6102 121x17
+67 link "Procurement" @43,6127 1234x24
+68 link "Tender" @86,6157 49x17
+69 link "Supplier" @86,6185 59x17
+70 link "e-Procurement" @83,6210 106x17
+71 link "Career" @40,6235 49x17
+72 dialog "Off-Canvas-Search" @0,6272 1280x1969
+73 search "Search Search" @0,6272 1280x1969
+74 combobox "Search" empty @0,6300 173x17
+75 button "Search" @0,8189 128x52
+76 heading2 "Individual" @0,8256 1280x27
+77 link "Introduction Individual Income Tax" @0,8298 1280x48
+78 link "Registration" @0,8347 1280x48
+79 link "Residence Status" @0,8396 1280x48
+80 link "Income Declaration" @0,8445 1280x48
+81 link "Tax Relief" @0,8494 1280x48
+82 link "Rebates" @0,8543 1280x48
+83 link "Donations / Gifts" @0,8592 1280x48
+84 link "Tax Rate" @0,8641 1280x48
+85 link "Fee" @0,8690 1280x48
+86 link "Amended Assessment" @0,8739 1280x48
+87 link "Appeal" @0,8788 1280x48
+88 link "Review and Update" @0,8837 1280x48
+89 link "Termination of Service / Employment" @0,8886 1280x48
+90 link "Offences" @0,8935 1280x48
+91 link "Stoppage Order" @0,8984 1280x48
+92 link "Frequently Asked Question (Individual)" @0,9033 1280x48
+93 button "lebhi ore" @0,9081 1280x2574
+94 presentation "" @0,9081 1280x1280
+95 presentation "" @0,10368 1280x1280
+96 link "Introduction Individual Income Tax" @0,11655 1280x48
+97 link "Registration" @0,11704 1280x48
+98 link "Residence Status" @0,11753 1280x48
+99 link "Income Declaration" @0,11802 1280x48
+100 link "Tax Relief" @0,11851 1280x48
+101 link "Rebates" @0,11900 1280x48
+102 link "Donations / Gifts" @0,11949 1280x48
+103 link "Tax Rate" @0,11998 1280x48
+104 link "Fee" @0,12047 1280x48
+105 link "Amended Assessment" @0,12096 1280x48
+106 link "Appeal" @0,12145 1280x48
+107 link "Review and Update" @0,12194 1280x48
+108 link "Termination of Service / Employment" @0,12243 1280x48
+109 link "Offences" @0,12292 1280x48
+110 link "Stoppage Order" @0,12341 1280x48
+111 link "Frequently Asked Question (Individual)" @0,12390 1280x48
+112 heading2 "Income Declaration" @0,12471 1280x46
+113 heading5 "Manual" @0,12550 1280x32
+114 link "www.hasil.gov.my" @631,12873 119x17
+115 heading5 "Online" @0,12942 1280x32
+116 link "https://mytax.hasil.gov.my" @213,13001 169x17
+117 heading5 "ITRF Deadlines" @0,13430 1280x32
+118 list "" @6,14020 1268x24
+119 listitem "" @586,14022 22x19
+120 link "" @586,14022 22x19
+121 listitem "" @609,14022 22x19
+122 link "" @609,14022 22x19
+123 listitem "" @631,14022 22x19
+124 link "" @631,14022 22x19
+125 listitem "" @653,14022 22x19
+126 link "" @653,14022 22x19
+127 listitem "" @676,14022 18x19
+128 link "" @676,14022 18x19
+129 link "About HASiL" @46,14063 99x17
+130 link "Corporate Profile" @46,14112 114x16
+131 link "Corporate Culture" @46,14152 120x16
+132 link "IRBM Governance Framework" @46,14192 199x16
+133 link "HASiL Directory" @46,14232 107x16
+134 link "Academy" @46,14272 62x16
+135 link "Career" @46,14312 44x16
+136 link "HASiL Integrity" @46,14352 101x16
+137 link "Best Tax Payer Award" @46,14392 145x16
+138 link "About HASiL" @46,14431 99x17
+139 link "Corporate Profile" @46,14480 114x16
+140 link "Corporate Culture" @46,14520 120x16
+141 link "IRBM Governance Framework" @46,14560 199x16
+142 link "HASiL Directory" @46,14600 107x16
+143 link "Academy" @46,14640 62x16
+144 link "Career" @46,14680 44x16
+145 link "HASiL Integrity" @46,14720 101x16
+146 link "Best Tax Payer Award" @46,14760 145x16
+147 link "Portal Policy" @46,14799 97x17
+148 link "Policy Privacy" @46,14848 95x16
+149 link "Security Policy" @46,14888 100x16
+150 link "Online Security" @46,14928 103x16
+151 link "Scam Alert" @46,14968 73x16
+152 link "Portal Policy" @46,15007 97x17
+153 link "Policy Privacy" @46,15056 95x16
+154 link "Security Policy" @46,15096 100x16
+155 link "Online Security" @46,15136 103x16
+156 link "Scam Alert" @46,15176 73x16
+157 link "Contact Us" @46,15215 84x17
+158 link "e-Janji Temu" @46,15264 85x16
+159 link "Customer Care Officer" @46,15304 149x16
+160 link "Customer Feedback Form" @46,15344 173x16
+161 link "Helpdesk" @46,15384 62x16
+162 link "Report Tax Evasion" @46,15424 130x16
+163 link "Report Misconduct of HASiL Officer" @46,15464 239x16
+164 link "Location" @46,15504 58x16
+165 link "Contact Us" @46,15543 84x17
+166 link "e-Janji Temu" @46,15592 85x16
+167 link "Customer Care Officer" @46,15632 149x16
+168 link "Customer Feedback Form" @46,15672 173x16
+169 link "Helpdesk" @46,15712 62x16
+170 link "Report Tax Evasion" @46,15752 130x16
+171 link "Report Misconduct of HASiL Officer" @46,15792 239x16
+172 link "Location" @46,15832 58x16
+173 heading2 "Visitor Statistics" @6,16236 1268x46
+174 heading3 "230" @6,16357 195x30
+175 heading3 "60,569" @221,16357 195x30
+176 heading3 "672,367" @435,16357 195x30
+177 heading3 "36,455,984" @650,16357 195x30
+178 heading3 "79,747,945" @865,16357 195x30
+179 heading3 "460,226,111" @1079,16357 195x30
+180 link "Sitemap" @6,16559 51x16
+181 link "HASiLIAN" @6,16583 66x16
+182 text "🌐 BM | ENG" @0,29 78x14 inview
+183 text "STR" @624,3169 31x17
+184 text "EduZone" @610,3186 59x16
+185 text "Ask HAFY" @604,3202 71x16
+186 text "Home Individual Income Declaration" @0,3361 282x17
+187 text "Service" @43,4746 53x17
+188 text "Individual" @86,4773 68x17
+189 text "Company" @86,4801 68x17
+190 text "Employers" @86,4829 76x17
+191 text "RPGT" @86,4857 44x17
+192 text "Stamp Duty" @86,4885 84x17
+193 text "Tax Corporate Governance" @86,4913 192x17
+194 text "e-Invoice" @86,4941 65x17
+195 text "e-Services" @86,4969 76x17
+196 text "Tax Agent" @86,4997 70x17
+197 text "Special Government Aid" @86,5025 172x17
+198 text "Institutions/Organizations/Funds" @83,5050 229x17
+199 text "International" @43,5078 88x17
+200 text "Global Minimum Tax (GMT)" @86,5105 195x17
+201 text "Exchange of Information" @86,5133 173x17
+202 text "Country-by-Country Reporting (CbCR)" @86,5161 272x17
+203 text "Automatic Exchange of Information (AEOI)" @86,5189 302x17
+204 text "HiDEF" @86,5217 47x17
+205 text "IRBM Public Key" @86,5245 120x17
+206 text "Double Taxation Avoidance Agreement (DTA/DTAA)" @86,5273 366x17
+207 text "Transfer Pricing" @86,5301 112x17
+208 text "Mutual Agreement Procedure (MAP)" @86,5329 258x17
+209 text "Instrumen Multilateral (MLI)" @86,5357 195x17
+210 text "Certificate of Residence / e-Residence" @86,5385 273x17
+211 text "Advance Pricing Arrangement (APA)" @86,5413 258x17
+212 text "Foreign Exchange Rate" @86,5441 168x17

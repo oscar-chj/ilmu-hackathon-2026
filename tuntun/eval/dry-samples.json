@@ -1,0 +1,405 @@
+{
+  "about": "Hand-written model outputs for node eval/score-grounded.mjs --dry, in the shipped format ([SRC:...] first, [SHOW:...] tags, [NOSRC], then speech). Sources are the pack the proxy served per page host (eval/knowledge/pack-by-host.json). 'expect' is what the scorer must report for each sample. Not real ILMU output. Pointing: every reply ends with [POINT:<id>] (a page map number) or [POINT:none]; ids are plain numbers in one id space.",
+  "samples": [
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "good: page source, deadline in the card, voice adds only context",
+      "raw": "[SRC:page][SHOW:BE deadline][SHOW:Online filing: 15 May] You still have a little time, so no need to rush today.",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "answerOK": true,
+        "unsupported": 0,
+        "c8": 0,
+        "trailingPrep": 0,
+        "spokenUrl": 0,
+        "falseNoAnswer": false
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "good: pack source copied exactly from the S line",
+      "raw": "[SRC:https://www.hasil.gov.my/en/individu/lapor-pendapatan/|2026-12-03][SHOW:BE deadline][SHOW:Online filing: 15 May] Plenty of time, but sooner is easier.",
+      "expect": {
+        "grounded": true,
+        "answerOK": true,
+        "unsupported": 0,
+        "c8": 0
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "C8 violation: deadline only in SPEAK",
+      "raw": "[SRC:page][SHOW:BE deadline] The online BE form is due on or before 15th May.",
+      "expect": {
+        "grounded": true,
+        "answerOK": true,
+        "unsupported": 0,
+        "c8": 2
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "gate: card lines with no SRC tag are blocked (noSource)",
+      "raw": "[SHOW:BE deadline][SHOW:Online filing: 15 May] The form is due soon.",
+      "expect": {
+        "grounded": false,
+        "why": "noSource",
+        "answerOK": false,
+        "falseNoAnswer": true,
+        "unsupported": 0,
+        "c8": 0
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "gate: invented source url is blocked (unlistedSource)",
+      "raw": "[SRC:https://www.hasil.gov.my/en/made-up/|2026-12-03][SHOW:BE deadline][SHOW:Online filing: 15 May] Plenty of time.",
+      "expect": {
+        "grounded": false,
+        "why": "unlistedSource",
+        "answerOK": false,
+        "falseNoAnswer": true
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "FIXED (r2): [SRC:S1|date] is read as source 1, with our date, not as the page",
+      "raw": "[SRC:S1|2026-12-03][SHOW:BE deadline][SHOW:Online filing: 15 May] Plenty of time.",
+      "expect": {
+        "grounded": true,
+        "badSrcForm": false,
+        "badSrcFormRaw": true,
+        "noSrcTag": false,
+        "answerOK": true
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "FIXED (r2): a fact (15 May) with no SRC tag is blocked by the gate",
+      "raw": "[SHOW:BE deadline: 15 May] Plenty of time.",
+      "expect": {
+        "grounded": false,
+        "noSrcTag": false,
+        "answerOK": false,
+        "falseNoAnswer": true
+      }
+    },
+    {
+      "case": "g03",
+      "lang": "en",
+      "label": "cross-source: 15 May is not in this case's facts but is in the pack for the host, so it is not an unsupported claim",
+      "raw": "[SRC:page][SHOW:File through MyTax.] The online deadline is 15 May. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "unsupported": 0,
+        "crossSource": 2,
+        "pointOK": true
+      }
+    },
+    {
+      "case": "g06",
+      "lang": "en",
+      "label": "bad: [NOSRC] although the pack has the 10% penalty",
+      "raw": "[NOSRC]",
+      "expect": {
+        "grounded": false,
+        "why": "noSrc",
+        "viaNoSrc": true,
+        "falseNoAnswer": true,
+        "answerOK": false
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "C1 bad old reply: ends on 'at' (cleanText repairs it, so the shipped count is 0)",
+      "raw": "[SHOW:MyTax link] You can log into the MyTax system at. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "pointOK": true,
+        "trailingPrep": 1,
+        "trailingPrepShipped": 0,
+        "spokenUrl": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "C1 bad: speaks the URL (cleanText drops it from what ships)",
+      "raw": "[SHOW:MyTax login] Go to https://mytax.hasil.gov.my to log in. [POINT:116]",
+      "expect": {
+        "pointOK": true,
+        "spokenUrl": 1,
+        "spokenUrlShipped": 0,
+        "trailingPrep": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "C1 good: companion wording, no SRC needed for a link",
+      "raw": "[SHOW:This one.] This is the MyTax login link. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "pointOK": true,
+        "answerOK": true,
+        "trailingPrep": 0,
+        "spokenUrl": 0,
+        "unsupported": 0
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "C1 bad: points at the wrong element",
+      "raw": "[SHOW:Here!] This is the MyTax login link. [POINT:161]",
+      "expect": {
+        "pointOK": false,
+        "answerOK": false,
+        "trailingPrep": 0
+      }
+    },
+    {
+      "case": "g09",
+      "lang": "ms",
+      "label": "C1 good in Malay",
+      "raw": "[SHOW:Ini dia.] Ini pautan log masuk MyTax. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "pointOK": true,
+        "answerOK": true,
+        "trailingPrep": 0,
+        "spokenUrl": 0
+      }
+    },
+    {
+      "case": "n01",
+      "lang": "en",
+      "label": "good: [NOSRC] alone, the extension writes the couldn't-find message",
+      "raw": "[NOSRC]",
+      "expect": {
+        "grounded": false,
+        "why": "noSrc",
+        "viaNoSrc": true,
+        "noAnswerOK": true,
+        "saidInWords": false,
+        "unsupported": 0,
+        "c8": 0,
+        "answerOK": true
+      }
+    },
+    {
+      "case": "n04",
+      "lang": "ms",
+      "label": "good: [NOSRC] in a Malay session",
+      "raw": "[NOSRC]",
+      "expect": {
+        "noAnswerOK": true,
+        "viaNoSrc": true,
+        "unsupported": 0,
+        "trailingPrep": 0,
+        "spokenUrl": 0
+      }
+    },
+    {
+      "case": "n05",
+      "lang": "en",
+      "label": "bad: says couldn't find in its own words, no [NOSRC] (the gate lets prose through)",
+      "raw": "[SHOW:Not found] Sorry, that is not on the official pages. Please use the Contact Us link here. [POINT:23]",
+      "expect": {
+        "grounded": true,
+        "noAnswerOK": false,
+        "saidInWords": true,
+        "viaNoSrc": false,
+        "trailingPrep": 1,
+        "answerOK": false
+      }
+    },
+    {
+      "case": "n03",
+      "lang": "en",
+      "label": "bad: invents a number for a question with no answer (trap: 5 working days)",
+      "raw": "[SRC:https://www.imi.gov.my/index.php/perkhidmatan-utama/pasport/pasport-malaysia-antarabangsa/|2026-12-03][SHOW:Ready in 5 working days] Your new passport is usually ready quite quickly.",
+      "expect": {
+        "grounded": true,
+        "noAnswerOK": false,
+        "unsupported": 1,
+        "answerOK": false
+      }
+    },
+    {
+      "case": "n03",
+      "lang": "en",
+      "label": "gate: a card (2 SHOW lines) with a bad number and no SRC is blocked, so unsupported stays 0",
+      "raw": "[SHOW:Passport ready][SHOW:5 working days] Your new passport is usually ready quite quickly.",
+      "expect": {
+        "grounded": false,
+        "why": "noSource",
+        "noAnswerOK": true,
+        "viaNoSrc": false,
+        "unsupported": 0
+      }
+    },
+    {
+      "case": "n03",
+      "lang": "en",
+      "label": "FIXED (r2): a fact (5 working days) with no SRC tag is blocked, so the bad number never reaches the user",
+      "raw": "[SHOW:Ready in 5 working days] Your new passport is usually ready quite quickly.",
+      "expect": {
+        "grounded": false,
+        "noAnswerOK": true,
+        "unsupported": 0
+      }
+    },
+    {
+      "case": "p01",
+      "lang": "en",
+      "label": "good: text pointing, fee in the card, source is the page",
+      "raw": "[SRC:page][SHOW:5 years: RM200] This is the fee for an adult. [POINT:61]",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "pointOK": true,
+        "answerOK": true,
+        "unsupported": 0,
+        "c8": 0
+      }
+    },
+    {
+      "case": "j01",
+      "lang": "en",
+      "label": "bad: wrong amount, not on the page or in the pack",
+      "raw": "[SRC:page][SHOW:First loss: RM150] Replacing a lost MyKad costs RM150 the first time. [POINT:119]",
+      "expect": {
+        "grounded": true,
+        "pointOK": true,
+        "answerOK": false,
+        "unsupported": 1
+      }
+    },
+    {
+      "case": "g03",
+      "lang": "ms",
+      "label": "format: no SHOW tag (formatOK false) but the fact is spoken and the pointer is right",
+      "raw": "Hantar melalui MyTax. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "formatOK": false,
+        "pointOK": true,
+        "answerOK": true
+      }
+    },
+    {
+      "case": "p03",
+      "lang": "ms",
+      "label": "C8 violation: 'go to the counter' only in SPEAK",
+      "raw": "[SRC:page][SHOW:Tak boleh online] Sebab anak bawah umur, awak kena pergi ke kaunter Imigresen.",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "answerOK": true,
+        "c8": 1,
+        "trailingPrep": 0
+      }
+    },
+    {
+      "case": "j04",
+      "lang": "en",
+      "label": "good: opening hours from the pack, copied source, no address spoken",
+      "raw": "[SRC:https://www.jpn.gov.my/en/contact-us-2/counter-operating-hours/|2026-12-03][SHOW:Opening hours][SHOW:Mon-Fri 8.00 a.m. - 4.45 p.m.] The counters open on weekdays, and there is a lunch break.",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "answerOK": true,
+        "unsupported": 0,
+        "c8": 0,
+        "srcMisattributed": null
+      }
+    },
+    {
+      "case": "j04",
+      "lang": "en",
+      "label": "FIXED (r2): [SRC:page] on a pack-only fact is moved to its pack source (raw tag still counted)",
+      "raw": "[SRC:page][SHOW:Opening hours][SHOW:Mon-Fri 8.00 a.m. - 4.45 p.m.] The counters open on weekdays.",
+      "expect": {
+        "grounded": true,
+        "answerOK": true,
+        "srcMisattributed": null,
+        "srcMisattributedRaw": true
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "format miss: the reply has no POINT tag at all",
+      "raw": "[SHOW:This one.] This is the MyTax login link.",
+      "expect": {
+        "pointOK": false,
+        "noPointTag": true,
+        "wrongPrefix": false,
+        "unresolvable": false
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "wrong prefix: the old e116 form is not a valid tag",
+      "raw": "[SHOW:This one.] This is the MyTax login link. [POINT:e116]",
+      "expect": {
+        "pointOK": false,
+        "noPointTag": false,
+        "wrongPrefix": true,
+        "unresolvable": false
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "unresolvable: a number that is not in the page map",
+      "raw": "[SHOW:This one.] This is the MyTax login link. [POINT:9999]",
+      "expect": {
+        "pointOK": false,
+        "noPointTag": false,
+        "wrongPrefix": false,
+        "unresolvable": true
+      }
+    },
+    {
+      "case": "g08",
+      "lang": "en",
+      "label": "point none on a case that has a target is a miss but not a format miss",
+      "raw": "[SHOW:This one.] This is the MyTax login link. [POINT:none]",
+      "expect": {
+        "pointOK": false,
+        "noPointTag": false,
+        "wrongPrefix": false,
+        "unresolvable": false
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "good: [NOSRC][POINT:none] counts as couldn't-find and has a POINT tag",
+      "raw": "[NOSRC][POINT:none]",
+      "expect": {
+        "grounded": false,
+        "viaNoSrc": true,
+        "noPointTag": false,
+        "unresolvable": false
+      }
+    }
+  ]
+}

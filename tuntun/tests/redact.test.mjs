@@ -1,0 +1,44 @@
+// Unit test for the redactor. Run from tuntun/: node tests/redact.test.mjs
+import '../extension/redact.js';
+
+const { redact } = globalThis.TT_REDACT;
+let failures = 0;
+const check = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if (!cond) failures++; };
+
+const mustRedact = {
+  'MyKad with dashes': ['No. KP 900101-14-5678 sah', '900101-14-5678'],
+  'MyKad without dashes': ['IC 900101145678.', '900101145678'],
+  'MyKad with spaces': ['IC 900101 14 5678', '900101 14 5678'],
+  'mobile with dash': ['Hubungi 012-345 6789 segera', '012-345 6789'],
+  'mobile 011 (8 digit tail)': ['tel 011-1234 5678', '011-1234 5678'],
+  'mobile +60': ['WhatsApp +6012-3456789', '+6012-3456789'],
+  'mobile plain': ['0123456789', '0123456789'],
+  'landline': ['Pejabat 03-8888 1234', '03-8888 1234'],
+  'toll free': ['Talian 1-800-88-1234', '1-800-88-1234'],
+  'email': ['emel ahmad.ali+tax@example.com.my kini', 'ahmad.ali+tax@example.com.my'],
+  'digit run of 8': ['akaun 12345678 BIMB', '12345678'],
+  'long digit run': ['kad 4111111111111111', '4111111111111111'],
+};
+for (const [name, [input, secret]] of Object.entries(mustRedact)) {
+  const out = redact(input);
+  check(!out.includes(secret) && out.includes('[redacted]'), `${name}: "${input}" -> "${out}"`);
+}
+
+const mustSurvive = [
+  'Had transaksi ialah RM5,000 sehari.',
+  'Yuran RM1.00 dan RM1,000,000 jumlah',
+  'Tarikh akhir 31/12/2025',
+  'Tarikh 31-12-2025 dan 2025-12-31',
+  'Pada 1 Januari 2025, jam 08:30',
+  'Seksyen 12 Akta 2024, rujukan 2024/123',
+  'Tahun taksiran 2024 hingga 2025',
+  'Bayar sebelum 05-06-2025',
+  'Kadar 8.5% setahun',
+];
+for (const s of mustSurvive) check(redact(s) === s, `survives unchanged: "${s}"`);
+
+check(redact('A 900101-14-5678 B 012-345 6789 C RM5,000') === 'A [redacted] B [redacted] C RM5,000', 'mixed sentence keeps only the amount');
+check(redact(null) === '' && redact(undefined) === '', 'null and undefined give an empty string');
+
+console.log(failures ? `FAIL (${failures})` : 'PASS');
+process.exit(failures ? 1 : 0);

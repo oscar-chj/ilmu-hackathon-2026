@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><title>Bayaran dan Had Transaksi (contoh)</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;margin:0} header{background:#13254a;color:#fff;padding:16px 24px}
+  main{padding:24px;max-width:760px} table{border-collapse:collapse;width:100%;margin:16px 0}
+  td,th{border:1px solid #ccd;padding:6px 10px;text-align:left} .spacer{height:1100px}
+  input,textarea{padding:6px;width:280px} #ce{border:1px solid #ccd;padding:6px;margin:8px 0}
+</style></head>
+<body>
+  <header>Portal Bayaran (contoh) / Had dan Yuran</header>
+  <main>
+    <h1>Bayaran Dalam Talian</h1>
+    <p id="limit">Had transaksi individu ialah RM5,000 sehari. Bayaran perniagaan tertakluk kepada had yang berbeza.</p>
+    <p id="en">You can pay by FPX or debit card. Payments made after 5 pm are processed on the next working day.</p>
+    <table id="fees">
+      <caption>Jadual yuran dan had harian</caption>
+      <tr><th>Kaedah</th><th>Yuran</th><th>Had harian</th></tr>
+      <tr id="row-fpx"><td>FPX</td><td>RM1.00</td><td>RM30,000</td></tr>
+      <tr id="row-kad"><td>Kad debit</td><td>RM2.50</td><td>RM5,000</td></tr>
+    </table>
+    <p id="contact">Pegawai bertugas: Ahmad bin Ali, No. KP 900101-14-5678, telefon 012-345 6789, emel ahmad@example.my. Hubungi pada waktu pejabat.</p>
+    <div class="spacer"></div>
+    <p id="far">Tarikh akhir bayaran ialah 31 Disember 2025. Bayaran lewat dikenakan denda RM50.</p>
+    <!-- Text in form fields and editable areas must never reach the model. -->
+    <label for="amt">Jumlah (RM)</label><br><input id="amt" name="amt" value="9876">
+    <br><textarea id="notes">Nota peribadi rahsia 777000111222</textarea>
+    <div id="ce" contenteditable="true">Teks boleh edit rahsia ZXQ-EDIT</div>
+    <div><button id="bayar" type="button">Bayar</button></div>
+  </main>
+</body>
+</html>

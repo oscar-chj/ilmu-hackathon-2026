@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><title>Borang BE 2025 (contoh)</title>
+<style>body{font:15px system-ui,sans-serif;margin:0} header{background:#13254a;color:#fff;padding:16px 24px}
+main{padding:24px} label{display:block;margin-top:14px} input{padding:6px;width:280px} button{margin-top:18px;padding:8px 18px}</style></head>
+<body>
+  <header>Portal Hasil Rakyat / e-Filing / Borang BE</header>
+  <main>
+    <h1>Borang BE 2025</h1>
+    <!-- Nothing is ever submitted: the fixture blocks submit, and the extension never clicks. -->
+    <form id="f" onsubmit="event.preventDefault(); document.getElementById('sent').textContent = 'Dihantar oleh pengguna';">
+      <label for="ic">No. Kad Pengenalan</label><input id="ic" name="ic" autocomplete="off">
+      <label for="pendapatan">Pendapatan Bercukai (RM)</label><input id="pendapatan" name="pendapatan" inputmode="decimal">
+      <div><button id="hantar" type="submit">Hantar</button></div>
+    </form>
+    <p id="sent"></p>
+  </main>
+</body>
+</html>

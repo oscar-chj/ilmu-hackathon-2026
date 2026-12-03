@@ -1,0 +1,29 @@
+name = "tuntun-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Non-secret settings. Leave a model empty to let the extension choose it.
+# Put ILMU_API_KEY in .dev.vars for `wrangler dev`, and use `npx wrangler secret put ILMU_API_KEY` before deploying.
+[vars]
+ILMU_BASE_URL = "https://api.ilmu.ai/v1"
+CHAT_MODEL = ""
+STT_MODEL = ""
+TTS_MODEL = ""
+TTS_VOICE = ""
+MAX_BODY_BYTES = "5000000"
+
+# Approximate, per Cloudflare location (https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+# Audio requests count 2. Pair with a Workers spending limit before sharing the URL.
+[[ratelimits]]
+name = "INSTALL_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "GLOBAL_LIMITER"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 300
+  period = 60

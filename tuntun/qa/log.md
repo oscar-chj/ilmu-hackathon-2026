@@ -1,0 +1,47 @@
+# Tuntun orchestration log
+
+- 2026-12-03 00:55 | orchestrator | CR-02 started from tuntun/prompts/cr-02-companion.md | tuntun/prompts/cr-02-companion.md
+- 2026-12-03 00:55 | orchestrator | step 0: created tuntun-latency agent; registry did not list it, needs a reload | .kiro/agents/tuntun-latency.json
+- 2026-12-03 00:55 | orchestrator | baseline npm test PASS (all suites + proxy) | tuntun/package.json
+- 2026-12-03 00:55 | orchestrator | tuntun/proxy/.dev.vars missing (a .dev.vars sits at tuntun/ instead); real-ILMU steps skipped | -
+- 2026-12-03 00:55 | orchestrator | ffmpeg not installed; asked owner for 4 HeyClicky screenshots | -
+- 2026-12-03 01:19 | tuntun-guide-eval | step 1 key-free part done: pack 10 pages/55 facts (LHDN BE, IMI passport, JPN MyKad; KWSP 403), 23 grounded cases, scorer --dry 17/17, stream probe written not run | tuntun/eval/knowledge/pack.json, tuntun/eval/score-grounded.mjs
+- 2026-12-03 01:19 | tuntun-guide-eval | DEVIATION: made one read-only /v1/models call through a proxy already running on 8787 | tuntun/eval/score-grounded.mjs
+- 2026-12-03 01:19 | orchestrator | key exists at experiments/heyclicky-browser-only/proxy/.dev.vars, not tuntun/proxy; asked owner to copy | -
+- 2026-12-03 01:34 | orchestrator | owner added tuntun/proxy/.dev.vars; extracted 67 frames (1.5 s step, branded Chrome via Playwright) from owner's Clicky demo video | tuntun/docs/ref/heyclicky-frames/
+- 2026-12-03 01:47 | tuntun-ux | ux-spec written (teardown + S01-S26, 18 auto / 7 human checks) and 4 HTML mocks; agent has no shell so could not render | tuntun/docs/ux-spec.md
+- 2026-12-03 01:47 | orchestrator | rendered mocks; fixed reply bubble wrapping one word per line (width: max-content) in m3 | tuntun/docs/mocks/tuntun.css
+- 2026-12-03 01:47 | tuntun-guide-eval | C3: stream chat yes (ilmu-v3.1 TTFT 120-345 ms), stream TTS yes only as pcm (~0.3 s first audio), proxy passes streams through; 21 real calls | tuntun/eval/c3-streaming.md
+- 2026-12-03 01:47 | orchestrator | note: port 8787 is held by the old experiments/ proxy, not tuntun/proxy | -
+- 2026-12-03 01:47 | orchestrator | owner checkpoint A presented | tuntun/docs/mocks/
+- 2026-12-03 09:46 | owner | checkpoint A: design approved, ring 20 s yes, captions show SPEAK yes; tuntun/proxy now on 8787; asked for automatic per-request latency logging | -
+- 2026-12-03 09:46 | orchestrator | split round 1 so the baseline is before C2/C3: r1a = latency logging + latency.mjs + C1 + C8 | tuntun/prompts/build-r1a.md
+- 2026-12-03 10:05 | tuntun-builder | r1a attempt 1 failed (client network error) after editing i18n.js, llm.js, proxy/src/index.js, proxy/test.mjs, background.js; restarted to continue | tuntun/prompts/build-r1a.md
+- 2026-12-03 10:26 | tuntun-builder | r1a done: proxy+extension latency logging, tests/latency.mjs, C1, C8 | tuntun/prompts/build-r1a.md
+- 2026-12-03 10:26 | orchestrator | reran npm test: all suites PASS | tuntun/package.json
+- 2026-12-03 10:26 | tuntun-latency | baseline n=10: transcript 538/634, reply 1042/1209, audio 2298/2875, ring 1049/1223 (median/p90 ms) | tuntun/qa/latency.md
+- 2026-12-03 10:26 | orchestrator | started r1b: C2, C5, C4 + screens.mjs | tuntun/prompts/build-r1b.md
+- 2026-12-03 11:31 | tuntun-builder | r1b done: C5 (side panel removed, popup, offscreen, setup tab, context menu), C2, C4, screens.mjs 26 PNGs (S15 skipped) | tuntun/prompts/build-r1b.md
+- 2026-12-03 11:31 | orchestrator | reran npm test: 10 suites PASS, exit 0; one earlier back-to-back run exited 1 with no FAIL line (possible flake, for QA) | tuntun/package.json
+- 2026-12-03 11:31 | orchestrator | started r1c: C6, C3 | tuntun/prompts/build-r1c.md
+- 2026-12-03 12:15 | tuntun-builder | r1c done: C6 (pack route, same-host linked pages, [NOSRC] not-found), C3 (SSE chat, PCM TTS 48 kHz, MP3 fallback) | prompts/build-r1c.md
+- 2026-12-03 12:15 | orchestrator | reran npm test: 14 suites PASS, exit 0; deleted scratch extension/turn.part.js | package.json
+- 2026-12-03 12:17 | tuntun-latency | after r1 n=10: transcript 542/705, reply 803/898, audio 1313/1710, ring 1713/2121 (median/p90 ms); ring later by design (waits for audio + 600 ms flight) | tuntun/qa/latency.md
+- 2026-12-03 12:30 | tuntun-qa | round 1: 14 PASS, 1 FAIL (item 7, 1.2 s fallback ring at 1849 ms), 3 UNVERIFIED; npm test x2 PASS | tuntun/qa/round-1.md
+- 2026-12-03 12:30 | tuntun-ux | review 1: CHANGES, 1 blocker (no Malay PNGs), 3 major, 4 minor; item 7 settled in spec | tuntun/qa/ux-review-1.md
+- 2026-12-03 12:30 | orchestrator | started build round 2 and, in parallel, guide-eval scorer update + live eval (no llm.js prompt edits by builder) | tuntun/prompts/build-r2.md
+- 2026-12-03 12:50 | tuntun-builder | r2 done: Malay PNG pass, label ring, card docking, bubble-below, item 7 ring at 1206 ms, item 18 persistence test; m1 left as specced | prompts/build-r2.md
+- 2026-12-03 12:50 | tuntun-guide-eval | live eval r1 (ilmu-v3.1, 46 calls): pointing 15/18, unsupported 1/46, couldn't-find 9/10, C8 violations 11/32, trailing prep 0/46 | eval/results-r1.md
+- 2026-12-03 12:50 | orchestrator | deleted stray qa/_screens-run.log and eval/.helpers-keep.txt | -
+- 2026-12-03 13:23 | tuntun-ux | review 2: CHANGES, 0 blocker, 2 major (field ring full width, idle arrow shape), 5 minor | tuntun/qa/ux-review-2.md
+- 2026-12-03 13:23 | tuntun-guide-eval | tuning run cancelled after 2 iterations (eval/.iter1.md, .iter2.md); llm.js edits pass answer + grounded tests; restarted | tuntun/extension/llm.js
+- 2026-12-03 13:23 | orchestrator | started build round 3 (last) in parallel, no llm.js edits | tuntun/prompts/build-r3.md
+- 2026-12-03 13:46 | tuntun-builder | r3 done: label-text ring, new arrow path, Malay copy fixes, S09-landed-field; text.test failed after guide-eval's llm.js change | tuntun/prompts/build-r3.md
+- 2026-12-03 13:46 | tuntun-guide-eval | tuning done: unsupported 1/46->0/46, couldn't-find 9/10->10/10, C8 11/32->3/32, pointing 15/18 (16/18 shipped) | tuntun/eval/results-r2.md
+- 2026-12-03 13:46 | orchestrator | text.test mocks pointed at text with no [SRC:], now rejected by groundCheck by design; added [SRC:page] to 6 mocks; npm test 14 PASS exit 0 | tuntun/tests/text.test.mjs
+- 2026-12-03 14:05 | tuntun-latency | after r3 + tuning n=10: transcript 571/657, reply 802/933, audio 1398/1604, ring 1501/2213 | tuntun/qa/latency.md
+- 2026-12-03 14:05 | tuntun-qa | final: 13 PASS, 1 FAIL (voice.test Alt+T 156/205 ms vs 150), 4 partial | tuntun/qa/round-3.md
+- 2026-12-03 14:05 | orchestrator | voice.test solo x3: 196, 206, 57 ms (flaky, bimodal) | tuntun/tests/voice.test.mjs
+- 2026-12-03 14:05 | tuntun-ux | review 3: CHANGES, no blockers; S17 explain-selection dropped without [SRC:page] | tuntun/qa/ux-review-3.md
+- 2026-12-03 14:05 | orchestrator | checkpoint B presented | tuntun/qa/checkpoint-b.md
+- 2026-12-03 14:34 | owner | checkpoint B: real task works well; 6 UX change ideas (hide buddy until asked, card/button redesign, thinking dots + stage words, ILMU colours + camera-frame brackets, card UX, Wispr-style speaking bar); exploring before changes | -
