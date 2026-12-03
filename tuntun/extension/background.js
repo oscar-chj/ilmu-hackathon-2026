@@ -515,6 +515,7 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
       return false;
     case 'tt:landed': lat(String(m.turnId), 'ring', { at: Number.isFinite(m.at) ? m.at : Date.now() }); return false;
     case 'tt:open-setup': chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); return false;
+    case 'tt:open-options': chrome.runtime.openOptionsPage(); return false; // the access-code error bubble (ask.js)
   }
   return false;
 });
