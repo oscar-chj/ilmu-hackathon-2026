@@ -1,0 +1,32 @@
+# deps and local state
+node_modules/
+**/test-results/
+**/.wrangler/
+
+# secrets
+**/.dev.vars
+**/.env
+**/.env.*
+!**/*.example
+
+# experiments: keep README and findings, drop third-party code and throwaway prototypes
+experiments/reference-extension-browser-only/vendor/
+experiments/reference-extension-browser-only/targets/
+experiments/reference-extension-browser-only/prototypes/
+experiments/reference-extension-browser-only/proxy/
+*.stderr.txt
+
+# third-party reference media (demo video and its frames); the extractor script stays
+tuntun/docs/ref/*.mp4
+tuntun/docs/ref/reference-extension-frames/
+
+# eval backups from the renumbering pass
+tuntun/eval/results/_oldmaps/
+tuntun/eval/results/_freshmaps/
+
+# scratch files from eval runs
+tuntun/eval/.*.log
+tuntun/eval/.x.ps1
+tuntun/eval/.iter*.md
+tuntun/eval/.r1-reparsed.md
+tuntun/eval/knowledge/_try*.mjs

@@ -1,0 +1,392 @@
+npm notice run test
+npm notice run node tests/redact.test.mjs && node tests/parse.test.mjs && node tests/sources.test.mjs && node tests/pcm.test.mjs && node tests/guide.test.mjs && node tests/text.test.mjs && node tests/lang.test.mjs && node tests/answer.test.mjs && node tests/grounded.test.mjs && node tests/stream.test.mjs && node tests/motion.test.mjs && node tests/voice.test.mjs && node tests/ui.test.mjs && node proxy/test.mjs
+ok   MyKad with dashes: "No. KP 900101-14-5678 sah" -> "No. KP [redacted] sah"
+ok   MyKad without dashes: "IC 900101145678." -> "IC [redacted]."
+ok   MyKad with spaces: "IC 900101 14 5678" -> "IC [redacted]"
+ok   mobile with dash: "Hubungi 012-345 6789 segera" -> "Hubungi [redacted] segera"
+ok   mobile 011 (8 digit tail): "tel 011-1234 5678" -> "tel [redacted]"
+ok   mobile +60: "WhatsApp +6012-3456789" -> "WhatsApp [redacted]"
+ok   mobile plain: "0123456789" -> "[redacted]"
+ok   landline: "Pejabat 03-8888 1234" -> "Pejabat [redacted]"
+ok   toll free: "Talian 1-800-88-1234" -> "Talian [redacted]"
+ok   email: "emel ahmad.ali+tax@example.com.my kini" -> "emel [redacted] kini"
+ok   digit run of 8: "akaun 12345678 BIMB" -> "akaun [redacted] BIMB"
+ok   long digit run: "kad 4111111111111111" -> "kad [redacted]"
+ok   survives unchanged: "Had transaksi ialah RM5,000 sehari."
+ok   survives unchanged: "Yuran RM1.00 dan RM1,000,000 jumlah"
+ok   survives unchanged: "Tarikh akhir 31/12/2025"
+ok   survives unchanged: "Tarikh 31-12-2025 dan 2025-12-31"
+ok   survives unchanged: "Pada 1 Januari 2025, jam 08:30"
+ok   survives unchanged: "Seksyen 12 Akta 2024, rujukan 2024/123"
+ok   survives unchanged: "Tahun taksiran 2024 hingga 2025"
+ok   survives unchanged: "Bayar sebelum 05-06-2025"
+ok   survives unchanged: "Kadar 8.5% setahun"
+ok   mixed sentence keeps only the amount
+ok   null and undefined give an empty string
+PASS
+ok   name inside a sentence is kept: "Click on Apply now to start."
+ok   tag right before the full stop: "Click on Apply now."
+ok   name already lost before the tag: "Click on Apply now."
+ok   reply ends on "click on": "Click on Apply now"
+ok   Malay verb: "Tekan Hantar."
+ok   Malay dangling "klik pada": "Sila klik pada Daftar"
+ok   quotes around the tag: "Klik "Daftar" untuk mula."
+ok   trailing tags are dropped when the sentence is complete: "Great, start now."
+ok   DONE is dropped: "Check it, then press Submit yourself."
+ok   text pointer is dropped from the sentence: "The limit is RM5,000 a day."
+ok   POINT_TEXT gives id and quote, STEP still parsed
+ok   POINT_EL and DONE still parsed
+ok   no tag text is left in the reply
+ok   prompt en: English
+ok   prompt ms: Bahasa Melayu, friendly tone
+ok   prompt asks for a friendly tone and for names to stay in the sentence
+ok   C1 link question, model writes the address: "You can log into the MyTax system."
+ok   C1 bare host with a path: "You can log in."
+ok   C1 www host: "Sign in."
+ok   C1 address already removed by the model: "You can log into the MyTax system."
+ok   C1 ends on "on": "Tell me what to click."
+ok   C1 ends on "to" before a question mark: "Do you know where to go?"
+ok   C1 Malay "di" and "pada" and "ke": "Log masuk. Tekan. Pergi."
+ok   C1 a bare "Here!" is kept: "Here!"
+ok   C1 no change when nothing is wrong: "This is the MyTax login link. It needs your IC and password."
+ok   C1 amounts and dates survive: "The limit is RM5,000 a day, until 31/12/2025."
+ok   C1 a web address in SHOW is removed too
+ok   C1 prompt has the link few-shot example
+ok   C1 prompt bans web addresses and trailing prepositions
+ok   C1 Malay prompt has the Malay few-shot example
+ok   C8 one SHOW + SPEAK + pointer: no card
+ok   C8 SHOW tag at the end
+ok   C8 no SHOW tag: the bubble falls back to SPEAK
+ok   C8 Malay reply
+ok   C8 a SHOW tag cut off mid-reply still counts
+ok   C8 no spoken part: SPEAK falls back to SHOW
+ok   C8 several SHOW tags + SRC url|date make a card with its source
+ok   C8 the card lines are not repeated in SPEAK and no tag text is left
+ok   C8 SRC:page marks the current page as the source
+ok   C8 no SHOW and no SRC: no card
+ok   a pointing tag cut off at the end of the reply is dropped, not read aloud
+ok   C8 prompt describes SHOW, SPEAK, the card rule and SRC
+ok   C8 chat history keeps the SHOW/SPEAK form without pointing tags ("[SHOW:Fill this in.] This box is for your income.")
+PASS
+ok   same host over https is allowed
+ok   another host of the same agency is not (same host only)
+ok   a host outside gov.my, or one that only starts like it, is not
+ok   plain http is not allowed on a real host
+ok   credentials in the URL, javascript: and junk are not allowed
+ok   the local test host is allowed on its own origin only
+ok   a page outside gov.my allows nothing
+ok   only the relevant same-host page is picked (["https://www.hasil.gov.my/en/individu/lapor-pendapatan/"])
+ok   other hosts, PDFs, logout links and URLs with personal data are never picked
+ok   the pick follows the question
+ok   a question that matches no link fetches nothing
+ok   at most the requested number of pages
+ok   title and language are read (Panduan & dokumen, ms)
+ok   scripts, menus, footers, options and comments are dropped, entities decoded
+ok   IC, e-mail, phone and long digit runs in a fetched page are redacted
+ok   a fetched page is capped at 6000 characters
+ok   a linked page becomes a source with its URL, the fetch date and its text lines
+ok   pages are fetched without cookies (credentials: omit)
+ok   a page that redirects to another host is dropped
+ok   a response that is not HTML or text is dropped
+ok   a failed fetch is skipped, not thrown
+ok   with no relevant link, nothing is fetched
+ok   only https *.gov.my pack entries with a real fetch date are used
+ok   pack text is redacted, and the help link must be on *.gov.my
+ok   the sources block lists linked pages before the pack, each with its URL, fetch date and language, in the layout the eval uses
+ok   with no sources the block says so
+ok   [NOSRC] is not grounded
+ok   [SRC:page] is grounded in the page
+ok   a listed source is accepted (trailing slash ignored) and carries OUR date, not the model's
+ok   a URL we did not give the model is not grounded, even on *.gov.my
+ok   a card of lines with no source is not grounded (never from memory)
+ok   a pointing reply with no facts needs no source
+ok   [SRC:S2|date] is source 2 with OUR date, not "this page"
+ok   [SRC:S1] and [SRC:page|S2] name a listed source
+ok   a bare [S2] is a source tag, and is not spoken
+ok   S9 (not listed) and unknown tags are not grounded, and never become "this page"
+ok   only page-like words mean the current page
+ok   [SRC:page] with a number that is only in source 1 is moved to source 1
+ok   [SRC:page] stays when the numbers are on the page (coordinates do not count)
+ok   without pageText [SRC:page] is taken as it is
+ok   a reply with a fact (amount, date, duration, even in words) and no source tag is not grounded
+ok   names with digits and step numbers are not facts
+ok   the prompt names the sources, forbids answering from memory, asks for [NOSRC], and calls page text data
+ok   SSE: the pieces add up to the reply; a tag split across events is passed on as it grows
+ok   SSE: network chunks cut anywhere, even inside a line, give the same reply
+ok   SSE: a multi-byte character split between chunks is decoded whole
+ok   SSE: a malformed event is skipped
+ok   SSE: an error event is thrown
+ok   a server that ignores stream:true and sends JSON still works
+ok   a sentence that may still grow ("Hello." with nothing after) is not complete
+ok   a space, more text, a tag or the start of a tag after the full stop completes it
+ok   SHOW text is never spoken as the first sentence
+ok   an inline pointing tag becomes its label in the spoken sentence
+ok   a decimal point does not end a sentence
+ok   the first sentence has web addresses and trailing prepositions cleaned, as in the final reply
+ok   tags alone make no sentence
+PASS
+ok   the streamed PCM rate is 48000 Hz
+ok   signed 16-bit little-endian to -1..1
+ok   a sample split across network chunks is rejoined (no click, no lost byte)
+ok   an empty chunk and a one-byte chunk are handled
+ok   583680 bytes (the size seen in eval/c3-streaming.md) is 6.08 s
+PASS
+ok   ids from page maps: {"efiling":"e3","borangbe":"e4","pendapatan":"e3","hantar":"e4"}
+info last focused window type before asking: popup; active tabs in normal windows: ["http://127.0.0.1:52376/index.html"]
+ok   (a)+(g) typed question with a focused popup window: ring on "Perkhidmatan e-Filing" (diff 1.2889251708984375 px)
+ok   (b) auto-continue on efiling.html: ring on "Isi Borang BE" (diff 0.807861328125 px)
+ok   (b) request 2 history has turn 1 (question and reply)
+ok   (b) request 2 carries the new page map and the auto prompt
+ok   (c) auto-continue on borang.html: ring on "Pendapatan Bercukai" (diff 1.84442138671875 px)
+ok   (c) DONE reply points at "Hantar" (diff 0.5482940673828125 px) and sets done=true
+ok   (c) nothing was submitted for the user
+ok   (c) no chat call after DONE + new page load (calls=4)
+ok   (d) session: goal, 8 turns, step {"n":3,"text":"Isi Pendapatan Bercukai","total":3}
+ok   (d) each turn has role, text, url, title, ts
+ok   (d) no page map text in storage.session
+ok   (d) typed IC absent from storage.session and from the last chat request
+ok   (d) last request saw only the state "filled" for the IC field
+ok   (d) typed IC absent from storage.local too
+ok   (e) Alt+T, then Space held, gave a non-empty recording to STT (16445 B audio/webm;codecs=opus)
+ok   (e) the mock transcript was sent to the model as the question
+ok   (e) Alt+T, then Alt+T again, also gave a non-empty recording (15479 B)
+ok   (e) speech played for each of 6 replies (rows with audioPlaying: 6)
+ok   (f) reset removes the conversation from storage.session (keys left: hintShown,latencyLog; the latency log stays)
+ok   (f) the ring is gone from the page
+PASS
+ok   map has the limit paragraph as t1, in view: t1 text "Had transaksi individu ialah RM5,000 sehari. Bayaran perniagaan tertakluk kepada 
+ok   text line format: tN text "..." @x,y wxh inview
+ok   a table row is one text block with cells joined by " | " (t6)
+ok   the English sentence is a text block
+ok   in-view text lines come before off-screen ones (last in-view #6, first off-screen #7)
+ok   contact line keeps the words, redacts the numbers: t7 text "Pegawai bertugas: Ahmad bin Ali, No. KP [redacted], telefon [redacted], emel [redacted]. Hubungi pada waktu pej
+ok   no fake IC, phone, email, textarea text or contenteditable text in the map
+ok   the typed/prefilled input value is not in the map
+ok   map stays near the cap (1018 chars)
+ok   off-screen paragraph is listed, not in view
+ok   title is plain
+ok   [POINT_TEXT:t1:"RM5,000 sehari"] points at the quote (fallback=false, spots=1)
+ok   mock chat request has no fake IC, phone, email or field text, and shows [redacted]
+ok   system prompt says English and documents POINT_TEXT
+ok   zoom-in pulse runs on a fresh spotlight
+ok   spotlight cutout contains the quoted text rect within 4 px ([[218,168,334,197]] vs [[222,172,330,193]])
+ok   dim mask on with 1 hole(s) for 1 spot(s); the element ring is hidden
+ok   the only text on the page is the bubble, showing SPEAK because the reply has no SHOW tag (plus the source line, since a fact needs [SRC:page]) ("Had individu ialah RM5,000 sehari.Source: This page · 3 Dec 2026×")
+ok   the bubble does not cover the spotlight
+info CSS highlight registered (seen from the page world): true
+ok   a quote that is not in the block falls back to the whole block ({"ok":true,"at":1796277112211,"fallback":true,"spots":1,"rect":{"left":20,"top":167.875,"width":716.96875,"height":29}})
+ok   fallback spotlight covers the whole paragraph (1 spot(s))
+ok   quote match ignores case and extra whitespace
+ok   quote inside a table row block (t6) matches
+ok   row quote: spotlight is on the cell text
+ok   after scrolling 200 px the spotlight is still on the words (text top 157, spot top 153)
+ok   page scrolled by exactly 200 px (200)
+ok   Escape clears the spotlight
+ok   a click anywhere clears the spotlight
+ok   the next question clears the spotlight and shows its words in the bubble
+ok   off-screen quote (t8) accepted
+ok   page scrolled until the words are in view and the spotlight is on them (scrollY 1007)
+ok   prefers-reduced-motion: no zoom-in pulse
+ok   prefers-reduced-motion: scrolled at once (scrollY 1110)
+ok   while waiting: the Thinking bubble with the question (3 animations), the buddy is there, no stale spotlight
+ok   the answer arrives after the delay
+ok   the Thinking bubble is replaced by the answer and the spotlight
+ok   the Thinking bubble shows for a reply with no pointer too
+ok   it is replaced by the words alone when the reply has nothing to point at
+ok   unknown text id gives a clear error (That item has moved or is gone from the page (t999).)
+PASS
+ok   en and ms tables have the same 75 keys
+ok   no Malay UI words in the English table []
+ok   every Malay string differs from its English string (same: [])
+ok   no lang stored on a fresh profile (default applies)
+ok   popup: English by default (Language, On, shortcut tip)
+ok   popup: Voice, Captions, Buddy
+ok   popup: English segment is pressed
+ok   popup <html lang> is en
+ok   options: English, Language select on English
+ok   options: Save and warning in English
+ok   setup page: English
+ok   setup page: body text in English
+ok   floating button label in English (Ask Tuntun (Alt + T))
+ok   listening bubble in English ("👂\nListening\nStops when you pause · Esc to cancel\nType instead")
+ok   prompt (lang=en): "Reply in English", even for a Malay question
+ok   prompt still documents POINT_EL, STEP, DONE and POINT_TEXT
+ok   user message carries the question unchanged
+ok   STT language is "en" by default
+ok   the popup language control stores lang=ms in chrome.storage.local
+ok   popup switches to Malay without a reload
+ok   it was the same page (no reload) and Bahasa Melayu is pressed
+ok   open options page switches to Malay
+ok   open setup page switches to Malay
+ok   the floating button label switches to Malay on the open page
+ok   listening bubble in Malay ("👂\nMendengar\nBerhenti bila anda diam · Esc untuk batal\nTaip saja")
+ok   prompt (lang=ms): "Reply in Bahasa Melayu"
+ok   an English question with lang=ms still gets a Malay-mode request
+ok   STT language is "ms" in Malay mode
+info auto turn status shown: "🤔\nSedang berfikir\n“How do I fill in Form BE?”"
+ok   network error bubble in Malay (Tuntun tidak dapat dihubungi sekarang. Semak sambungan internet anda dan cuba lagi.)
+ok   options Language select changes the popup back to English
+ok   and the setup page
+PASS
+ok   page map has the e-Filing link (e3)
+ok   voice on, captions off: the bubble shows SHOW ("Fill this in.")
+ok   the ring is drawn and a single SHOW makes no card
+ok   the bubble does not cover the ring
+ok   the voice (TTS) got SPEAK, not SHOW ("This box is for the monthly income.")
+ok   captions on: the bubble switches to SPEAK without a new question
+ok   captions off again: back to SHOW
+ok   audio failed: the bubble shows SPEAK and "🔇 Voice unavailable"
+ok   voice off: the bubble shows SPEAK ("Press this link to begin.")
+ok   voice off: no text-to-speech request
+ok   voice off: latency row has noAudio and a ring time ({"release":0,"reply":11,"replyDone":12,"ring":647})
+ok   card shows the title and one line per document (["Your MyKad","Your old passport"])
+ok   card names its source and date, as a link (Source: Passport · 20 Nov 2025)
+ok   the date in the source line cannot wrap ({"text":"20 Nov 2025","ws":"nowrap"})
+ok   with voice on the bubble shows only the title; the documents are in the card, not only in the voice
+ok   the card covers neither the ring nor the bubble
+ok   all overlay text is 16 px or more (18,16,22)
+ok   Malay mode: source line and close label in Malay, and the date is the source's own, not the model's 5 Okt (Sumber: Passport · 20 Nov 2025)
+ok   a page source reads "This page" with today's date and no link (Source: This page · 3 Dec 2026)
+ok   a source the worker never gave the model is not shown: Tuntun says it couldn't find it (I couldn't find that on the official pages. This link reaches 127.0.0.1 help.)
+ok   the close button hides the card
+ok   Escape hides the card
+ok   a multi-step card names the step and ticks the done ones (Step 2 of 3; ["✓ Open e-Filing","Pick Form BE","Fill in income"])
+ok   a card shows at most 6 items first (6)
+ok   "Show all 8" shows the rest
+ok   a reply with no pointer shows the bubble and the card, no ring
+ok   typed turn: every stage is logged ({"audioEnded":333,"audioPlaying":31,"release":0,"reply":17,"replyDone":18,"ring":636,"ttsRequest":19})
+ok   stages come in order: reply, TTS request, audio playing, then the ring (the buddy lands after the voice starts)
+ok   the row has a turnId and kind (typed ae4524a4)
+ok   the service worker prints one [tuntun-latency] line per turn (1)
+ok   spoken turn: transcript is logged before the reply ({"audioPlaying":30,"release":0,"reply":16,"replyDone":16,"ring":32,"transcript":7,"ttsRequest":17})
+ok   the latency log and its console lines hold no question, transcript or reply text
+ok   the log keeps at most 50 turns with unique ids (13)
+info last rows: [{"audioEnded":333,"audioPlaying":31,"release":0,"reply":17,"replyDone":18,"ring":636,"ttsRequest":19},{"audioPlaying":30,"release":0,"reply":16,"replyDone":16,"ring":32,"transcript":7,"ttsRequest":17}]
+PASS
+ok   a long paragraph reaches the model whole (421 chars; it was cut at 160)
+ok   a field line carries aria-describedby, title and placeholder, and says "filled", not the value (e8 textbox "No. kad pengenalan" filled hint:"Masukkan 12 digit tanpa sengkang. / Tanpa sengkang / cth: 12 digit" @161,292 177x21 inview)
+ok   a tooltip attribute (data-tooltip) is a hint too
+ok   the map lists links to its own host only (5 links)
+ok   an answer found on the page costs one model call and no page fetch
+ok   source order in the message: the page map, then the official sources, then the question
+ok   the pack entry is in the message with its URL and fetch date
+ok   S12: the card says "This page" and its date (Source: This page · 3 Dec 2026)
+ok   S12: a pack answer names its source and OUR date, as a link (Source: Late payment, HASiL · 3 Dec 2025)
+ok   S07: "Checking official pages" shows while the linked page is fetched
+ok   pass 2: two model calls and the linked page fetched once (2 calls, 1 fetches)
+ok   only the relevant link was fetched, not logout, the PDF or the help page (/panduan-be.html)
+ok   the linked page is fetched without cookies (Cookie header: "")
+ok   source order on pass 2: the page map, the linked page, then the pack
+ok   the fetched page reaches the model redacted (IC, phone, e-mail, digit runs) and without its scripts, menus and footer
+ok   S12: the card lists the documents with the linked page as source and today's date (Source: Panduan Borang BE & dokumen · 3 Dec 2026)
+ok   only the answer that was shown is spoken
+ok   a link to another host is neither fetched nor shown to the model
+ok   no link matches, so nothing is fetched and the model is asked once
+ok   S15: Tuntun says it couldn't find it and names the help link (I couldn't find that on the official pages. This link reaches LHDN (HASiL) help.)
+ok   S15: the ring is on the page's own "Hubungi Kami" link
+ok   S15: the same words are spoken
+ok   S15 in Malay (Saya tidak jumpa maklumat itu di laman rasmi. Pautan ini untuk bantuan LHDN (HASiL).)
+ok   a card of facts with no source is replaced by "couldn't find" and never spoken (I couldn't find that on the official pages. This link reaches LHDN (HASiL) help.)
+ok   a made-up source URL, even on *.gov.my, is not accepted
+ok   S15: with no help link on the page the bubble says it and a card shows the agency (LHDN (HASiL))
+ok   S15: with no ring the card docks bottom-left, 24 px from the edges (left 24, bottom gap 24)
+ok   S15: the card links to the agency help page, opened only by a click (https://www.hasil.gov.my/en/hubungi-kami/meja-bantuan-hasil/)
+ok   S15: with no help link and no pack there is only the sentence, and no invented link
+ok   S07: "Checking official pages" shows while the knowledge pack loads
+info requests seen by the fixture server: 0
+PASS
+ok   the chat request asks for a stream (stream: true)
+ok   speech is requested as a stream of raw PCM ({"response_format":"pcm","stream":true})
+ok   the first speech request holds only the first sentence ("This box is for your monthly income.")
+ok   the voice was asked for 611 ms before the chat stream ended
+ok   the rest of SPEAK follows as one more request ("Take all the time you need.")
+ok   no tag text and no SHOW text is spoken
+ok   SHOW arrived in pieces and the bubble shows it whole ("Fill this in.")
+ok   the offscreen document played the streamed PCM (playing and ended carry stream: true)
+ok   every PCM byte reached the player, chunks split mid-sample or not (153600 of 153600)
+ok   1.6 s of 48 kHz audio plays for 1.64 s: parts back to back, at the right rate
+ok   the latency log has every stage ({"audioEnded":2555,"audioPlaying":915,"release":0,"reply":141,"replyDone":1514,"ring":2142,"ttsRequest":896})
+ok   the voice (request 896 ms, first audio 915 ms) begins before the reply is complete (1514 ms)
+ok   the pointing tag came last, yet the buddy flew at once: the ring is 628 ms after the reply ended, not 1.2 s + 600 ms (the voice had started earlier)
+ok   voice off: the bubble ends with all of SPEAK ("This box is for your monthly income. Take all the time you need.")
+ok   voice off: the text grew in the bubble, each step extending the last (9 steps, first "Thi")
+ok   voice off: no speech request
+ok   a not-found reply speaks only the not-found sentence (I couldn't find that on the official pages. This link reaches 127.0.0.1 help.)
+ok   a first sentence that cites an unlisted source is not spoken (I couldn't find that on the official pag)
+ok   a failed stream falls back to one MP3 request with the whole text (pcm, mp3)
+ok   the fallback audio plays and there is no "Voice unavailable" note
+ok   the buddy still points
+info chat requests: 1, speech requests: 2
+PASS
+ok   S01: with no pointer movement the buddy rests at the bottom-right, (vw-110, vh-130) (1170, 590)
+ok   S16: the floating button is 56 px, 24 px from the corner (56 px, right 24, bottom 24)
+ok   S02: the buddy settles at the pointer + (22, 22) (422.1, 322.0)
+ok   S02: the spring does not overshoot (min x 422.1, min y 322.0)
+ok   S02: at rest the buddy's computed rotation is -30 deg, tip up-left (-30.0 deg)
+ok   S02: it glides rather than jumps (33 frames on the way)
+ok   the mock TTS held the audio back (reply at 21 ms, playing at 858 ms)
+ok   before the audio plays: no ring, no answer text, and the buddy has not left the pointer ()
+ok   the page starts the answer (flight and text) within 50 ms of the audio 'playing' event (9 ms)
+ok   the buddy has visibly moved 1 px within 90 ms of it (smoothstep starts slowly) (58 ms)
+ok   the answer text appears as the flight starts, a frame or two before the first visible movement (49 ms)
+ok   the ring appears 600 ms (+-80) after the audio starts (610 ms)
+info flight: 74 frames, y from 322 to 68
+ok   the flight is drawn over many frames (74)
+ok   S09: the buddy rests 6 px outside the ring's bottom-right corner (tip 352.1, 68.0; corner 347.0, 62.2)
+ok   S09: the bubble stays still and fully visible once the buddy has landed
+ok   S09: the bubble sits below the top bar and covers no menu link (covers: none; bubble top 102, ring bottom 62)
+ok   the bubble does not move while the speech plays
+ok   S10: the bubble is gone 4.0-4.5 s after the speech ends (4350 ms)
+ok   S10: the fade starts 4 s after the speech ends (4033 ms)
+ok   S10: the ring is still there when the bubble has gone
+ok   S10: the ring goes 20 s after it appeared (20008 ms)
+ok   the buddy waits at the target until the pointer moves
+ok   a small pointer move (under 48 px) does not call the buddy back (landed 352.1, 68.0; after 352.1, 68.0)
+ok   a pointer move over 48 px sends the buddy back to the pointer (542.0, 402.0)
+ok   audio 3 s late: the text shows 1.2 s after the reply (1223 ms)
+ok   audio 3 s late: the ring is there 1.2 s (+-100 ms) after the reply, not after the landing (1223 ms)
+ok   audio 3 s late: the buddy is at the target 1.8 s (+-100 ms) after the reply (1823 ms)
+ok   audio 3 s late: text and ring show together (0 ms apart)
+ok   the audio really was late (3024 ms after the reply)
+ok   a late start of the audio cancels the early fade: the bubble is still up at 6 s
+ok   voice off: the bubble fades 4 s after the text was shown (4349 ms)
+info typing: {"b":0,"fab":0,"bub":{"text":"Fill this.","all":"Fill this.","kind":"text","small":"","sub":"","opacity":0,"err":false,"bars":[],"l":344,"t":230.1875,"r":435.890625,"b":276.484375,"w":91.890625,"h":46.296875},"ring":true}
+ok   S03: typing in a field fades the buddy, bubble and button out within 200 ms and keeps the ring (140 ms)
+ok   S03: they return 1.5 s after the last key (1864 ms)
+ok   focusing the target ends the ring
+ok   clicking the target ends the ring
+ok   S26: the buddy's path has no intermediate positions (2 distinct: 322,272 | 352,68)
+ok   S26: no CSS transition or animation longer than 150 ms (longest 120 ms)
+ok   buddy off: no idle buddy on a fresh page ({"on":false,"opacity":0,"transform":"translate(1157px, 589px) rotate(-30deg) scale(1)","l":1158.24169921875,"t":582.6339721679688,"r":1193.75830078125,"b":618.150634765625,"w":35.5166015625,"h":35.51666259765625})
+ok   buddy off: the buddy still appears for an ask
+ok   buddy off: it leaves when the bubble has faded
+ok   no buddy and no button on a host that is not *.gov.my (localhost fixture)
+PASS
+ok   S04: Alt+T shows the Listening bubble with the pause hint and "Type instead"
+FAIL Alt+T to the Listening bubble: 205 ms (budget 150 ms)
+ok   S04: the five bars stay at 6 px while nothing is said (3 frames in the first 400 ms)
+ok   S04: the middle bar changes height at least 5 times while the question is spoken (93 different heights, max 22 px)
+ok   S04: bars stay within 6-22 px and the middle is tallest (weights 0.6 / 0.85 / 1)
+ok   the recorder stopped by itself after the pause, about 1.2 s after the speech (Thinking at 4452 ms; clip is 4.2 s)
+ok   the recording went to STT (45134 B audio/webm;codecs=opus, language en)
+ok   S05: the Thinking bubble shows what was heard, in quotes
+info first Alt+T of the browser session: meter moving after 821 ms
+ok   Alt+T to the meter moving: 122 ms (budget 400 ms; second Alt+T of the session)
+ok   S04: with sound going on, the recorder keeps listening
+ok   Space held while listening: still listening, and the page did not scroll
+ok   releasing Space stops the recording
+ok   Esc cancels: the bubble goes and nothing is sent to the model
+ok   after Esc, Alt+T listens again
+ok   "Type instead" turns the bubble into a text field (310 px wide)
+ok   Esc in the text field closes it
+ok   S20: after 8 s with no speech, "I didn't hear anything. Press Alt + T and try again." (8201 ms)
+ok   S20: nothing was sent to the model
+ok   S20: the message fades away by itself
+ok   S23: a blocked microphone shows its own message and two buttons ("Tuntun can't use the microphone.\nSet up microphone\nType instead")
+ok   "Set up microphone" opens the setup tab
+ok   S21: the setup tab offers "Allow microphone"
+ok   S22: when it is refused the tab explains how to unblock it, and the button reads "Try again"
+ok   S23: "Type instead" works when the microphone is blocked
+ok   S21: after the grant: "Ready" and a "Test voice" button
+ok   S21: "Test voice" plays without an error
+FAIL (1)

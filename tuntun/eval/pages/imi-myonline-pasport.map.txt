@@ -1,0 +1,87 @@
+viewport 1280x800 scroll 0,0
+1 navigation "" @8,16 1264x104 inview
+2 button "" @28,27 16x6 inview
+3 link "Utama" @48,50 47x17 inview
+4 link "Log Masuk" @48,68 77x17 inview
+5 link "Bahasa Melayu" @48,102 99x17 inview
+6 link "English" @158,102 49x17 inview
+7 heading4 "MyOnline Pasport - PERMOHONAN PASPORT MALAYSIA ANTARABANGSA (PMA)" @8,141 1264x18 inview
+8 link "MyOnline Pasport - PERMOHONAN PASPORT MALAYSIA ANTARABANGSA (PMA)" @334,141 612x17 inview
+9 heading3 "PENGENALAN" @11,200 1258x22 inview
+10 heading3 "PEJABAT PUNGUTAN PASPORT" @11,340 1258x22 inview
+11 heading3 "SPESIFIKASI FOTO PASPORT" @11,446 1258x22 inview
+12 link "" @608,524 64x17 inview
+13 button "" @608,525 64x18 inview
+14 heading3 "TERMA & SYARAT" @11,877 1258x22
+15 heading3 "Notis" @9,1776 1262x22
+16 heading4 "Sila klik 'Setuju' jika anda bersetuju mengikuti terma dan syarat yang dinyataka" @8,622 1264x18 inview
+17 button "Setuju" @613,664 54x21 inview
+18 dialog "× Upload Photo Additional Info" @8,688 1264x245 inview
+19 button "×" @8,688 24x21 inview
+20 heading4 "Upload Photo Additional Info" @8,730 1264x18 inview
+21 link "https://play.google.com/store/apps/details?id=np.com.njs.autophotos" @452,770 439x17 inview
+22 link "https://play.google.com/store/apps/details?id=np.com.njs.autophotos" @48,788 1151x35 inview
+23 button "Close" @8,912 50x21
+24 form "× Validation" @8,1035 1264x121
+25 button "Close" @8,1035 24x21
+26 heading4 "Validation" @8,1077 1264x18
+27 link "Yes" @8,1135 23x17
+28 button "No" @39,1134 100x21
+29 form "× Validation" @8,1155 1264x121
+30 button "Close" @8,1155 24x21
+31 heading4 "Validation" @8,1197 1264x18
+32 link "Yes" @8,1256 23x17
+33 button "No" @39,1255 100x21
+34 text "Utama" @52,50 43x17 inview
+35 text "Log Masuk" @52,68 73x17 inview
+36 text "Bahasa Melayu | English" @48,102 159x17 inview
+38 text "MyONLINE* PASPORT adalah satu kaedah sebagai kemudahan kepada warganegara Malaysia membuat permohonan PEMBAHARUAN Pasport Malaysia Antarabangsa secara dalam tal" @9,242 1206x17 inview
+39 text "Bayaran hendaklah dilakukan secara dalam talian menggunakan Kad Debit / Kad Kredit / Perbankan Internet (FPX)." @9,276 746x17 inview
+40 text "Pemohon boleh memilih untuk mengambil pasport di pejabat pengeluar pasport yang disenaraikan dalam sistem." @9,382 722x17 inview
+37 text "Klik untuk seterusnya. / Click for next." @523,412 233x16 inview
+41 text "Gambar bersaiz 35mm x 50mm berlatar belakang PUTIH tanpa bayang. Latar belakang menggunakan warna lain tidak akan diterima." @49,559 857x17 inview
+42 text "Saiz wajah pembawa pasport berukuran minima 25-30mm (50% - 60% ukuran ruang gambar mengikut ICAO)." @49,577 713x17 inview
+43 text "Bagi yang memakai tudung kepala/ hijab/ turban tidak boleh menutupi kening dan muka." @49,595 570x17 inview
+44 text "Boleh memakai kanta lekap dengan syarat:" @49,613 275x17 inview
+45 text "Tidak berwarna" @74,636 100x17 inview
+46 text "Tidak memantulkan cahaya (reflection)" @74,654 252x17 inview
+47 text "Tanda keagamaan di bahagian muka adalah dibenarkan bagi kaum India sahaja." @49,672 509x17 inview
+48 text "Pemakaian subang/ tindik hidung dan telinga sahaja adalah dibenarkan dengan syarat bersaiz kecil serta tidak memantulkan cahaya." @49,690 844x17 inview
+49 text "Rambut berwarna adalah dibenarkan." @49,708 239x17 inview
+50 text "Rambut tidak boleh menutupi sebahagian muka. Manakala rambut yang menutupi telinga adalah dibenarkan." @49,726 698x17 inview
+51 text "Tatu kekal di bahagian muka adalah dibenarkan." @49,744 309x17 inview
+52 text "Gambar yang dimuat naik adalah wajah terkini (gambar yang diambil dalam masa 1 bulan)." @49,762 586x17 inview
+81 text "Pemohon boleh menggunakan aplikasi Passport Photo Editor ( https://play.google.com/store/apps/details?id=np.com.njs.autophotos) untuk menyunting gambar yang dia" @48,770 1212x53 inview
+53 text "Permohonan akan DITANGGUHKAN jika foto tidak menepati spesifikasi yang telah ditetapkan dan pemohon hendaklah muat naik semula foto yang baharu." @9,796 1083x17 inview
+54 text "Permohonan akan DITOLAK jika foto dijana atau diubah suai dengan Artificial Intelligence (AI)." @9,814 667x17
+82 text "Pemohon juga diingatkan untuk memastikan kamera telefon tidak menghasilkan imej cerminan (mirroring) yang mana hasil gambar adalah berlawanan atau terbalik dari" @48,824 1179x35
+83 text "Aplikasi ini merupakan produk pihak ketiga yang tiada kaitan dengan Jabatan ini dan Jabatan tidak bertanggungjawab di atas penggunaannya. Applications used migh" @48,860 1219x35
+55 text "1. Pemohon hendaklah berumur 13 tahun dan ke atas." @9,919 343x17
+56 text "2. Pemohon dikehendaki mengisi maklumat yang benar dan tepat di dalam ruangan yang disediakan dalam sistem." @9,957 733x17
+84 text "MyIMMs - eServices | © Jabatan Imigresen Malaysia Keperluan Laman Web | Pelayar yang disyorkan : Firefox 30+,Safari 7+, Internet Explorer 11+" @8,967 1045x17
+57 text "'Jika terdapat maklumat/akuan palsu, permohonan akan ditolak dan boleh dikenakan tindakan di bawah Akta Pasport 1966 (Akta 150).'" @167,991 946x17
+58 text "3. Bagi pemohon berumur di bawah 18 tahun, Ibu/Bapa/Penjaga yang sah hendaklah hadir semasa pungutan pasport. Pasport tidak akan diserahkan kepada pemohon jika " @9,1029 1257x35
+59 text "4. Pemohon dikehendaki muat naik foto wajah terkini mengikut ukuran dan spesifikasi yang ditetapkan." @9,1085 665x17
+85 text "Are you sure want to Log Out?" @8,1116 199x17
+60 text "5. Kadar bayaran adalah seperti berikut:" @9,1123 256x17
+86 text "Yes" @8,1135 23x17
+61 text "a. Pemohon yang berumur 18 tahun dan ke atas hingga 59 tahun – 5 Tahun (RM200), 10 Tahun (RM350)" @39,1157 673x17
+62 text "b. Pemohon yang berumur di bawah 18 tahun – 5 Tahun (RM200), 10 Tahun (Tidak Layak)" @39,1191 585x17
+63 text "c. Pemohon yang berumur di bawah 12 tahun – 5 Tahun (RM100), 10 Tahun (Tidak Layak)" @39,1225 584x17
+87 text "Anda pasti untuk Log Keluar?" @8,1237 194x17
+88 text "Yes" @8,1256 23x17
+64 text "d. Pemohon yang berumur 60 tahun dan ke atas – 5 Tahun (RM100), 10 Tahun (RM175)" @39,1259 566x17
+65 text "6. Pemohon bagi kategori berikut tidak boleh memohon secara dalam talian dan dikehendaki hadir ke kaunter." @9,1297 704x17
+66 text "a. Orang Kurang Upaya (OKU)" @39,1331 202x17
+67 text "b. Kanak-kanak berumur 13 tahun ke bawah" @39,1365 284x17
+68 text "c. Pelajar yang akan menyambung pengajian ke luar negara peringkat Ijazah Sarjana Muda" @39,1399 582x17
+69 text "d. Jemaah haji" @39,1433 92x17
+70 text "7. Pemohon berumur 18 tahun dan ke atas dikehendaki hadir untuk lakukan pungutan pasport dengan mengemukakan MyKad, Pasport Semasa (masih sah laku atau telah ta" @9,1471 1232x35
+71 text "8. Pemohon berumur di bawah 18 tahun dikehendaki hadir bersama Ibu/Bapa/Penjaga yang sah untuk lakukan pungutan pasport dengan mengemukakan MyKad Pemohon, Sijil" @9,1527 1219x35
+72 text "9. Pasport semasa hendaklah berada dalam keadaan baik (tidak rosak / tidak berconteng / tidak terkena air / tidak terbakar)." @9,1583 788x17
+73 text "10. Pasport semasa hendaklah berada dalam simpanan (tidak hilang)." @9,1621 442x17
+74 text "11. Warganegara Malaysia yang berada di luar negara secara tidak sah atau tidak memiliki visa/pas jangka panjang adalah tidak dibenarkan untuk membuat permohona" @9,1659 1220x35
+75 text "12. Keputusan TOLAK boleh diberikan kepada permohonan yang mengemukakan foto AI atau yang tidak mengikut syarat yang ditetapkan dan wang bayaran TIDAK AKAN DIKE" @9,1715 1132x35
+76 text "1. Sekiranya terdapat sebarang masalah berkenaan bayaran, anda perlu membuat semakan dengan pihak bank." @9,1818 705x17
+77 text "2. Sekiranya permohonan terdapat ralat 'Permohonan Bermasalah. Sila Rujuk Pejabat Imigresen', bermaksud permohonan anda tidak boleh dilaksanakan secara dalam ta" @9,1852 1215x17
+78 text "2.1 Data cap jari anda yang tersimpan telah rosak/tiada dan perlu lakukan imbasan semula cap jari di kaunter." @39,1886 700x17

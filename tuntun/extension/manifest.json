@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Tuntun v0.1",
+  "version": "0.1.0",
+  "description": "A voice and text guide that points at the next step on Malaysian government websites. English by default, Bahasa Melayu as a setting.",
+  "action": { "default_title": "Tuntun", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "tts", "offscreen", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1/*", "https://api.ilmu.ai/*", "https://*.gov.my/*"],
+  "commands": {
+    "tuntun-ask": {
+      "suggested_key": { "default": "Alt+T" },
+      "description": "Ask Tuntun a question"
+    }
+  },
+  "content_scripts": [
+    { "matches": ["http://127.0.0.1/*", "https://*.gov.my/*"], "js": ["i18n.js", "redact.js", "overlay.js", "buddy.js", "bubble.js", "content.js", "ask.js"], "run_at": "document_idle" }
+  ],
+  "options_page": "options.html"
+}

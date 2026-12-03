@@ -1,0 +1,3 @@
+import https from 'node:https';
+function get(u, ua){ return new Promise((res)=>{ const t=Date.now(); const req=https.get(u,{headers:{'user-agent':ua,'accept':'text/html,*/*','accept-language':'en'},timeout:45000,family:4,rejectUnauthorized:true},(r)=>{let n=0;r.on('data',d=>n+=d.length);r.on('end',()=>res(`${r.statusCode} ${n}b ${Date.now()-t}ms loc=${r.headers.location||''}`));}); req.on('timeout',()=>{req.destroy();res('TIMEOUT '+(Date.now()-t))}); req.on('error',e=>res('ERR '+e.code+' '+e.message)); }); }
+for (const u of process.argv.slice(2)) console.log(u, await get(u,'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'));

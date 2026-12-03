@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tuntun</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <p id="unsupported" class="note" data-i18n="unsupported" hidden>Tuntun works on Malaysian government websites (.gov.my).</p>
+  <div class="field">
+    <span class="label" id="lang-label" data-i18n="langLabel">Language</span>
+    <div class="seg" role="group" aria-labelledby="lang-label">
+      <button type="button" id="lang-en" data-i18n="langEn">English</button>
+      <button type="button" id="lang-ms" data-i18n="langMs">Bahasa Melayu</button>
+    </div>
+  </div>
+  <label class="toggle"><span class="label" data-i18n="popVoice">Voice</span><span class="state" id="voice-state"></span>
+    <input type="checkbox" id="voice" role="switch"><i class="track"></i></label>
+  <label class="toggle"><span class="label" data-i18n="popCaptions">Captions</span><span class="state" id="captions-state"></span>
+    <input type="checkbox" id="captions" role="switch"><i class="track"></i></label>
+  <label class="toggle"><span class="label" data-i18n="popBuddy">Buddy</span><span class="state" id="buddy-state"></span>
+    <input type="checkbox" id="buddy" role="switch"><i class="track"></i></label>
+  <p class="tip" data-i18n="shortcutTip">Shortcut: Alt + T. Change it in chrome://extensions/shortcuts</p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+// Unit test for reply parsing (tags, names left out of "click on ."). Run from tuntun/: node tests/parse.test.mjs
+import { parseReply, replyForHistory, systemPrompt } from '../extension/llm.js';
+import { reporter } from './_harness/util.mjs';
+
+const { check, done } = reporter();
+const cases = [
+  ['tag inside a sentence is removed', 'Press the green button [POINT:3] to start.', 'Press the green button to start.'],
+  ['tag right before the full stop', 'Press the green button [POINT:3].', 'Press the green button.'],
+  ['Malay reply, tag last', 'Tekan Hantar. [POINT:5]', 'Tekan Hantar.'],
+  ['quotes around the tag', 'Klik "[POINT:2]" untuk mula.', 'Klik "" untuk mula.'],
+  ['trailing tags are dropped when the sentence is complete', 'Great, start now. [STEP:1/3:Click Apply now] [POINT:3]', 'Great, start now.'],
+  ['DONE is dropped', 'Check it, then press Submit yourself. [DONE] [POINT:4]', 'Check it, then press Submit yourself.'],
+  ['text pointer is dropped from the sentence', 'The limit is RM5,000 a day. [POINT:61]', 'The limit is RM5,000 a day.'],
+  ['POINT:none is dropped from the sentence', 'It is not on this page. [POINT:none]', 'It is not on this page.'],
+];
+for (const [name, input, want] of cases) {
+  const got = parseReply(input).text;
+  check(got === want, `${name}: "${got}"${got === want ? '' : ` (wanted "${want}")`}`);
+}
+// The one pointing tag that ends every reply: [POINT:<id>] (digits), [POINT:none], or a format miss.
+const t = parseReply('The limit is RM5,000 a day. [STEP:1/1:Read it] [POINT:61]');
+check(t.point?.id === '61' && t.pointTag === 'ref' && t.step?.n === 1 && t.pointCount === 1, 'POINT:<id> gives the id as the digits written, STEP still parsed');
+const e = parseReply('Here. [DONE] [POINT:7]');
+check(e.point?.id === '7' && e.done === true, 'POINT and DONE parsed');
+const none = parseReply('It is not on this page. [POINT:none]');
+check(none.point === null && none.pointTag === 'none', 'POINT:none is a deliberate "nothing to point at"');
+const miss = parseReply('Here you go.');
+check(miss.point === null && miss.pointTag === 'missing' && miss.pointCount === 0, 'no POINT tag at all is a format miss, apart from POINT:none');
+check(parseReply('[NOSRC]').pointTag === 'missing' && parseReply('[NOSRC][POINT:none]').pointTag === 'none', '[NOSRC] alone is a format miss, [NOSRC][POINT:none] is not');
+for (const bad of ['e116', 't116', 'f1', 'abc', '', '12.5', '-3']) {
+  const r = parseReply(`Here. [POINT:${bad}]`);
+  check(r.point === null && r.pointTag === 'bad', `POINT:${bad || '(empty)'} does not point (the id is digits only), pointTag=${r.pointTag}`);
+}
+check(parseReply('Here. [POINT: 12 ]').point?.id === '12' && parseReply('Here. [point:none]').pointTag === 'none', 'spaces inside the tag and lower case are tolerated');
+const two = parseReply('Here. [POINT:3] [POINT:9]');
+check(two.point?.id === '3' && two.pointCount === 2, 'two POINT tags: the first one points, and the count shows the reply broke the rule');
+check(!/\[|\]/.test(parseReply('Hi [POINT:1] there [STEP:2/3:y] [DONE]').text), 'no tag text is left in the reply');
+
+check(/Reply in English/.test(systemPrompt('en')) && !/Reply in Bahasa/.test(systemPrompt('en')), 'prompt en: English');
+check(/Reply in Bahasa Melayu/.test(systemPrompt('ms')) && /mesra/.test(systemPrompt('ms')), 'prompt ms: Bahasa Melayu, friendly tone');
+check(/warm and encouraging/.test(systemPrompt('en')) && /Never write "click on \."/.test(systemPrompt('en')), 'prompt asks for a friendly tone and for names to stay in the sentence');
+// ---- C1: wording. A spoken web address or a sentence ending on a preposition is cleaned up ----
+const c1 = [
+  ['link question, model writes the address', 'You can log into the MyTax system at https://mytax.hasil.gov.my. [POINT:5]', 'You can log into the MyTax system.'],
+  ['bare host with a path', 'You can log in at mytax.hasil.gov.my/login. [POINT:5]', 'You can log in.'],
+  ['www host', 'Sign in at www.kwsp.gov.my.', 'Sign in.'],
+  ['address already removed by the model', 'You can log into the MyTax system at. [POINT:5]', 'You can log into the MyTax system.'],
+  ['ends on "on"', 'Tell me what to click on.', 'Tell me what to click.'],
+  ['ends on "to" before a question mark', 'Do you know where to go to?', 'Do you know where to go?'],
+  ['Malay "di" and "pada" and "ke"', 'Log masuk di https://mytax.hasil.gov.my. Tekan pada. Pergi ke.', 'Log masuk. Tekan. Pergi.'],
+  ['a bare "Here!" is kept', 'Here!', 'Here!'],
+  ['no change when nothing is wrong', 'This is the MyTax login link. It needs your IC and password.', 'This is the MyTax login link. It needs your IC and password.'],
+  ['amounts and dates survive', 'The limit is RM5,000 a day, until 31/12/2025.', 'The limit is RM5,000 a day, until 31/12/2025.'],
+];
+for (const [name, input, want] of c1) {
+  const got = parseReply(input).speak;
+  check(got === want, `C1 ${name}: "${got}"${got === want ? '' : ` (wanted "${want}")`}`);
+}
+check(!/https?:|www\.|gov\.my/.test(parseReply('[SHOW:Open https://x.gov.my now] Go.').show.join(' ')), 'C1 a web address in SHOW is removed too');
+const sys = systemPrompt('en');
+check(/MyTax login link/.test(sys) && /can you give me the link to mytax\?/.test(sys), 'C1 prompt has the link few-shot example');
+check(/Never say or write a web address/.test(sys) && /never end a sentence on "at", "on", "to", "here", "di", "pada" or "ke"/.test(sys), 'C1 prompt bans web addresses and trailing prepositions');
+check(/Pengguna: boleh bagi pautan MyTax\?/.test(systemPrompt('ms')), 'C1 Malay prompt has the Malay few-shot example');
+
+// ---- C8: [SHOW:...] = what stays on screen, the rest = what is said ----
+let p = parseReply('[SHOW:Fill this in.] This box is for your monthly income. [POINT:12]');
+check(p.show.length === 1 && p.showText === 'Fill this in.' && p.speak === 'This box is for your monthly income.' && p.card === null && p.point?.id === '12', 'C8 one SHOW + SPEAK + pointer: no card');
+p = parseReply('This box is for your income. [POINT:12] [SHOW:Fill this in.]');
+check(p.showText === 'Fill this in.' && p.speak === 'This box is for your income.', 'C8 SHOW tag at the end');
+p = parseReply('This box is for your income. [POINT:12]');
+check(p.show.length === 0 && p.showText === 'This box is for your income.' && p.speak === p.showText, 'C8 no SHOW tag: the bubble falls back to SPEAK');
+p = parseReply('[SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. [POINT:12]');
+check(p.showText === 'Isi di sini.' && p.speak === 'Kotak ini untuk pendapatan bulanan anda.', 'C8 Malay reply');
+p = parseReply('[SHOW:Almost there!] Press the button. [SHOW:Fill th');
+check(p.show.join('|') === 'Almost there!|Fill th', 'C8 a SHOW tag cut off mid-reply still counts');
+p = parseReply('[SHOW:Only a title]');
+check(p.speak === 'Only a title' && p.showText === 'Only a title', 'C8 no spoken part: SPEAK falls back to SHOW');
+p = parseReply('[SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:https://www.imi.gov.my/passport|2025-11-20] You need two documents, and I put them on screen.');
+check(p.card && p.card.title === 'What to bring' && p.card.items.join('|') === 'Your MyKad|Your old passport' && p.card.src.url === 'https://www.imi.gov.my/passport' && p.card.src.date === '2025-11-20' && p.card.src.page === false, 'C8 several SHOW tags + SRC url|date make a card with its source');
+check(p.speak === 'You need two documents, and I put them on screen.' && !/\[|\]/.test(p.speak), 'C8 the card lines are not repeated in SPEAK and no tag text is left');
+p = parseReply('[SHOW:Limit][SHOW:RM5,000 a day][SRC:page] It is on this page. [POINT:4]');
+check(p.card?.src?.page === true && p.card.src.url === '' && p.point?.id === '4', 'C8 SRC:page marks the current page as the source');
+p = parseReply('Just words. [POINT:1]');
+check(p.card === null && p.src === null, 'C8 no SHOW and no SRC: no card');
+p = parseReply('[SRC:page][SHOW:Limit][SHOW:RM5,000 a year] Up to RM5,000. [POINT:');
+check(p.speak === 'Up to RM5,000.' && p.point === null, 'a pointing tag cut off at the end of the reply is dropped, not read aloud');
+check(/\[SHOW:/.test(sys) && /never only in the spoken part/.test(sys) && /\[SRC:page\]/.test(sys), 'C8 prompt describes SHOW, SPEAK, the card rule and SRC');
+const hist = replyForHistory(parseReply('[SHOW:Fill this in.] This box is for your income. [POINT:12]'));
+check(hist === '[SHOW:Fill this in.] This box is for your income.', `C8 chat history keeps the SHOW/SPEAK form without pointing tags ("${hist}")`);done();

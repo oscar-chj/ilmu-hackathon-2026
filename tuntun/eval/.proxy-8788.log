@@ -1,0 +1,30 @@
+npm notice run npx
+npm notice run wrangler dev --ip 127.0.0.1 --port 8788
+
+ ⛅️ wrangler 4.170.0
+────────────────────
+Using secrets defined in .dev.vars
+Your Worker has access to the following bindings:
+Binding                                             Resource                  Mode
+env.INSTALL_LIMITER (30 requests/60s)               Rate Limit                local
+env.GLOBAL_LIMITER (300 requests/60s)               Rate Limit                local
+env.ILMU_BASE_URL ("https://api.ilmu.ai/v1")        Environment Variable      local
+env.CHAT_MODEL ("(hidden)")                         Environment Variable      local
+env.STT_MODEL ("(hidden)")                          Environment Variable      local
+env.TTS_MODEL ("(hidden)")                          Environment Variable      local
+env.TTS_VOICE ("(hidden)")                          Environment Variable      local
+env.MAX_BODY_BYTES ("5000000")                      Environment Variable      local
+env.ILMU_API_KEY ("(hidden)")                       Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://127.0.0.1:8788
+[wrangler:info] GET /v1/models 200 OK (434ms)
+[wrangler:info] POST /v1/chat/completions 200 OK (274ms)
+[wrangler:info] POST /v1/chat/completions 200 OK (346ms)
+[wrangler:info] POST /v1/chat/completions 200 OK (118ms)
+[wrangler:info] POST /v1/chat/completions 200 OK (113ms)
+[wrangler:info] POST /v1/audio/speech 200 OK (695ms)
+[wrangler:info] POST /v1/audio/speech 400 Bad Request (90ms)
+[wrangler:info] POST /v1/chat/completions 200 OK (222ms)
+[wrangler:warn] The Workers runtime crashed unexpectedly and is being restarted (crash #1). Any additional runtime output above may indicate the cause.
+[wrangler:info] Updated and ready on http://127.0.0.1:8788

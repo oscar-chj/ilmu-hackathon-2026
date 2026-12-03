@@ -1,0 +1,40 @@
+ok   no side panel: not in the manifest, and no sidepanel file
+ok   the toolbar button opens the popup
+ok   the shortcut is Alt+T
+ok   permissions are exactly storage, tts, offscreen, contextMenus (storage,tts,offscreen,contextMenus)
+ok   the content scripts run only on *.gov.my (and the local fixture host)
+ok   PERMISSIONS.md covers offscreen, contextMenus, commands and the popup, and no side panel
+ok   the setup tab opened by itself at install
+ok   S18: the popup is 320 px wide and shows no warning on a .gov.my tab (320 px)
+ok   S18: defaults are English, voice on, captions off, buddy on
+ok   S18: no popup text is smaller than 16 px
+ok   the buddy is on the page
+ok   S18: the Buddy switch is stored (buddyOn=false) and reads "Off"
+ok   buddy off applies to the open page at once, with no reload
+ok   buddy on brings it back
+ok   S18: Voice and Captions switches are stored (voiceOn=false, captionsOn=true)
+ok   S18: the language control stores lang=ms
+ok   S18: a reopened popup shows Voice off, Captions on, Buddy off (false,true,false,Off,On,Off)
+ok   S18: after a page reload the idle buddy is still off
+ok   S18: after the reload, voice off and captions on still show the spoken text in the bubble (The longer spoken sentence.)
+ok   S18: the switches go back to the defaults (voice on, captions off, buddy on)
+ok   S19: on any other page the popup says Tuntun works on .gov.my sites
+ok   S19: Alt+T on an unsupported page sets the badge "?" ({"text":"?","tabId":1280381254})
+ok   S19: and clears it after 3 s
+ok   S16: hovering the button shows the tooltip "Ask Tuntun (Alt + T)"
+ok   S16: while the pointer is on the floating button the buddy fades out (so two arrowheads never overlap)
+ok   S16: and it fades back in when the pointer leaves
+ok   S16: clicking the button is the same as Alt+T: the buddy starts listening
+ok   Esc stops it
+ok   S17: the "Explain with Tuntun" menu item exists (Cannot create item with duplicate id tt-explain)
+ok   S17: the buddy goes to the selection and shows "Looking at the page"
+ok   S17: the ring wraps the selection (+6 px)
+ok   S17: the bubble stays off the selection
+ok   S17: the selected text is redacted before it is sent (the IC, phone and email are gone)
+info explain question sent: {"content":"PAGE: Bayaran dan Had Transaksi (contoh) http://127.0.0.1:58483/bayaran.html\nPAGE MAP:\nviewport 1280x720 scroll 0,0\ne1 heading1 \"Bayaran Dalam Talian\" @24,101 760x48 inview\ne2 textbo
+ok   S20: the no-speech bubble draws the keys as <kbd> (Alt+T)
+ok   S20 (Malay): the keys are <kbd> too (Alt+T)
+ok   S21: the setup text draws the keys as <kbd> (Alt+T)
+ok   S21: the ready line draws the keys as <kbd> (Alt+T)
+ok   S21 (Malay): the ready line is Malay and still draws <kbd>
+PASS
