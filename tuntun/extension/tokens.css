@@ -1,0 +1,108 @@
+/* Tuntun design tokens, CR-03. Copied from tuntun/docs/tokens.css (source of truth: docs/ux-spec.md section 2); only the font paths differ.
+   This is the one place for colours, fonts, radii, shadows and timings: replace this file to re-brand. Components use only these names.
+   Palette from Anthropic's published brand colours
+   (https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md).
+   Tokens marked "derived" are not in that palette; they exist to meet WCAG AA.
+   The Tuntun brand (tuntun/brand/) replaces this file later; components must use only these names. */
+
+/* Fonts: bundled, never from a CDN. Both SIL Open Font License 1.1:
+   Poppins  https://github.com/google/fonts/tree/main/ofl/poppins  (Regular, Medium, SemiBold)
+   Lora     https://github.com/google/fonts/tree/main/ofl/lora     (Lora[wght] variable)
+   Ship each font's OFL.txt next to it in extension/fonts/. In the extension, register them with
+   document.fonts.add(new FontFace(...)) from the content script, because @font-face inside a shadow root is
+   not applied (UNVERIFIED in this build; check in tests). These @font-face rules serve the setup tab, popup and mocks. */
+@font-face { font-family: "Tuntun Poppins"; font-weight: 400; font-display: swap; src: url("fonts/Poppins-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Tuntun Poppins"; font-weight: 500; font-display: swap; src: url("fonts/Poppins-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Tuntun Poppins"; font-weight: 600; font-display: swap; src: url("fonts/Poppins-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Tuntun Lora"; font-weight: 400 700; font-display: swap; src: url("fonts/Lora-wght.woff2") format("woff2"); }
+
+:root, :host {
+  /* colour: palette */
+  --tt-ink: #141413;          /* text, pills, primary buttons */
+  --tt-cream: #faf9f5;        /* card, bubble, popup surfaces; text on ink */
+  --tt-gray-500: #b0aea5;     /* outer borders of floating surfaces, unticked circles */
+  --tt-gray-300: #e8e6dc;     /* dividers, hover fill, idle waveform on cream */
+  --tt-accent: #d97757;       /* decoration on ink only: waveform, thinking dots, buddy fill (5.9:1 on ink) */
+  --tt-blue: #6a9bcc;         /* reserved, unused in v0.1 */
+  --tt-green: #788c5d;        /* ticked checkbox fill (3.5:1 on cream) */
+  /* colour: derived */
+  --tt-accent-strong: #c15f3c;/* corner marks, focus ring (4.2:1 on white, 4.0:1 on cream, 4.4:1 on ink) */
+  --tt-muted: #5e5d59;        /* secondary text on cream (6.3:1) */
+  --tt-muted-on-ink: #b0aea5; /* secondary text on ink (8.3:1) */
+  --tt-white: #ffffff;
+  --tt-error: #b42318;        /* error text and border (6.2:1 on cream) */
+  --tt-error-tint: #fdf1ee;   /* error bubble surface */
+  --tt-line: rgba(20, 20, 19, 0.12);  /* hairline edge of cards on white pages */
+
+  /* type */
+  --tt-font-head: "Tuntun Poppins", Poppins, Arial, sans-serif;
+  --tt-font-body: "Tuntun Lora", Lora, Georgia, serif;
+  --tt-text-sm: 16px;   /* minimum anywhere: source line, hints, labels */
+  --tt-text-md: 18px;   /* status words, checklist items, captions */
+  --tt-text-lg: 20px;   /* bubble SHOW text, menu labels */
+  --tt-text-xl: 28px;   /* card title when there is no single fact */
+  --tt-text-fact: 40px; /* the one big fact on a card */
+  --tt-lh-tight: 1.15;
+  --tt-lh-text: 1.45;
+  --tt-weight-regular: 400;
+  --tt-weight-medium: 500;
+  --tt-weight-semibold: 600;
+
+  /* space */
+  --tt-space-1: 4px;
+  --tt-space-2: 8px;
+  --tt-space-3: 12px;
+  --tt-space-4: 16px;
+  --tt-space-5: 24px;
+  --tt-space-6: 32px;
+  --tt-edge: 24px;      /* margin from the viewport edge for pills and cards */
+
+  /* radius */
+  --tt-radius-pill: 999px;
+  --tt-radius-card: 20px;
+  --tt-radius-bubble: 14px;
+  --tt-radius-button: 12px;
+  --tt-radius-kbd: 6px;
+
+  /* shadow: soft and short, never a glow */
+  --tt-shadow-float: 0 1px 2px rgba(20, 20, 19, 0.10), 0 4px 12px rgba(20, 20, 19, 0.10);
+  --tt-shadow-card: 0 1px 2px rgba(20, 20, 19, 0.06), 0 8px 24px rgba(20, 20, 19, 0.08);
+
+  /* sizes */
+  --tt-hit: 44px;               /* minimum hit target */
+  --tt-dock-w: 40px;      /* dock width on hover or focus */
+  --tt-dock-rest: 28px;   /* dock width at rest: covers little page text (S01) */
+  --tt-dock-h: 64px;
+  --tt-pill-h: 56px;
+  --tt-menu-radius: 104px;      /* centre of the wheel to the centre of each option */
+  --tt-menu-dead: 28px;         /* centre zone radius */
+  --tt-card-w: 380px;
+  --tt-corner-arm: 16px;        /* max arm length of a corner mark */
+  --tt-corner-stroke: 3px;
+  --tt-corner-halo: 2px;        /* cream outline under each mark, so it shows on dark banners */
+  --tt-corner-pad: 6px;
+  --tt-buddy: 26px;
+
+  /* motion */
+  --tt-ease: cubic-bezier(.2, .8, .2, 1);
+  --tt-dur-fast: 150ms;         /* fades, hover */
+  --tt-dur-base: 200ms;         /* pill morphs, menu open */
+  --tt-dur-settle: 250ms;       /* corner marks settle, card shrink */
+  --tt-dur-fade: 400ms;         /* bubble fade-out */
+  --tt-dur-flight: 600ms;       /* buddy flight */
+  --tt-dur-dots: 1000ms;        /* one bounce cycle of the thinking dots */
+  --tt-hold-ms: 300ms;          /* press vs hold threshold for Alt+T (read by JS) */
+  --tt-status-min: 400ms;       /* each status word shows at least this long */
+  --tt-hover-in: 120ms;         /* dock hover delay before circles show */
+  --tt-hover-out: 400ms;        /* circles stay this long after the mouse leaves */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, :host {
+    --tt-dur-base: 0ms;
+    --tt-dur-settle: 0ms;
+    --tt-dur-flight: 0ms;
+    --tt-dur-fade: 120ms;
+  }
+}
+

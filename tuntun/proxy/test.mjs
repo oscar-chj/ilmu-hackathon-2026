@@ -142,21 +142,21 @@ try {
     await portal.bringToFront();
     await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')));
     const before = seen.length;
-    await askTyped(portal, sw, origin, 'Macam mana nak isi borang BE?'); // Alt+T, "Type instead", Enter
+    await askTyped(portal, sw, origin, 'Macam mana nak isi borang BE?'); // the dock's Type circle, Enter
     let diff = null;
     for (let i = 0; i < 80 && (diff == null || diff > 4); i++) {
       await sleep(100);
       diff = await portal.evaluate(() => {
-        const ring = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.ring');
+        const ring = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.marks');
         if (!ring || ring.hidden) return null;
-        const a = ring.getBoundingClientRect(), b = document.getElementById('efiling').getBoundingClientRect(), p = 6; // the ring sits 6 px outside the element
+        const a = ring.getBoundingClientRect(), b = document.getElementById('efiling').getBoundingClientRect(), p = 6; // the corner marks sit 6 px outside the element
         return Math.max(Math.abs(a.left - (b.left - p)), Math.abs(a.top - (b.top - p)), Math.abs(a.width - (b.width + 2 * p)), Math.abs(a.height - (b.height + 2 * p)));
       });
     }
     const mine = seen.slice(before);
     const chatReq = mine.find((x) => x.path === '/v1/chat/completions');
     check(chatReq && chatReq.auth === `Bearer ${SECRET}`, 'extension chat went through the proxy, with no key in the extension');
-    check(diff != null && diff <= 4, `ring on "Perkhidmatan e-Filing" from the proxied reply (diff ${diff} px)`);
+    check(diff != null && diff <= 4, `corner marks on "Perkhidmatan e-Filing" from the proxied reply (diff ${diff} px)`);
     let ttsReq;
     for (let i = 0; i < 50 && !ttsReq; i++) { await sleep(100); ttsReq = seen.slice(before).find((x) => x.path === '/v1/audio/speech'); }
     check(ttsReq && ttsReq.json.model === 'tts-pinned' && ttsReq.json.voice === 'voice-pinned' && /menu/.test(ttsReq.json.input),

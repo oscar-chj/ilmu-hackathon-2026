@@ -43,11 +43,11 @@ async function session(clip, args = FAKE) {
   return { context, sw, extensionId, page, local: (k) => sw.evaluate((x) => chrome.storage.local.get(x), k) };
 }
 const track = (page) => page.evaluate(() => {
-  const sr = document.getElementById('__tt_overlay').shadowRoot, bub = sr.querySelector('.bubble');
+  const sr = document.getElementById('__tt_overlay').shadowRoot, bar = sr.querySelector('.bar'), pill = sr.querySelector('.pill');
   window.__trk = [];
   const f = () => {
-    const cs = getComputedStyle(bub), bars = [...bub.querySelectorAll('.meter i')].map((i) => parseFloat(i.style.height) || 6);
-    window.__trk.push({ t: Date.now(), shown: cs.display !== 'none', text: bub.textContent, bars });
+    const bars = [...bar.querySelectorAll('.wave i')].map((i) => parseFloat(i.style.height) || 4);
+    window.__trk.push({ t: Date.now(), shown: !bar.hidden, text: bar.textContent, bars, thinking: !pill.hidden });
     requestAnimationFrame(f);
   };
   f();
@@ -61,26 +61,28 @@ try {
   const T0 = Date.now();
   await command(s.sw, origin);
   let o = await waitOverlay(s.page, (x) => x.bubble?.kind === 'listening', 3000);
-  check(!!o && /Listening/.test(o.bubble.all) && /Stops when you pause · Esc to cancel/.test(o.bubble.all) && /Type instead/.test(o.bubble.all), 'S04: Alt+T shows the Listening bubble with the pause hint and "Type instead"');
+  await sleep(250); // the bar rises in over 150 ms
+  o = await overlay(s.page);
+  check(!!o && o.bubble.all === 'listening…' && o.visible.includes('bar') && o.bubble.bars.length === 14, 'S05: Alt+T shows the speaking bar: "listening…" and a waveform of 14 bars');
   await sleep(150);
   let tr = await samples(s.page);
-  const seen = tr.find((x) => x.shown && /Listening/.test(x.text));
-  check(seen && seen.t - T0 <= 150, `Alt+T to the Listening bubble: ${seen ? seen.t - T0 : '?'} ms (budget 150 ms)`);
+  const seen = tr.find((x) => x.shown && /listening/.test(x.text));
+  check(seen && seen.t - T0 <= 300, `Alt+T to the speaking bar: ${seen ? seen.t - T0 : '?'} ms (budget 300 ms)`);
   // the question clip starts with 0.6 s of silence: the meter stays flat, then moves with the voice
   await until(async () => (await overlay(s.page))?.bubble?.kind !== 'listening', 9000);
-  tr = (await samples(s.page)).filter((x) => /Listening/.test(x.text) && x.bars.length === 5);
+  tr = (await samples(s.page)).filter((x) => x.shown && x.bars.length === 14);
   const early = tr.filter((x) => x.t - T0 < 400);
-  check(early.length > 0 && early.every((x) => x.bars.every((h) => h === 6)), `S04: the five bars stay at 6 px while nothing is said (${early.length} frames in the first 400 ms)`);
-  const heights = new Set(tr.map((x) => x.bars[2]));
-  check(heights.size >= 5, `S04: the middle bar changes height at least 5 times while the question is spoken (${heights.size} different heights, max ${Math.max(...heights)} px)`);
-  check(tr.every((x) => x.bars.every((h) => h >= 6 && h <= 22)) && tr.some((x) => x.bars[2] > x.bars[0] && x.bars[0] > 6), 'S04: bars stay within 6-22 px and the middle is tallest (weights 0.6 / 0.85 / 1)');
-  const t1 = (await samples(s.page)).find((x) => x.shown && /Thinking/.test(x.text));
+  check(early.length > 0 && early.every((x) => x.bars.every((h) => h === 4)), `A9: the bars sit at 4 px while nothing is said (${early.length} frames in the first 400 ms)`);
+  const heights = new Set(tr.map((x) => x.bars[6]));
+  check(heights.size >= 5, `A9: the middle bar changes height at least 5 times while the question is spoken (${heights.size} different heights, max ${Math.max(...heights)} px)`);
+  check(tr.every((x) => x.bars.every((h) => h >= 4 && h <= 24)) && tr.some((x) => x.bars[6] > x.bars[0] && x.bars[0] > 4), 'A9: bars stay within 4-24 px and the middle is taller than the edges (bell curve)');
+  const t1 = (await samples(s.page)).find((x) => x.thinking);
   check(t1 && t1.t - T0 > 2500 && t1.t - T0 < 7500, `the recorder stopped by itself after the pause, about 1.2 s after the speech (Thinking at ${t1 ? t1.t - T0 : '?'} ms; clip is 4.2 s)`);
   await until(async () => (await s.local('mockLastStt')).mockLastStt?.size > 0);
   const stt = (await s.local('mockLastStt')).mockLastStt;
   check(stt?.size > 2000 && stt.language === 'en', `the recording went to STT (${stt?.size} B ${stt?.type}, language ${stt?.language})`);
   const think = await waitOverlay(s.page, (x) => x.bubble?.kind === 'thinking' && /where is e-filing/.test(x.bubble.all), 5000);
-  check(!!think || (await until(async () => (await s.local('mockIndex')).mockIndex >= 1)), 'S05: the Thinking bubble shows what was heard, in quotes');
+  check(!!think || (await until(async () => (await s.local('mockIndex')).mockIndex >= 1)), 'S07: the thinking pill shows what was heard, in quotes');
   await s.context.close();
 
   // ======== a steady tone: the mic is open fast, Space held, Esc ========
@@ -89,15 +91,15 @@ try {
   await track(s.page);
   let T1 = Date.now();
   await command(s.sw, origin);
-  await until(async () => { const t = await samples(s.page); return t.some((x) => x.bars.some((h) => h > 6.5)); }, 4000);
-  info(`first Alt+T of the browser session: meter moving after ${(await samples(s.page)).find((x) => x.bars.some((h) => h > 6.5))?.t - T1} ms`);
+  await until(async () => { const t = await samples(s.page); return t.some((x) => x.bars.some((h) => h > 4.5)); }, 4000);
+  info(`first Alt+T of the browser session: meter moving after ${(await samples(s.page)).find((x) => x.bars.some((h) => h > 4.5))?.t - T1} ms`);
   await s.page.keyboard.press('Escape');
   await sleep(800);
   await track(s.page);
   T1 = Date.now();
   await command(s.sw, origin);
-  await until(async () => { const t = await samples(s.page); return t.some((x) => x.bars.some((h) => h > 6.5)); }, 3000);
-  const moving = (await samples(s.page)).find((x) => x.bars.some((h) => h > 6.5));
+  await until(async () => { const t = await samples(s.page); return t.some((x) => x.bars.some((h) => h > 4.5)); }, 3000);
+  const moving = (await samples(s.page)).find((x) => x.bars.some((h) => h > 4.5));
   check(moving && moving.t - T1 <= 400, `Alt+T to the meter moving: ${moving ? moving.t - T1 : '?'} ms (budget 400 ms; second Alt+T of the session)`);
   await sleep(2600); // longer than 1.2 s of "quiet" would be, but the tone never stops, so the recorder keeps going
   check((await overlay(s.page)).bubble?.kind === 'listening', 'S04: with sound going on, the recorder keeps listening');
@@ -123,10 +125,11 @@ try {
   await s.page.keyboard.press('Escape');
   // Type instead
   await command(s.sw, origin);
-  await s.page.locator('.bubble .link').dispatchEvent('click');
+  await waitOverlay(s.page, (x) => x.bubble?.kind === 'listening', 3000);
+  await s.page.locator('.dockopt.type').dispatchEvent('click');
   o = await waitOverlay(s.page, (x) => x.bubble?.kind === 'input', 2000);
-  check(!!o && o.bubble.w <= 330, `"Type instead" turns the bubble into a text field (${o && Math.round(o.bubble.w)} px wide)`);
-  await s.page.locator('.bubble input').press('Escape');
+  check(!!o && o.bubble.w >= 470 && o.bubble.w <= 482 && o.bubble.placeholder === 'Ask about this page', `S06: the dock's Type circle turns the bar into a 480 px text field with its placeholder (${o && Math.round(o.bubble.w)} px wide)`);
+  await s.page.locator('.typebar input').press('Escape');
   check((await overlay(s.page)).bubble === null, 'Esc in the text field closes it');
   await s.context.close();
 
@@ -148,7 +151,7 @@ try {
   o = await waitOverlay(s.page, (x) => x.bubble?.err, 12000);
   check(!!o && o.bubble.text === "Tuntun can't use the microphone." && /Set up microphone/.test(o.bubble.all) && /Type instead/.test(o.bubble.all), `S23: a blocked microphone shows its own message and two buttons (${JSON.stringify(o?.bubble?.all)})`);
   const before = s.context.pages().filter((p) => /setup\.html/.test(p.url())).length;
-  await s.page.locator('.bubble .btn.primary').dispatchEvent('click');
+  await s.page.locator('.bubble .btn:not(.primary)').dispatchEvent('click');
   await until(() => s.context.pages().filter((p) => /setup\.html/.test(p.url())).length > before);
   check(s.context.pages().filter((p) => /setup\.html/.test(p.url())).length > before, '"Set up microphone" opens the setup tab');
   const setup = s.context.pages().filter((p) => /setup\.html/.test(p.url())).at(-1);
@@ -158,7 +161,7 @@ try {
   await setup.locator('#denied').waitFor({ state: 'visible', timeout: 15000 });
   check(/blocked/.test(await setup.locator('#denied').innerText()) && await setup.locator('#allow').innerText() === 'Try again', 'S22: when it is refused the tab explains how to unblock it, and the button reads "Try again"');
   await s.page.bringToFront();
-  await s.page.locator('.bubble .btn:not(.primary)').dispatchEvent('click');
+  await s.page.locator('.bubble .btn.primary').dispatchEvent('click');
   o = await waitOverlay(s.page, (x) => x.bubble?.kind === 'input', 2000);
   check(!!o, 'S23: "Type instead" works when the microphone is blocked');
   await s.context.close();
@@ -169,7 +172,7 @@ try {
   await setup2.goto(`chrome-extension://${s.extensionId}/setup.html`);
   if (await setup2.locator('#allow').isVisible()) await setup2.click('#allow'); // with the fake-UI flag the grant may already be there
   await setup2.locator('#ready').waitFor({ state: 'visible', timeout: 10000 });
-  check(/Ready\. Open a \.gov\.my page and press Alt \+ T\./.test(await setup2.locator('#ready').innerText()) && await setup2.locator('#test').isVisible(), 'S21: after the grant: "Ready" and a "Test voice" button');
+  check(/^Ready\. On a \.gov\.my page, press Alt \+ T, or use the Tuntun tab on the left edge\.$/.test(await setup2.locator('#ready').innerText()) && await setup2.locator('#test').isVisible(), 'S21: after the grant: "Ready" and a "Test voice" button');
   await setup2.click('#test');
   check(true, 'S21: "Test voice" plays without an error');
   await s.context.close();

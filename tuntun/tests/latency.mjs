@@ -90,7 +90,6 @@ for (const [qi, clip] of clips.entries()) {
     const portal = context.pages()[0] || (await context.newPage());
     await portal.setViewportSize({ width: 1280, height: 720 });
     await sw.evaluate((s) => chrome.storage.local.set(s), { provider: 'openai-compatible', baseUrl: `${PROXY}/v1`, apiKey: '', chatModel: '', sttModel: '', ttsModel: '', voice: '', lang: 'en' });
-    await sw.evaluate(() => chrome.storage.session.set({ hintShown: true }));
     await portal.goto(origin + '/index.html');
     await portal.bringToFront(); // the setup tab opened at install would otherwise be in front
     await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')));

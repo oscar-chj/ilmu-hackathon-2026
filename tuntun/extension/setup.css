@@ -1,20 +1,21 @@
-/* One-time microphone setup tab (S21, S22). Tokens from docs/ux-spec.md section 2. */
+/* One-time microphone setup tab (S21, S22). Every colour, font, size and radius is a token from tokens.css (docs/ux-spec.md section 2). */
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font: 18px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; color: #1F2328; background: #fff; }
+body { margin: 0; min-height: 100vh; font: var(--tt-weight-regular) var(--tt-text-md)/var(--tt-lh-text) var(--tt-font-body); color: var(--tt-ink); background: var(--tt-cream); }
 main { width: 520px; max-width: calc(100vw - 32px); margin: 0 auto; padding-top: 18vh; }
-h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.2; }
+h1 { margin: 0 0 var(--tt-space-3); font: var(--tt-weight-semibold) 32px/1.2 var(--tt-font-head); }
 p { margin: 0 0 20px; }
 button { font: inherit; cursor: pointer; }
-.primary { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: #C2410C; color: #fff; font-weight: 600; }
-.secondary { display: block; width: 100%; min-height: 48px; margin-top: 12px; border: 2px solid #C2410C; border-radius: 10px; background: #fff; color: #C2410C; font-weight: 600; }
-.primary:focus-visible, .secondary:focus-visible, .lang button:focus-visible { outline: 3px solid #0B57D0; outline-offset: 2px; }
-.lang { position: fixed; top: 16px; right: 16px; display: flex; border: 1px solid #D0D7DE; border-radius: 10px; overflow: hidden; }
-.lang button { min-height: 44px; padding: 0 14px; border: 0; background: #fff; color: #1F2328; font-size: 16px; }
-.lang button + button { border-left: 1px solid #D0D7DE; }
-.lang button[aria-pressed="true"] { background: #C2410C; color: #fff; font-weight: 600; }
-.denied { margin-bottom: 20px; padding: 14px 16px; border: 1px solid #B42318; border-radius: 10px; background: #FEF3F2; color: #B42318; }
-.denied p { margin: 0 0 8px; } .denied p:last-child { margin: 0; }
-.denied .head { font-weight: 600; }
-.ready { padding: 14px 16px; border: 1px solid #D0D7DE; border-left: 4px solid #E8590C; border-radius: 10px; font-weight: 600; }
+.primary { display: block; width: 100%; min-height: 48px; border: 0; border-radius: var(--tt-radius-button); background: var(--tt-ink); color: var(--tt-cream); font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); }
+.secondary { display: block; width: 100%; min-height: 48px; margin-top: var(--tt-space-3); border: 1px solid var(--tt-ink); border-radius: var(--tt-radius-button); background: var(--tt-cream); color: var(--tt-ink); font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); }
+.primary:focus-visible, .secondary:focus-visible, .lang button:focus-visible { outline: 3px solid var(--tt-accent-strong); outline-offset: 2px; }
+.lang { position: fixed; top: var(--tt-space-4); right: var(--tt-space-4); display: flex; border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); overflow: hidden; }
+.lang button { min-height: var(--tt-hit); padding: 0 14px; border: 0; background: var(--tt-white); color: var(--tt-ink); font: var(--tt-weight-regular) var(--tt-text-sm) var(--tt-font-head); }
+.lang button + button { border-left: 1px solid var(--tt-gray-500); }
+.lang button[aria-pressed="true"] { background: var(--tt-ink); color: var(--tt-cream); font-weight: var(--tt-weight-medium); }
+.denied { margin-bottom: 20px; padding: 14px var(--tt-space-4); border: 1px solid var(--tt-error); border-radius: var(--tt-radius-button); background: var(--tt-error-tint); color: var(--tt-error); }
+.denied p { margin: 0 0 var(--tt-space-2); } .denied p:last-child { margin: 0; }
+.denied .head { font-family: var(--tt-font-head); font-weight: var(--tt-weight-medium); }
+.ready { padding: 14px var(--tt-space-4); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); font-family: var(--tt-font-body); font-size: var(--tt-text-md); font-weight: var(--tt-weight-regular); }
 [hidden] { display: none !important; }
-kbd { font: 600 16px/1.4 "Segoe UI", system-ui, sans-serif; border: 1px solid #D0D7DE; border-radius: 6px; padding: 0 6px; background: #F6F8FA; }
+kbd { font: var(--tt-weight-medium) var(--tt-text-sm)/1.4 var(--tt-font-head); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-kbd); padding: 0 6px; background: var(--tt-white); }
+.tune { display: inline-block; vertical-align: -3px; margin: 0 2px; color: var(--tt-ink); }

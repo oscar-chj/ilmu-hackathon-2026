@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Tuntun</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="setup.css">
 </head>
 <body>
@@ -15,9 +16,9 @@
     <p id="body" data-i18n="setupBody" data-i18n-keys>Tuntun listens only after you press Alt + T. Nothing is recorded otherwise.</p>
     <div id="denied" class="denied" hidden role="alert">
       <p class="head" data-i18n="setupDenied">The microphone is blocked. You can still type your questions.</p>
-      <p data-i18n="setupDeniedSteps">Click the 🔒 icon left of the address, set Microphone to Allow, then press Try again.</p>
+      <p data-i18n="setupDeniedSteps" data-i18n-tune>Click the [tune] icon left of the address, set Microphone to Allow, then press Try again.</p>
     </div>
-    <p id="ready" class="ready" hidden role="status" data-i18n="setupReady" data-i18n-keys>✓ Ready. Open a .gov.my page and press Alt + T.</p>
+    <p id="ready" class="ready" hidden role="status" data-i18n="setupReady" data-i18n-keys>Ready. On a .gov.my page, press Alt + T, or use the Tuntun tab on the left edge.</p>
     <button type="button" id="allow" class="primary" data-i18n="setupAllow">Allow microphone</button>
     <button type="button" id="test" class="secondary" data-i18n="setupTest" hidden>Test voice</button>
   </main>

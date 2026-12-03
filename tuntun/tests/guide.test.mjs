@@ -19,10 +19,10 @@ const { context, sw } = await launchWithExtension(extDir, {
 const local = (keys) => sw.evaluate((k) => chrome.storage.local.get(k), keys);
 const session = () => sw.evaluate(() => chrome.storage.session.get(null));
 
-// Distance between the overlay ring and the element, in px. The ring sits 6 px outside the element (ux-spec S09); for a field it
+// Distance between the overlay's corner marks and the element, in px. The marks sit 6 px outside the element (ux-spec S09); for a field it
 // surrounds the field and its label together.
 const ringDiff = (page, sel) => page.evaluate((s) => {
-  const ring = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.ring');
+  const ring = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.marks');
   if (!ring || ring.hidden) return null;
   const el = document.querySelector(s), lab = el.id && document.querySelector('label[for="' + el.id + '"]');
   // the label counts by its text, not its block box (R2-M1)
@@ -78,11 +78,11 @@ try {
   const active = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, windowType: 'normal' })).map((t) => t.url));
   info(`last focused window type before asking: ${focused}; active tabs in normal windows: ${JSON.stringify(active)}`);
 
-  // (a) typed question -> ring on "Perkhidmatan e-Filing"
+  // (a) typed question -> marks on "Perkhidmatan e-Filing"
   await askTyped(portal, sw, origin, Q1);
   await until(async () => (await local('mockIndex')).mockIndex >= 1);
   const dA = await ringOn(portal, '#efiling');
-  check(dA != null && dA <= 4, `(a)+(g) typed question with a focused ${focused} window: ring on "Perkhidmatan e-Filing" (diff ${dA} px)`);
+  check(dA != null && dA <= 4, `(a)+(g) typed question with a focused ${focused} window: marks on "Perkhidmatan e-Filing" (diff ${dA} px)`);
 
   // (b) follow the link -> auto-continue without a new question
   await portal.click('#efiling');
@@ -90,7 +90,7 @@ try {
   await portal.bringToFront();
   await until(async () => (await local('mockIndex')).mockIndex >= 2);
   const dB = await ringOn(portal, '#borangbe');
-  check(dB != null && dB <= 4, `(b) auto-continue on efiling.html: ring on "Isi Borang BE" (diff ${dB} px)`);
+  check(dB != null && dB <= 4, `(b) auto-continue on efiling.html: marks on "Isi Borang BE" (diff ${dB} px)`);
   const req2 = (await local('mockChatLog')).mockChatLog[1] || [];
   const last2 = req2.at(-1)?.content || '';
   check(req2.some((m) => m.role === 'user' && m.content === Q1) && req2.some((m) => m.role === 'assistant' && m.content.startsWith('Mula dengan menu e-Filing')),
@@ -103,7 +103,7 @@ try {
   await portal.bringToFront();
   await until(async () => (await local('mockIndex')).mockIndex >= 3);
   const dC = await ringOn(portal, '#pendapatan');
-  check(dC != null && dC <= 4, `(c) auto-continue on borang.html: ring on "Pendapatan Bercukai" (diff ${dC} px)`);
+  check(dC != null && dC <= 4, `(c) auto-continue on borang.html: marks on "Pendapatan Bercukai" (diff ${dC} px)`);
 
   // (d) type a fake IC, then ask; the reply is [DONE]
   await portal.fill('#ic', FAKE_IC);
@@ -130,7 +130,7 @@ try {
   // (e) voice: Alt+T, then hold Space; and Alt+T, then Alt+T again to stop
   await portal.bringToFront();
   await command(sw, origin);
-  await portal.locator('.bubble .meter').waitFor();
+  await portal.locator('.bar .wave').waitFor();
   await portal.keyboard.down('Space'); await sleep(1500); await portal.keyboard.up('Space');
   await until(async () => (await local('mockIndex')).mockIndex >= 5);
   let stt = (await local('mockLastStt')).mockLastStt;
@@ -139,7 +139,7 @@ try {
   check(asked.endsWith(SAID), '(e) the mock transcript was sent to the model as the question');
   await sleep(1500);
   await command(sw, origin);
-  await portal.locator('.bubble .meter').waitFor();
+  await portal.locator('.bar .wave').waitFor();
   await sleep(1500);
   await command(sw, origin); // the second Alt+T stops the recording
   await until(async () => (await local('mockIndex')).mockIndex >= 6);
@@ -153,7 +153,7 @@ try {
   await sw.evaluate(() => self.tt.reset());
   const emptied = await session();
   check(!('guide' in emptied) && !('lastAsk' in emptied), `(f) reset removes the conversation from storage.session (keys left: ${Object.keys(emptied)}; the latency log stays)`);
-  check(!!(await until(() => portal.evaluate(() => !document.getElementById('__tt_overlay').shadowRoot.querySelector('.ring') || document.getElementById('__tt_overlay').shadowRoot.querySelector('.ring').hidden))), '(f) the ring is gone from the page');
+  check(!!(await until(() => portal.evaluate(() => !document.getElementById('__tt_overlay').shadowRoot.querySelector('.marks') || document.getElementById('__tt_overlay').shadowRoot.querySelector('.marks').hidden))), '(f) the marks are gone from the page');
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {
