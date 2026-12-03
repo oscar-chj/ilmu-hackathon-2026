@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { launchWithExtension } from './_harness/launch.mjs';
-import { reporter } from './_harness/util.mjs';
+import { reporter, until } from './_harness/util.mjs';
 
 const { check, info, done } = reporter();
 const extDir = fileURLToPath(new URL('../extension', import.meta.url));
@@ -67,28 +67,41 @@ try {
   await popup.click('#connCheck');
   check((await waitStatus(popup)).startsWith("Can't reach the Tuntun proxy."), 'popup, network error: "can\'t reach the proxy"');
 
-  // ---- options page: the typed code is saved, then sent ----
+  // ---- options page: the access code is the first field; Save runs Check connection; Advanced is closed ----
+  await setCfg('', BASE);
   const opts = await context.newPage();
   await opts.goto(ext('options.html'));
-  await opts.fill('#baseUrl', BASE);
+  check((await opts.locator('input').first().getAttribute('id')) === 'accessCode', 'options: the access code is the first input on the page');
+  check(await opts.locator('details').evaluate((d) => !d.open), 'options: Advanced is closed by default');
+  check((await opts.locator('#needCode').isVisible()) && /^Add your access code to start\.$/.test(await opts.locator('#needCode').innerText()), 'options: with no code saved, the "Add your access code to start." prompt shows');
   await opts.fill('#accessCode', 'good');
-  await opts.click('#check');
-  const optOk = await waitStatus(opts);
-  check(/^Connected to ILMU, chat model ilmu-v3\.1/.test(optOk) && seen.at(-1).code === 'good', `options, 200 with the typed code saved and sent: "${optOk}"`);
+  await opts.click('#save');
+  const saveOk = await waitStatus(opts);
+  check(/^Connected to ILMU, chat model ilmu-v3\.1/.test(saveOk) && seen.at(-1).code === 'good', `options: Save saves the typed code, then runs Check connection: "${saveOk}"`);
+  check(await opts.locator('#needCode').isHidden(), 'options: the prompt is gone once a code is saved');
   await opts.fill('#accessCode', 'wrong');
   await opts.click('#check');
-  const optAuth = await waitStatus(opts, optOk);
-  check(optAuth === 'Access code missing or wrong.', `options, 401: "${optAuth}"`);
+  const optAuth = await waitStatus(opts, saveOk);
+  check(optAuth === 'Access code missing or wrong.', `options: Check connection with a wrong code: "${optAuth}"`);
 
-  // ---- setup page: the first-run tab has the access code box, and it saves the code ----
+  // Advanced still works and still saves: its fields are in the DOM and go out with Save.
+  await opts.click('summary');
+  await opts.fill('#chatModel', 'typed-model');
+  await opts.fill('#accessCode', 'good');
+  await opts.click('#save');
+  check(await until(async () => (await sw.evaluate(() => chrome.storage.local.get({ chatModel: '' }))).chatModel === 'typed-model'), 'options: a field under Advanced (chat model) still saves with Save');
+  await opts.close();
+
+  // ---- setup tab: one button opens the settings page; once a code is saved it says so ----
+  await setCfg('');
   const setup = await context.newPage();
   await setup.goto(ext('setup.html'));
-  await setup.fill('#accessCode', 'good');
-  await setup.click('#codeSave');
-  const saved = await sw.evaluate(() => chrome.storage.local.get({ accessCode: '' }));
-  check(saved.accessCode === 'good' && (await setup.locator('#codeMsg').innerText()) === 'Saved. Tuntun uses this code from now on.', 'setup page: the access code box saves the code and says so');
+  check((await setup.locator('#openSettings').isVisible()) && (await setup.locator('#codeDone').isHidden()), 'setup: with no code saved, the "Add access code" button shows');
+  await setup.click('#openSettings');
+  check(!!(await until(() => context.pages().some((p) => /options\.html$/.test(p.url())))), 'setup: "Add access code" opens the settings page');
+  await setCfg('good', BASE);
   await setup.reload();
-  check((await setup.locator('#accessCode').inputValue()) === 'good', 'setup page: the saved code is filled in on the next visit');
+  check((await setup.locator('#openSettings').isHidden()) && (await setup.locator('#codeDone').innerText()) === 'Access code added', 'setup: with a code saved, the button is replaced by "Access code added"');
   info(`checked ${seen.length} requests to the mock proxy`);
 } finally {
   await context.close();
