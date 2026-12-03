@@ -86,4 +86,6 @@ p = parseReply('[SRC:page][SHOW:Limit][SHOW:RM5,000 a year] Up to RM5,000. [POIN
 check(p.speak === 'Up to RM5,000.' && p.point === null, 'a pointing tag cut off at the end of the reply is dropped, not read aloud');
 check(/\[SHOW:/.test(sys) && /never only in the spoken part/.test(sys) && /\[SRC:page\]/.test(sys), 'C8 prompt describes SHOW, SPEAK, the card rule and SRC');
 const hist = replyForHistory(parseReply('[SHOW:Fill this in.] This box is for your income. [POINT:12]'));
-check(hist === '[SHOW:Fill this in.] This box is for your income.', `C8 chat history keeps the SHOW/SPEAK form without pointing tags ("${hist}")`);done();
+check(hist === '[SHOW:Fill this in.] This box is for your income.', `C8 chat history keeps the SHOW/SPEAK form without pointing tags ("${hist}")`);
+check(/Even when the answer's steps or details come from OFFICIAL SOURCES/.test(sys) && /every word of SHOW and speech is in English/.test(sys), 'prompt en: points at relevant page link even for OFFICIAL SOURCES answers and checks reply language');
+check(/every word of SHOW and speech is in Bahasa Melayu/.test(systemPrompt('ms')), 'prompt ms: checks reply language before sending');done();

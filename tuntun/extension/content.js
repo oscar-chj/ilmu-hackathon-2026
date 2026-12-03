@@ -6,6 +6,12 @@
   window.__ttLoaded = true;
 
   const SEL = 'input:not([type=hidden]),select,textarea,button,a[href],[role],h1,h2,h3,h4,h5,h6,summary';
+  const NATIVE_SEL = 'input:not([type=hidden]),select,textarea,button,a[href],h1,h2,h3,h4,h5,h6,summary';
+  const INTERACTIVE_ROLE = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'checkbox', 'radio', 'switch', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'heading']);
+  const CONTROL_TAG = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
+  const CHROME_SEL = 'nav,footer,header,[role="navigation"],[role="contentinfo"],[role="banner"]';
+  const NAV_FOOTER_SEL = 'nav,footer,[role="navigation"],[role="contentinfo"]';
+  const HIDDEN_SEL = '[aria-hidden="true"],[inert]';
   const SKIP = new Set(['SELECT', 'OPTION', 'TEXTAREA', 'INPUT', 'SCRIPT', 'STYLE', 'NOSCRIPT']);
   const HOST_ID = '__tt_overlay';
   const { t, getLang, onLang, getPrefs, fmtDate } = globalThis.TT_I18N;
@@ -22,6 +28,7 @@
       if (out.length > max * 2) return;
       if (n.nodeType === 3) { out += n.nodeValue + ' '; return; }
       if (n.nodeType !== 1 || SKIP.has(n.tagName)) return;
+      if (n.tagName === 'IMG') { const alt = n.getAttribute('alt'); if (alt) out += alt + ' '; return; }
       for (const c of n.childNodes) walk(c);
     };
     walk(node);
@@ -74,12 +81,14 @@
 
   // Links on this page to its own host, for the worker to pick from (C6 source 2). The worker checks the host again.
   function collectLinks() {
-    const out = [];
+    const out = [], seen = new Set();
     for (const a of document.querySelectorAll('a[href]')) {
       if (out.length >= 400) break;
+      if (a.closest(HIDDEN_SEL)) continue;
       let u;
       try { u = new URL(a.href, location.href); } catch { continue; }
-      if (u.hostname !== location.hostname || !/^https?:$/.test(u.protocol)) continue;
+      if (u.hostname !== location.hostname || !/^https?:$/.test(u.protocol) || seen.has(u.href)) continue;
+      seen.add(u.href);
       out.push({ href: u.href, text: redact(clean(a.getAttribute('aria-label') || textOf(a, 80) || a.getAttribute('title'), 80)) });
     }
     return out;
@@ -100,13 +109,16 @@
   function collect(root, frames, out) {
     for (const el of root.querySelectorAll('*')) {
       if (el.id === HOST_ID) continue;
-      if (el.matches(SEL)) {
-        const r = el.getBoundingClientRect();
-        const cs = el.ownerDocument.defaultView.getComputedStyle(el);
-        if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden') out.push({ el, frames, where: frames.length ? 'frame' : root instanceof ShadowRoot ? 'shadow' : '' });
+      if (el.matches(SEL) && !el.closest(HIDDEN_SEL)) {
+        const keepRole = el.matches(NATIVE_SEL) || INTERACTIVE_ROLE.has((el.getAttribute('role') || '').toLowerCase());
+        if (keepRole) {
+          const r = el.getBoundingClientRect();
+          const cs = el.ownerDocument.defaultView.getComputedStyle(el);
+          if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden') out.push({ el, frames, where: frames.length ? 'frame' : root instanceof ShadowRoot ? 'shadow' : '' });
+        }
       }
       if (el.shadowRoot) collect(el.shadowRoot, frames, out); // open shadow roots only; closed ones are invisible to extensions too
-      if (el.tagName === 'IFRAME') {
+      if (el.tagName === 'IFRAME' && !el.closest(HIDDEN_SEL)) {
         let doc = null;
         try { doc = el.contentDocument; } catch { /* cross-origin */ }
         if (doc?.documentElement) collect(doc, [...frames, el], out);
@@ -171,13 +183,19 @@
     return { el, R, src, map2, rect: unionRect(rects) };
   }
 
+  function isDupChromeText(el, R) {
+    if (!el.closest(NAV_FOOTER_SEL)) return false;
+    const child = el.querySelector('a[href],button');
+    return !!child && textOf(child, SNIPPET) === R;
+  }
+
   function collectTextBlocks() {
     const groups = new Map(); // nearest block element -> its own text nodes (children blocks keep theirs)
     const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     let seen = 0;
     for (let n = walker.nextNode(); n && seen < MAX_TEXT_NODES; n = walker.nextNode()) {
       const par = n.parentElement;
-      if (!par || par.closest(NO_TEXT)) continue;
+      if (!par || par.closest(NO_TEXT) || par.closest(HIDDEN_SEL)) continue;
       const blk = par.closest(BLOCK);
       if (!blk) continue;
       if (n.nodeValue.trim()) seen++;
@@ -187,7 +205,7 @@
     const blocks = [];
     for (const [el, nodes] of groups) {
       const b = buildBlock(el, nodes);
-      if (b) blocks.push(b);
+      if (b && !isDupChromeText(el, b.R)) blocks.push(b);
     }
     return blocks; // document order
   }
@@ -204,20 +222,29 @@
       const inView = r.top < innerHeight && r.top + r.height > 0 && r.left < innerWidth && r.left + r.width > 0;
       const pos = `@${Math.round(r.left + scrollX)},${Math.round(r.top + scrollY)} ${Math.round(r.width)}x${Math.round(r.height)}${inView ? ' inview' : ''}`;
       if (it.crossOrigin) { lines.push(`f${++f} iframe cross-origin "${redact(clean(it.el.title, 60))}" unreadable ${pos}`); continue; }
+      const el = it.el;
+      const name = nameOf(el), hint = redact(hintOf(el, name)).replace(/"/g, "'");
+      if (!CONTROL_TAG.has(el.tagName) && !name && !hint) continue; // skip nameless links/buttons/headings (e.g. icon links)
       const id = String(++n);
       registry.set(id, it);
-      const el = it.el;
       const flags = [stateOf(el), el.required && 'required', el.disabled && 'disabled', it.where].filter(Boolean).join(' ');
-      const name = nameOf(el), hint = redact(hintOf(el, name)).replace(/"/g, "'");
       lines.push(`${id} ${roleOf(el)} "${redact(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''} ${pos}`);
     }
     const header = `viewport ${innerWidth}x${innerHeight} scroll ${Math.round(scrollX)},${Math.round(scrollY)}\n`;
 
-    // Text lines: in-view first, then by page position, until the map reaches about MAP_CAP characters.
+    // Text lines: in-view first, and main-body content before nav/header/footer chrome, until the map reaches about MAP_CAP characters.
     const blocks = collectTextBlocks().map((b, i) => ({ ...b, id: String(n + i + 1) })); // text lines continue the numbering after the elements
-    for (const b of blocks) b.inView = b.rect.t < innerHeight && b.rect.b > 0 && b.rect.l < innerWidth && b.rect.r > 0;
+    for (const b of blocks) {
+      b.inView = b.rect.t < innerHeight && b.rect.b > 0 && b.rect.l < innerWidth && b.rect.r > 0;
+      b.chrome = !!b.el.closest(CHROME_SEL);
+    }
     const byPos = (a, b) => a.rect.t + scrollY - (b.rect.t + scrollY) || a.rect.l - b.rect.l;
-    const ordered = [...blocks.filter((b) => b.inView).sort(byPos), ...blocks.filter((b) => !b.inView).sort(byPos)];
+    const ordered = [
+      ...blocks.filter((b) => b.inView && !b.chrome).sort(byPos),
+      ...blocks.filter((b) => b.inView && b.chrome).sort(byPos),
+      ...blocks.filter((b) => !b.inView && !b.chrome).sort(byPos),
+      ...blocks.filter((b) => !b.inView && b.chrome).sort(byPos),
+    ];
     let budget = Math.max(MIN_TEXT_BUDGET, MAP_CAP - header.length - lines.join('\n').length);
     const textLines = [];
     for (const b of ordered) {
