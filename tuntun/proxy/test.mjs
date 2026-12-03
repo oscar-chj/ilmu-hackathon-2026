@@ -9,6 +9,9 @@ import { prepare, askTyped, until } from '../tests/_harness/onpage.mjs';
 const SECRET = 'test-secret-not-real';
 const PORT = 8799; // not 8787, so a running `npm run dev` does not clash
 const PROXY = `http://127.0.0.1:${PORT}/v1`;
+const CODE = 'judge-test-a'; // two codes, to check the comma split; the second one is CODE_B
+const CODE_B = 'judge-test-b';
+const CODE_WRONG = 'judge-test-x';
 const INSTALL = crypto.randomUUID(); // fresh per run: a fixed id kept hitting the 30/min limit left over from the previous run
 let failures = 0;
 const check = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) failures++; };
@@ -53,24 +56,42 @@ const UP = `http://127.0.0.1:${upstream.address().port}/v1`;
 
 // ---- start the Worker ----
 const proxyDir = fileURLToPath(new URL('.', import.meta.url));
-const vars = { ILMU_BASE_URL: UP, ILMU_API_KEY: SECRET, CHAT_MODEL: 'chat-pinned', TTS_MODEL: 'tts-pinned', TTS_VOICE: 'voice-pinned', STT_MODEL: 'stt-pinned', MAX_BODY_BYTES: '200000' };
-const cmd = ['npx', 'wrangler', 'dev', '--ip', '127.0.0.1', '--port', String(PORT), ...Object.entries(vars).map(([k, v]) => `--var ${k}:${v}`)].join(' ');
-const wr = spawn(cmd, { cwd: proxyDir, shell: true, stdio: ['ignore', 'pipe', 'pipe'] }); // values are test constants with no spaces
-let wrLog = ''; wr.stdout.on('data', (d) => (wrLog += d)); wr.stderr.on('data', (d) => (wrLog += d));
-const stop = () => { try { execSync(`taskkill /pid ${wr.pid} /T /F`, { stdio: 'ignore' }); } catch { wr.kill(); } };
+const vars = { ILMU_BASE_URL: UP, ILMU_API_KEY: SECRET, CHAT_MODEL: 'chat-pinned', TTS_MODEL: 'tts-pinned', TTS_VOICE: 'voice-pinned', STT_MODEL: 'stt-pinned', MAX_BODY_BYTES: '200000', JUDGE_CODES: `${CODE},${CODE_B}` };
+// Starts `wrangler dev` on a port with the given vars. Returns a stop() and the log so far.
+function startWorker(port, v) {
+  const cmd = ['npx', 'wrangler', 'dev', '--ip', '127.0.0.1', '--port', String(port), ...Object.entries(v).map(([k, x]) => `--var ${k}:${x}`)].join(' ');
+  const p = spawn(cmd, { cwd: proxyDir, shell: true, stdio: ['ignore', 'pipe', 'pipe'] }); // values are test constants with no spaces
+  const out = { log: '' };
+  p.stdout.on('data', (d) => (out.log += d)); p.stderr.on('data', (d) => (out.log += d));
+  out.stop = () => { try { execSync(`taskkill /pid ${p.pid} /T /F`, { stdio: 'ignore' }); } catch { p.kill(); } };
+  return out;
+}
+const wr = startWorker(PORT, vars);
+const stop = () => wr.stop();
+const waitUp = async (port) => { for (let i = 0; i < 120; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/`)).status === 404) return true; } catch { await sleep(500); } } return false; };
 
-const call = (path, init = {}) => fetch(PROXY + path, { ...init, headers: { 'x-tuntun-install': INSTALL, ...(init.headers || {}) } });
+const call = (path, init = {}) => fetch(PROXY + path, { ...init, headers: { 'x-tuntun-install': INSTALL, 'x-tuntun-code': CODE, ...(init.headers || {}) } });
 try {
-  let up = false;
-  for (let i = 0; i < 120 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${PORT}/`)).status === 404; } catch { await sleep(500); } }
+  let up = await waitUp(PORT);
   check(up, 'wrangler dev is serving the Worker');
-  if (!up) throw new Error('wrangler did not start:\n' + wrLog.slice(-2000));
+  if (!up) throw new Error('wrangler did not start:\n' + wr.log.slice(-2000));
+
+  // ---- judge access code (JUDGE_CODES): every route but OPTIONS needs a listed code ----
+  let r = await fetch(PROXY + '/models', { headers: { 'x-tuntun-install': INSTALL } });
+  check(r.status === 401 && (await r.json()).error.message === "Access code missing or wrong. Add it in Tuntun's options.", `no access code gives 401 (${r.status})`);
+  r = await fetch(PROXY + '/models', { headers: { 'x-tuntun-install': INSTALL, 'x-tuntun-code': CODE_WRONG } });
+  check(r.status === 401, `a wrong access code gives 401 (${r.status})`);
+  r = await fetch(PROXY + '/models', { headers: { 'x-tuntun-install': INSTALL, 'x-tuntun-code': CODE_B } });
+  check(r.status === 200, `the second listed code passes (${r.status})`);
+  r = await fetch(PROXY + '/chat/completions', { method: 'POST', headers: { 'x-tuntun-install': INSTALL, 'content-type': 'application/json' }, body: '{}' });
+  check(r.status === 401, `the code check covers POST routes too (${r.status})`);
+  check((await fetch(PROXY + '/nope')).status === 404, 'an unknown route is still 404 without a code (the code check is after the route lookup)');
 
   // ---- direct checks ----
-  let r = await call('/models', { headers: { authorization: 'Bearer leaked-client-key' } });
+  r = await call('/models', { headers: { authorization: 'Bearer leaked-client-key' } });
   check(r.status === 200 && (await r.json()).data.length === 2, 'GET /v1/models relayed');
   check(seen.at(-1).auth === `Bearer ${SECRET}`, 'proxy sends its own key upstream and drops the client authorization header');
-  r = await fetch(PROXY + '/models');
+  r = await fetch(PROXY + '/models', { headers: { 'x-tuntun-code': CODE } });
   check(r.status === 400, `missing install id rejected (${r.status})`);
   r = await call('/nope');
   check(r.status === 404, `unknown route 404 (${r.status})`);
@@ -96,7 +117,7 @@ try {
   r = await call('/pack?host=nobody.gov.my');
   check(r.status === 200 && (await r.json()).entries.length === 0, 'a *.gov.my host with no pack entries gets an empty list');
   check((await call('/pack?host=example.com')).status === 400 && (await call('/pack')).status === 400, 'a host outside *.gov.my, or no host, is rejected (400)');
-  check((await fetch(`${PROXY}/pack?host=www.hasil.gov.my`)).status === 400, 'the pack route also needs the install id');
+  check((await fetch(`${PROXY}/pack?host=www.hasil.gov.my`, { headers: { 'x-tuntun-code': CODE } })).status === 400, 'the pack route also needs the install id');
   check(seen.length === seenBefore, 'the pack route makes no call to ILMU');
 
   // ---- logging (L1): one JSON line per request, no body text; streams still pass through ----
@@ -112,14 +133,14 @@ try {
   const totalAt = Date.now() - t0;
   check(totalAt - firstAt >= 250, `streamed reply is relayed chunk by chunk (first chunk at ${firstAt} ms, end at ${totalAt} ms)`);
   await sleep(500);
-  const lines = wrLog.split('\n').map((l) => { const i = l.indexOf('{"t":'); try { return i >= 0 ? JSON.parse(l.slice(i)) : null; } catch { return null; } }).filter(Boolean);
+  const lines = wr.log.split('\n').map((l) => { const i = l.indexOf('{"t":'); try { return i >= 0 ? JSON.parse(l.slice(i)) : null; } catch { return null; } }).filter(Boolean);
   const chatLines = lines.filter((l) => l.route === '/v1/chat/completions' && l.status === 200);
   const fields = ['t', 'route', 'status', 'upstream_ms', 'total_ms', 'req_bytes', 'res_bytes', 'stream'];
   check(chatLines.length >= 3 && chatLines.every((l) => fields.every((f) => f in l)), `each request logs ${fields.join(', ')} (${chatLines.length} chat lines)`);
   const streamed = chatLines.find((l) => l.stream === true);
   check(!!streamed && streamed.total_ms - streamed.upstream_ms >= 250 && streamed.res_bytes > 0, `the streamed request's total_ms covers the whole body (${JSON.stringify(streamed)})`);
   check(chatLines.some((l) => l.stream === false && l.req_bytes > 0 && l.res_bytes > 0 && l.upstream_ms >= 0), 'a plain request logs byte counts and upstream_ms');
-  check(!wrLog.includes(SECRET_Q) && !wrLog.includes(INSTALL) && !wrLog.includes('hai"'), 'log output holds no question text and no install id');
+  check(!wr.log.includes(SECRET_Q) && !wr.log.includes(INSTALL) && !wr.log.includes('hai"'), 'log output holds no question text and no install id');
   const form = new FormData();
   form.append('file', new Blob([Buffer.alloc(2000)], { type: 'audio/webm' }), 'speech.webm');
   form.append('model', 'client-choice'); form.append('language', 'ms');
@@ -135,8 +156,8 @@ try {
   const { server, origin } = await serveDir(fixDir);
   const { context, sw } = await launchWithExtension(extDir);
   try {
-    await sw.evaluate((s) => chrome.storage.local.set(s), { provider: 'openai-compatible', baseUrl: PROXY, apiKey: '', chatModel: '', ttsModel: '', voice: '' });
-    await prepare(sw, { provider: 'openai-compatible', baseUrl: PROXY });
+    await sw.evaluate((s) => chrome.storage.local.set(s), { provider: 'openai-compatible', baseUrl: PROXY, accessCode: CODE, apiKey: '', chatModel: '', ttsModel: '', voice: '' });
+    await prepare(sw, { provider: 'openai-compatible', baseUrl: PROXY, accessCode: CODE });
     const portal = context.pages()[0] || (await context.newPage());
     await portal.goto(origin + '/index.html');
     await portal.bringToFront();
@@ -177,6 +198,15 @@ try {
   const codes = [];
   for (let i = 0; i < 40; i++) codes.push((await call('/models')).status);
   check(codes.includes(429), `rate limit returns 429 after ~30 calls/min per install (${codes.filter((c) => c === 429).length} of 40 limited)`);
+
+  // ---- JUDGE_CODES unset: no check, so local `wrangler dev` works without a code ----
+  const { JUDGE_CODES: _unset, ...noCodes } = vars;
+  const open = startWorker(PORT + 1, noCodes);
+  try {
+    check(await waitUp(PORT + 1), 'a second wrangler dev started without JUDGE_CODES');
+    const ro = await fetch(`http://127.0.0.1:${PORT + 1}/v1/models`, { headers: { 'x-tuntun-install': crypto.randomUUID() } }); // fresh id: local rate-limit state is shared between wrangler runs
+    check(ro.status === 200, `with JUDGE_CODES unset, a request with no code passes (${ro.status})`);
+  } finally { open.stop(); }
 } catch (e) {
   failures++; console.log('FAIL', e.message);
 } finally {

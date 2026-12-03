@@ -239,6 +239,7 @@
     if (m.kind === 'nospeech') { errorBubble({ kind: 'reply', text: t(L, 'noSpeech') }, 6000); return; }
     if (m.kind === 'mic') return micError();
     if (m.kind === 'ratelimit') { limitedUntil = Date.now() + (m.retryAfter || 60) * 1000; clearTimeout(errorTimer); showRateLimit(); return; }
+    if (m.kind === 'access') return errorBubble({ kind: 'error', text: t(L, 'accessError') }); // no retry until the code is added
     const text = t(L, m.kind === 'network' ? 'networkError' : 'genericError');
     errorBubble({ kind: 'error', text, buttons: [{ label: 'tryAgain', primary: true, onClick: retry }] });
   }

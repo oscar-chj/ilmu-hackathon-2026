@@ -88,7 +88,7 @@ const upTo = (turnId) => (what, ms) => lat(turnId, null, { up: { [what]: ms } })
 async function reportError(tabId, e) {
   console.warn('[tuntun]', e?.message || e);
   const status = e?.status;
-  const kind = status === 429 ? 'ratelimit' : (e instanceof TypeError || status >= 500 || e?.name === 'TimeoutError') ? 'network' : 'generic';
+  const kind = status === 429 ? 'ratelimit' : status === 401 ? 'access' : (e instanceof TypeError || status >= 500 || e?.name === 'TimeoutError') ? 'network' : 'generic';
   await toTab(tabId, 'tt:error', { kind, retryAfter: status === 429 ? e.retryAfter || 60 : 0 });
 }
 async function guarded(tabId, fn) { try { return await fn(); } catch (e) { await reportError(tabId, e); } }
@@ -257,7 +257,7 @@ const hostOfUrl = (u) => { try { return new URL(u).hostname.toLowerCase(); } cat
 // The pack for a host, kept for the session so only the first turn waits for it. A failed fetch is not retried for a minute.
 async function getPackFor(host, onFetch) {
   if (!host) return null;
-  const mock = (await chrome.storage.local.get({ provider: 'mock' })).provider === 'mock'; // tests change the mock pack between turns
+  const mock = (await chrome.storage.local.get({ provider: 'openai-compatible' })).provider === 'mock'; // tests change the mock pack between turns
   const { packCache = {} } = mock ? {} : await chrome.storage.session.get('packCache');
   const hit = packCache[host];
   if (hit && Date.now() - hit.at < (hit.pk ? 600000 : 60000)) return hit.pk;
