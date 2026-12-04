@@ -116,8 +116,8 @@
     .btn.primary{background:var(--tt-ink);border-color:var(--tt-ink);color:var(--tt-cream)}
 
     /* S11-S14: the checklist card and its shrunk pill */
-    .card{position:fixed;width:var(--tt-card-w);max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);overflow:hidden;display:flex;flex-direction:column;padding:18px 20px;background:var(--tt-cream);border:1px solid var(--tt-line);border-radius:16px;
-      box-shadow:var(--tt-shadow-card);color:var(--tt-ink);animation:cardin var(--tt-dur-base) var(--tt-ease)}
+    .card{position:fixed;width:var(--tt-card-w);max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);overflow:hidden;display:flex;flex-direction:column;padding:14px 16px;background:var(--tt-white);border:1px solid var(--tt-gray-300);border-radius:var(--tt-radius-bubble);
+      box-shadow:var(--tt-shadow-float);color:var(--tt-ink);animation:cardin var(--tt-dur-base) var(--tt-ease)}
     @keyframes cardin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
     .card,.card *{pointer-events:auto}
     .eyebrow{display:flex;align-items:flex-start;gap:var(--tt-space-2);color:var(--tt-muted);font-weight:var(--tt-weight-medium)}

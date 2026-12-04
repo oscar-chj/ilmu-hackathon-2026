@@ -2,35 +2,59 @@ import { DEFAULTS, listModels, checkConnection } from './llm.js';
 import './i18n.js';
 
 const { t, getLang, onLang, apply } = globalThis.TT_I18N;
-const keys = Object.keys(DEFAULTS);
+const keys = Object.keys(DEFAULTS).filter((k) => k !== 'voiceSpeed'); // the voice speed is set in the popup
 const $ = (id) => document.getElementById(id);
 let lastField = 'chatModel';
 let lang = 'en';
 let msg = null;  // last Advanced status as [key, vars], so it re-translates when the language changes
 let conn = null; // last access-code status line as [key, vars], same idea
+
+// Nothing applies until Save. `stored` holds the values in chrome.storage.local; the form is compared with it.
+let stored = null;
+let flash = false;      // true for 2 seconds after Save
+let flashTimer = null;
+const formValues = () => Object.fromEntries([...keys, 'lang'].map((k) => [k, $(k).value.trim()]));
+const dirty = () => JSON.stringify(formValues()) !== JSON.stringify(stored);
+// Beside the Save button: "Saved." for 2 seconds after Save, "Unsaved changes" while the form differs from storage.
+const showState = () => { $('saveState').textContent = flash ? t(lang, 'saved') : dirty() ? t(lang, 'unsavedChanges') : ''; };
+const flashSaved = () => {
+  flash = true;
+  showState();
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { flash = false; showState(); }, 2000);
+};
+
 const say = (key, vars) => { msg = [key, vars]; $('msg').textContent = t(lang, key, vars); };
 const showConn = (key, vars) => { conn = [key, vars]; $('conn').textContent = t(lang, key, vars); };
-const paint = () => { apply(document, lang); $('lang').value = lang; if (msg) say(...msg); if (conn) showConn(...conn); };
+const paint = () => { apply(document, lang); $('lang').value = lang === 'ms' ? 'ms' : 'en'; if (msg) say(...msg); if (conn) showConn(...conn); showState(); };
 
 // The access code block shows the gentle prompt only while no code is saved.
 const needCode = (code) => { $('needCode').hidden = !!code; };
-chrome.storage.local.get(DEFAULTS).then((c) => { keys.forEach((k) => ($(k).value = c[k])); needCode(c.accessCode); });
+chrome.storage.local.get({ ...DEFAULTS, lang: 'en' }).then((c) => {
+  keys.forEach((k) => ($(k).value = c[k]));
+  $('lang').value = c.lang === 'ms' ? 'ms' : 'en';
+  stored = formValues();
+  needCode(c.accessCode);
+  showState();
+});
 getLang().then((l) => { lang = l; paint(); });
-onLang((l) => { lang = l; paint(); });
-// The language applies at once; the other fields wait for Save.
-$('lang').onchange = () => chrome.storage.local.set({ lang: $('lang').value });
+// A language set from another page (the setup tab) becomes the saved value; the form keeps any other unsaved edits.
+onLang((l) => { lang = l; if (stored) stored.lang = l; paint(); });
 ['chatModel', 'sttModel', 'ttsModel'].forEach((k) => $(k).addEventListener('focus', () => (lastField = k)));
+document.querySelectorAll('input, select').forEach((el) => el.addEventListener('input', showState));
 
 const save = async () => {
-  const values = Object.fromEntries(keys.map((k) => [k, $(k).value.trim()]));
+  const values = formValues();
   await chrome.storage.local.set(values);
+  stored = values;
   needCode(values.accessCode);
 };
 
-// Save and Check connection do the same thing: save every field, then one GET /models through the proxy. The answer
-// shows under the access code field. Nothing else is needed for judges; the defaults already point at the deployed proxy.
+// Save saves every field, then runs one GET /models through the proxy, so the answer shows under the access code field.
+// Check connection does the same. Nothing else is needed for judges; the defaults already point at the deployed proxy.
 const saveAndCheck = async () => {
   await save();
+  flashSaved();
   $('save').disabled = true;
   $('check').disabled = true;
   showConn('connChecking');
@@ -42,18 +66,19 @@ const saveAndCheck = async () => {
 $('save').onclick = saveAndCheck;
 $('check').onclick = saveAndCheck;
 
-// Advanced: point at the local Tuntun proxy (tuntun/proxy, `npm run dev`). The proxy holds the key.
-$('proxy').onclick = async () => {
+// Advanced: point at the local Tuntun proxy (tuntun/proxy, `npm run dev`). The proxy holds the key. The fields wait for Save.
+$('proxy').onclick = () => {
   $('provider').value = 'openai-compatible';
   $('baseUrl').value = 'http://127.0.0.1:8787/v1';
   $('apiKey').value = '';
-  await save();
-  say('savedProxy');
+  say('proxyFilled');
+  showState();
 };
 
-// Advanced: GET {baseUrl}/models. Click an id to put it in the model field focused last.
+// Advanced: GET {baseUrl}/models. It reads the saved settings, so it saves first. Click an id to put it in the model field focused last.
 $('list').onclick = async () => {
   await save();
+  flashSaved();
   say('loading');
   try {
     const ids = await listModels();
@@ -61,7 +86,7 @@ $('list').onclick = async () => {
     $('models').replaceChildren(...ids.map((id) => {
       const li = document.createElement('li');
       li.textContent = id;
-      li.onclick = () => { $(lastField).value = id; say('modelSet', { field: lastField, id }); };
+      li.onclick = () => { $(lastField).value = id; say('modelSet', { field: lastField, id }); showState(); };
       return li;
     }));
     say('modelsCount', { n: ids.length, field: lastField });

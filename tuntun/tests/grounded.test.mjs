@@ -74,7 +74,7 @@ try {
     await portal.evaluate(() => document.getElementById('__tt_overlay')?.shadowRoot.querySelector('.card .ghost[aria-label="Close"]')?.click());
     await askTyped(portal, sw, origin, question);
     await until(async () => (await local('mockIndex')).mockIndex >= replies.length, 10000);
-    return waitOverlay(portal, wait || ((o) => o.bubble?.kind === 'text' && o.bubble.text && (!pointed || o.ring)), 12000);
+    return waitOverlay(portal, wait || ((o) => (/\[VIEW:card\]/.test(replies.join('')) ? !!o.card : o.bubble?.kind === 'text' && o.bubble.text) && (!pointed || o.ring)), 12000);
   };
   const chatLog = async () => (await local('mockChatLog')).mockChatLog;
   const lastUser = (call) => call.at(-1).content;
@@ -97,12 +97,12 @@ try {
   check(calls.length === 1 && o.bubble?.src === 'Source: Late payment, HASiL · 3 Dec 2025' && o.bubble.href === LATE_URL && !o.card, `S12: a pack answer with no card names its source and OUR date at the bottom of the bubble, as a link (${o.bubble?.src})`);
 
   // ---- a card answer (3 SHOW lines) keeps its source on the card, not in the bubble ----
-  o = await ask([`[SRC:${LATE_URL}|1999-01-01][SHOW:Late payment][SHOW:10% is added][SHOW:Late payment of tax adds 10% to the unpaid amount] Paying late adds ten percent. [POINT:${btn}]`], 'what is the late payment penalty', { wait: (x) => x.card?.src });
+  o = await ask([`[SRC:${LATE_URL}|1999-01-01][VIEW:card][SHOW:Late payment][SHOW:10% is added][SHOW:Late payment of tax adds 10% to the unpaid amount] Paying late adds ten percent. [POINT:${btn}]`], 'what is the late payment penalty', { wait: (x) => x.card?.src });
   check(o.card?.src === 'Source: Late payment, HASiL · 3 Dec 2025' && !o.bubble?.src, `S12: a 3-line answer shows its source on the card and not in the bubble (card: ${o.card?.src}; bubble: "${o.bubble?.src ?? ''}")`);
 
   // ---- source 2: linked pages. Pass 1 finds nothing, so the worker fetches the same-host page the question points at ----
   const DOC = `${origin}/panduan-be.html`;
-  const reply2 = `[SRC:${DOC}|2001-01-01][SHOW:Documents][SHOW:MyKad][SHOW:Payslip][SHOW:EA form] You need three documents, and I put them on screen. [POINT:${panduan}]`;
+  const reply2 = `[SRC:${DOC}|2001-01-01][VIEW:card][SHOW:Documents][SHOW:MyKad][SHOW:Payslip][SHOW:EA form] You need three documents, and I put them on screen. [POINT:${panduan}]`;
   await setLocal({ mockPackDelayMs: 0 });
   const p = ask(['[NOSRC]', reply2], 'apakah dokumen borang BE');
   o = await waitOverlay(portal, (x) => /checking official pages…/.test(x.bubble?.all || ''), 6000);

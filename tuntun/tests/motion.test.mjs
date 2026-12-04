@@ -155,7 +155,7 @@ try {
   await setLocal({ mockTtsDelayMs: 0 });
 
   // ---- voice off: no audio to wait for: the flight starts at once; the bubble fades 4 s after it is shown ----
-  await setLocal({ voiceOn: false });
+  await setLocal({ voiceOn: false, captionsOn: true }); // voice-off reply text shows only when the Captions setting is on
   await startTrack(portal);
   await ask('where is e-filing, silently');
   await waitOverlay(portal, (x) => x.marks);
@@ -165,7 +165,7 @@ try {
   check(t0v && t1v && t1v - t0v >= 3950 && t1v - t0v <= 4700, `voice off: the bubble fades 4 s after the text was shown (${t1v && t0v ? t1v - t0v : '?'} ms)`);
   const air3 = s3?.find((x) => x.air), marks3 = s3?.find((x) => x.marks);
   check(air3 && marks3 && marks3.t - air3.t >= 540 && marks3.t - air3.t <= 700, `voice off: the flight takes 600 ms (${air3 && marks3 ? marks3.t - air3.t : '?'} ms)`);
-  await setLocal({ voiceOn: true });
+  await setLocal({ voiceOn: true, captionsOn: false });
   await portal.keyboard.press('Escape');
 
   // ---- S03 (typing): the dock stays; the marks stay; clicking or focusing the target ends the marks ----

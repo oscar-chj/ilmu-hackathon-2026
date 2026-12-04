@@ -185,7 +185,7 @@
   function submitText(text) {
     C.clearAnswer({ keepBubble: true });
     C.state = 'busy';
-    bub.thinking({ transcript: text });
+    bub.thinking();
     send({ type: 'tt:ask-text', text });
   }
 

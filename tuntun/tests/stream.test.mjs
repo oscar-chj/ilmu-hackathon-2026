@@ -131,7 +131,7 @@ try {
   check(gap >= 450 && gap < 1100, `the pointing tag came last, yet the buddy flew at once: the ring is ${gap} ms after the reply ended, not 1.2 s + 600 ms (the voice had started earlier)`);
 
   // ---- 2. voice off: SPEAK grows in the bubble as the reply arrives ----
-  await setLocal({ voiceOn: false });
+  await setLocal({ voiceOn: false, captionsOn: true }); // voice-off reply text shows only with the Captions setting on
   const seen = [];
   const sampler = setInterval(async () => { const s = await overlay(portal).catch(() => null); const t = s?.bubble?.kind === 'text' ? s.bubble.text : null; if (t && seen.at(-1) !== t) seen.push(t); }, 40);
   chatMs = 120;
@@ -142,7 +142,7 @@ try {
   check(o?.bubble?.text === fin && seen.at(-1) === fin, `voice off: the bubble ends with all of SPEAK ("${seen.at(-1)}")`);
   check(seen.length >= 3 && seen.every((s, i) => i === 0 || s.startsWith(seen[i - 1])) && seen[0].length < fin.length / 2, `voice off: the text grew in the bubble, each step extending the last (${seen.length} steps, first "${seen[0]}")`);
   check(ttsReqs.length === 0, 'voice off: no speech request');
-  await setLocal({ voiceOn: true });
+  await setLocal({ voiceOn: true, captionsOn: false });
 
   // ---- 3. answers with no source are never spoken, not even their first sentence ----
   o = await run('[NOSRC]', 'what is the penalty', { waitFor: (x) => x.bubble?.text?.startsWith("I couldn't find") });
