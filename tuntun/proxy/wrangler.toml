@@ -8,7 +8,7 @@ compatibility_date = "2026-11-01"
 ILMU_BASE_URL = "https://api.ilmu.ai/v1"
 CHAT_MODEL = "ilmu-glm-5.3-flash"
 # ILMU reasoning effort for chat: low, high or max. Empty leaves the request as the extension sent it.
-CHAT_REASONING_EFFORT = "high"
+CHAT_REASONING_EFFORT = "low"
 STT_MODEL = "ilmu-asr-v4.2"
 TTS_MODEL = "ilmu-tts-v2.1"
 TTS_VOICE = "sage"
