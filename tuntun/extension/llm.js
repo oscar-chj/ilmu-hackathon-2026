@@ -149,7 +149,7 @@ function syncShowWithSpeak(show, spoken) {
   let have = normTok(show.join('\n'));
   for (const [m] of spoken.matchAll(C8_TOK)) {
     const k = normTok(m);
-    if (!have.includes(k)) { show.push(m); have += `\n${k}`; }
+    if (!have.includes(k)) { show.push(m.replace(/(\d)(?:st|nd|rd|th|hb)\b/gi, '$1')); have += `\n${k}`; }
   }
 }
 

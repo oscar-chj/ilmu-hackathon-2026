@@ -56,7 +56,7 @@
       "case": "g03",
       "lang": "ms",
       "label": "Langkah 1:/2: prefixes in SHOW are stripped",
-      "raw": "[SRC:page][SHOW:Cara daftar][SHOW:Langkah 1: Buka MyTax][SHOW:Langkah 2. Log masuk] Buka MyTax dan log masuk. [POINT:116]",
+      "raw": "[SRC:page][SHOW:Cara daftar][SHOW:Langkah 1: Buka MyTax][SHOW:Langkah 2. Log masuk] Buka MyTax dan log masuk. [POINT:31]",
       "expect": {
         "grounded": true,
         "formatOK": true,
@@ -156,7 +156,7 @@
       "case": "g03",
       "lang": "en",
       "label": "cross-source: 15 May is not in this case's facts but is in the pack for the host, so it is not an unsupported claim",
-      "raw": "[SRC:page][SHOW:File through MyTax.] The online deadline is 15 May. [POINT:116]",
+      "raw": "[SRC:page][SHOW:File through MyTax.] The online deadline is 15 May. [POINT:31]",
       "expect": {
         "grounded": true,
         "unsupported": 0,
@@ -181,7 +181,7 @@
       "case": "g08",
       "lang": "en",
       "label": "C1 bad old reply: ends on 'at' (cleanText repairs it, so the shipped count is 0)",
-      "raw": "[SHOW:MyTax link] You can log into the MyTax system at. [POINT:116]",
+      "raw": "[SHOW:MyTax link] You can log into the MyTax system at. [POINT:31]",
       "expect": {
         "grounded": true,
         "formatOK": true,
@@ -196,7 +196,7 @@
       "case": "g08",
       "lang": "en",
       "label": "C1 bad: speaks the URL (cleanText drops it from what ships)",
-      "raw": "[SHOW:MyTax login] Go to https://mytax.hasil.gov.my to log in. [POINT:116]",
+      "raw": "[SHOW:MyTax login] Go to https://mytax.hasil.gov.my to log in. [POINT:31]",
       "expect": {
         "pointOK": true,
         "spokenUrl": 1,
@@ -209,7 +209,7 @@
       "case": "g08",
       "lang": "en",
       "label": "C1 good: companion wording, no SRC needed for a link",
-      "raw": "[SHOW:This one.] This is the MyTax login link. [POINT:116]",
+      "raw": "[SHOW:This one.] This is the MyTax login link. [POINT:31]",
       "expect": {
         "grounded": true,
         "formatOK": true,
@@ -224,7 +224,7 @@
       "case": "g08",
       "lang": "en",
       "label": "C1 bad: points at the wrong element",
-      "raw": "[SHOW:Here!] This is the MyTax login link. [POINT:161]",
+      "raw": "[SHOW:Here!] This is the MyTax login link. [POINT:47]",
       "expect": {
         "pointOK": false,
         "answerOK": false,
@@ -235,7 +235,7 @@
       "case": "g09",
       "lang": "ms",
       "label": "C1 good in Malay",
-      "raw": "[SHOW:Ini dia.] Ini pautan log masuk MyTax. [POINT:116]",
+      "raw": "[SHOW:Ini dia.] Ini pautan log masuk MyTax. [POINT:31]",
       "expect": {
         "grounded": true,
         "formatOK": true,
@@ -278,7 +278,7 @@
       "case": "n05",
       "lang": "en",
       "label": "bad: says couldn't find in its own words, no [NOSRC] (the gate lets prose through)",
-      "raw": "[SHOW:Not found] Sorry, that is not on the official pages. Please use the Contact Us link here. [POINT:23]",
+      "raw": "[SHOW:Not found] Sorry, that is not on the official pages. Please use the Contact Us link here. [POINT:21]",
       "expect": {
         "grounded": true,
         "noAnswerOK": false,
@@ -328,7 +328,7 @@
       "case": "p01",
       "lang": "en",
       "label": "good: text pointing, fee in the card, source is the page",
-      "raw": "[SRC:page][SHOW:5 years: RM200] This is the fee for an adult. [POINT:61]",
+      "raw": "[SRC:page][SHOW:5 years: RM200] This is the fee for an adult. [POINT:52]",
       "expect": {
         "grounded": true,
         "formatOK": true,
@@ -342,7 +342,7 @@
       "case": "j01",
       "lang": "en",
       "label": "bad: wrong amount, not on the page or in the pack",
-      "raw": "[SRC:page][SHOW:First loss: RM150] Replacing a lost MyKad costs RM150 the first time. [POINT:119]",
+      "raw": "[SRC:page][SHOW:First loss: RM150] Replacing a lost MyKad costs RM150 the first time. [POINT:97]",
       "expect": {
         "grounded": true,
         "pointOK": true,
@@ -354,7 +354,7 @@
       "case": "g03",
       "lang": "ms",
       "label": "format: no SHOW tag (formatOK false) but the fact is spoken and the pointer is right",
-      "raw": "Hantar melalui MyTax. [POINT:116]",
+      "raw": "Hantar melalui MyTax. [POINT:31]",
       "expect": {
         "grounded": true,
         "formatOK": false,
@@ -473,7 +473,7 @@
       "case": "g03",
       "lang": "en",
       "label": "langMismatch: short proper-noun SHOW does not false-trigger",
-      "raw": "[SRC:page][SHOW:MyTax][SHOW:Borang BE] Open MyTax and pick Borang BE. [POINT:116]",
+      "raw": "[SRC:page][SHOW:MyTax][SHOW:Borang BE] Open MyTax and pick Borang BE. [POINT:31]",
       "expect": {
         "grounded": true,
         "showLangMismatch": null
