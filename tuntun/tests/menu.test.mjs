@@ -158,7 +158,7 @@ try {
   const n0 = (await altLog()).length;
   await page.keyboard.press('Alt+KeyT');
   o = await waitOverlay(page, (x) => x.bubble?.kind === 'listening', 2000);
-  a = await until(async () => { const x = await lastAlt(); return (await altLog()).length > n0 ? x : null; }, 1500);
+  a = await until(async () => { const l = await altLog(); return l.length > n0 ? l[n0] : null; }, 1500);
   check(!!o && a.path === 'page' && a.result === 'press', `the page's own Alt+T keydown also starts a press (${JSON.stringify(a)})`);
   await esc();
   await page.keyboard.down('Alt'); await page.keyboard.down('KeyT'); // the page sees the key, then the worker's message arrives for the same press

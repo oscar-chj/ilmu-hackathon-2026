@@ -353,7 +353,7 @@ async function turn({ question, tabId, auto = false, turnId, sel = false }) {
   s = await getS();
   if (!s) return { reset: true }; // the conversation was reset during the call
   // text = what is spoken (SPEAK); raw = the reply in SHOW/SPEAK form, so later turns see the format. No pointing tags, no page map.
-  s.turns.push({ role: 'assistant', text: p.speak, raw: replyForHistory(p), show: p.show, turnId, url, title, ts: Date.now(), ...(p.step && { step: p.step }), ...(p.done && { done: true }) });
+  s.turns.push({ role: 'assistant', text: p.speak, raw: replyForHistory(p, grounded?.src), show: p.show, turnId, url, title, ts: Date.now(), ...(p.step && { step: p.step }), ...(p.done && { done: true }) });
   if (p.step) s.step = p.step;
   if (p.done) s.done = true;
   await setS(s);

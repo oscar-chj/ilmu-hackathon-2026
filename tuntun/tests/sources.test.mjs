@@ -83,8 +83,8 @@ const ps = packSources(pk);
 check(ps.length === 1 && ps[0].url === 'https://www.hasil.gov.my/en/a/' && ps[0].date === '2026-12-03', 'only https *.gov.my pack entries with a real fetch date are used');
 check(!ps[0].lines.join().includes('900101') && packHelp(pk).url === 'https://www.hasil.gov.my/en/hubungi/' && packHelp({ tasks: [{ helpUrl: 'https://evil.example.com/' }] }) === null, 'pack text is redacted, and the help link must be on *.gov.my');
 const block = sourcesBlock([{ kind: 'linked', title: 'L', url: 'https://www.hasil.gov.my/en/l', date: '2026-12-04', lang: 'ms', lines: ['one', 'two'] }, ...ps]);
-check(/^OFFICIAL SOURCES/.test(block) && block.indexOf('[S1] L | https://www.hasil.gov.my/en/l | fetched 2026-12-04 | page language: ms') > 0 && block.indexOf('[S2] A') > block.indexOf('[S1]') && /\n {2}- one\n {2}- two\n/.test(block),
-  'the sources block lists linked pages before the pack, each with its URL, fetch date and language, in the layout the eval uses');
+check(/^OFFICIAL SOURCES/.test(block) && /\[SRC:S1\]/.test(block) && block.indexOf('[S1] L | https://www.hasil.gov.my/en/l | fetched 2026-12-04 | page language: ms') > 0 && block.indexOf('[S2] A') > block.indexOf('[S1]') && /\n {2}- one\n {2}- two\n/.test(block),
+  'the sources block lists linked pages before the pack, instructs [SRC:S1], and keeps each URL, fetch date and language');
 check(sourcesBlock([]) === 'OFFICIAL SOURCES: none besides this page.', 'with no sources the block says so');
 
 // ---- groundCheck: every fact needs a source we gave ----
@@ -95,6 +95,11 @@ check(gc('[SRC:page][SHOW:T][SHOW:a] Hi.').ok && gc('[SRC:page][SHOW:T][SHOW:a] 
 let g = gc('[SRC:https://www.hasil.gov.my/en/a|1999-01-01][SHOW:T][SHOW:a] Hi.');
 check(g.ok && g.src.date === '2026-12-03' && g.src.url === 'https://www.hasil.gov.my/en/a/', 'a listed source is accepted (trailing slash ignored) and carries OUR date, not the model\'s');
 check(gc('[SRC:https://www.hasil.gov.my/en/zzz|2026-12-03][SHOW:T][SHOW:a] Hi.').why === 'unlistedSource', 'a URL we did not give the model is not grounded, even on *.gov.my');
+g = gc('[SRC:https://www.hasil.gov.my/en/a/2026-12-03][SHOW:T][SHOW:a] Hi.');
+check(g.ok && g.src.url === 'https://www.hasil.gov.my/en/a/' && g.src.date === '2026-12-03', 'an accidental trailing /YYYY-MM-DD on a listed URL falls back to the listed source');
+check(gc('[SRC:https://www.hasil.gov.my/en/zzz/2026-12-03][SHOW:T][SHOW:a] Hi.').why === 'unlistedSource', 'an unlisted URL with a trailing /YYYY-MM-DD is still unlistedSource');
+const datedUrl = [{ url: 'https://www.hasil.gov.my/en/2026-01-01', date: '2026-12-03' }];
+check(groundCheck(parseReply('[SRC:https://www.hasil.gov.my/en/2026-01-01][SHOW:T][SHOW:a] Hi.'), datedUrl).ok, 'a listed URL that legitimately ends in /YYYY-MM-DD still matches its exact URL');
 check(gc('[SHOW:Docs][SHOW:MyKad] You need a MyKad.').why === 'noSource', 'a card of lines with no source is not grounded (never from memory)');
 check(gc('[SHOW:Here!] This is the login link. [POINT:5]').ok, 'a pointing reply with no facts needs no source');
 // CR-02 step 5: source-tag gaps found by eval/results-r1.md
