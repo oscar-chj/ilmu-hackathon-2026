@@ -156,6 +156,7 @@ const relay = (res, ctx) => {
 async function chat(request, env, max, ctx) {
   const body = await readJson(request, max);
   if (env.CHAT_MODEL) body.model = env.CHAT_MODEL;
+  if (env.CHAT_REASONING_EFFORT) body.reasoning_effort = env.CHAT_REASONING_EFFORT;
   ctx.stream = body.stream === true;
   ctx.model = body.model ?? null;
   return relay(await fetch(upstream(env, '/chat/completions'), {
