@@ -1,4 +1,4 @@
-// Tuntun content script, adapted from p3-dom-grounded-guide/extension/content.js: (1) page map from the DOM (elements and text blocks, redacted),
+﻿// Tuntun content script, adapted from p3-dom-grounded-guide/extension/content.js: (1) page map from the DOM (elements and text blocks, redacted),
 // (2) the answer: four corner marks on a mapped element or the words of a text block, a bubble and the checklist card.
 // Loaded after i18n.js, redact.js, overlay.js, buddy.js, bubble.js and menu.js; ask.js (listening, keys) loads after it.
 (() => {
@@ -336,11 +336,17 @@
     return u && { l: u.l, t: u.t, r: u.r, b: u.b };
   }
 
+  // One element's box, with its label's text when it has one.
+  function elementBox(entry) {
+    const r = liveRect(entry), box = { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }, lb = labelBox(entry);
+    return lb ? { l: Math.min(box.l, lb.l), t: Math.min(box.t, lb.t), r: Math.max(box.r, lb.r), b: Math.max(box.b, lb.b) } : box;
+  }
   function targetRect() {
     if (!target) return null;
     if (target.kind === 'el') {
-      const r = liveRect(target.entry), box = { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }, lb = labelBox(target.entry);
-      return lb ? { l: Math.min(box.l, lb.l), t: Math.min(box.t, lb.t), r: Math.max(box.r, lb.r), b: Math.max(box.b, lb.b) } : box;
+      // A reply that points at several elements: the marks and the bubble take the box of all of them (target.more holds the others).
+      const boxes = [target.entry, ...(target.more || [])].map(elementBox);
+      return { l: Math.min(...boxes.map((b) => b.l)), t: Math.min(...boxes.map((b) => b.t)), r: Math.max(...boxes.map((b) => b.r)), b: Math.max(...boxes.map((b) => b.b)) };
     }
     if (target.kind === 'text') { const u = unionOfRanges(target.ranges); return u && { l: u.l, t: u.t, r: u.r, b: u.b }; }
     const r = target.range.getBoundingClientRect();
@@ -397,7 +403,7 @@
 
   // ---------- bubble (C8) ----------
   // The bubble shows SHOW (short) when the voice is on and captions are off, otherwise SPEAK, so no information is lost.
-  // Beside the marks when there is a target (right, below, above, then left, clear of the page's controls and links), else at the top centre.
+  // Centred above the marks, below when there is no room above, else beside them, clear of the page's controls and links. No target: the top centre.
   const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const govUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)gov\.my$/i.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 
@@ -580,107 +586,15 @@
     layoutCard();
   }
 
-  // The page's header: the lowest bottom edge of a wide header or nav bar at the top of the viewport. The card sits below it, so the top nav stays reachable.
-  function headerBottom() {
-    let b = 0;
-    for (const el of document.querySelectorAll('header,[role=banner],nav,[role=navigation]')) {
-      if (el.closest(`#${HOST_ID}`)) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width >= 0.5 * innerWidth && r.top <= 120 && r.bottom > 0 && r.bottom <= 0.4 * innerHeight) b = Math.max(b, r.bottom);
-    }
-    return b;
-  }
-
-  // Where the card goes (S11). Never bottom-right: that is where agency chat widgets live (the 400 x 200 px corner is off limits).
-  // The top bar (listening, typing, thinking) is kept clear too: the card starts below it.
-  function topBarRects() { return [ui.bar, ui.typebar, ui.pill].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()); }
-  function topBarBottoms() { return topBarRects().map((r) => r.bottom); }
-  //   0. Beside the highlight (the marks), on the side with more free space, when there is one.
-  //   1. Top-right, 16 px below the page header, when it covers no link, heading, label or form control, and not the marks or the bubble.
-  //   2. Otherwise the least-covering spot on the left side, clear of the dock and its two hover circles.
-  // The shrunk pill keeps the corner the card was in: same side, same top.
-  let cardSpot = null; // { side: 'right' | 'left', top, left } of the card as last placed
+  // The answer card sits in the bottom-right corner of the window, 16 px from the right and bottom edges, always. The corner is set in
+  // the CSS (.card and .mini in overlay.js), so the card does not follow the highlight, the page, the scroll or the top bar. Minimizing
+  // and reopening use the same corner. The card's height is capped by its CSS max-height, so it stays inside the window.
   function layoutCard() { placeCard(); core.syncHint?.(); }
   function placeCard() {
     if (!ui || !cardState) return;
-    const shrunk = cardState.shrunk, el = shrunk ? ui.mini : ui.card;
-    if (el.hidden) return;
-    const vw = innerWidth, vh = innerHeight, M = 24;
-    const top0 = Math.max(M, Math.round(headerBottom()) + 16, ...topBarBottoms().map((b) => Math.round(b) + 8)); // below the header, and below the top bar when it is up
-    const CHAT = { l: vw - 400, t: vh - 200, r: vw, b: vh }; // the chat-widget corner
-    if (!shrunk) el.style.maxHeight = ''; // measure at the natural height first
-    let w = el.offsetWidth, h = el.offsetHeight;
-    const keepOut = [marksShown ? markBox() : null, ui.bubble.hidden ? null : ui.bubble.getBoundingClientRect(), ...topBarRects()]
-      .filter(Boolean).map((r) => { const q = { l: r.l ?? r.left, t: r.t ?? r.top, r: r.r ?? r.right, b: r.b ?? r.bottom }; return { l: q.l - 8, t: q.t - 8, r: q.r + 8, b: q.b + 8 }; });
-    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-    const ov = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
-    const rects = pageRects(null, true);
-    const dockY = vh / 2, DOCK = { l: 0, t: dockY - 32 - 56, r: 260, b: dockY + 32 + 56 }; // the dock and where its hover circles open
-    const costOf = (c, { dock = false } = {}) => {
-      let cost = 0;
-      if (hit(c, CHAT)) cost += 1e12;
-      for (const k of keepOut) if (hit(c, k)) cost += 1e9;
-      if (dock && hit(c, DOCK)) cost += 1e6;
-      for (const r of rects) if (hit(c, r)) cost += r.hard ? 1e4 + ov(c, r) / 10 : ov(c, r) / 100;
-      return cost;
-    };
-    const rectAt = (l, t) => ({ l, t, r: l + w, b: t + h });
-    const place = (side, l, t) => { cardSpot = { side, left: l, top: t }; Object.assign(el.style, { left: l + 'px', top: t + 'px' }); };
-
-    if (shrunk) { // the pill: the card's corner, then down that column until it is clear of the marks and the bubble
-      const side = cardSpot?.side || 'right', t0 = cardSpot?.top ?? top0;
-      const l = cardSpot?.left ?? (side === 'right' ? vw - w - M : 64); // the card's own left edge: a card beside a highlight is not on the edge
-      let t = t0;
-      while (t + h < vh - M && keepOut.some((k) => hit(rectAt(l, t), k))) t += 24;
-      Object.assign(el.style, { left: l + 'px', top: t + 'px' });
-      return;
-    }
-
-    // The card grows to fit the window (viewport height - top - 24 px) and scrolls only past that, so a list of 6 never loses a row (N1).
-    // On the right it must also stay out of the chat-widget corner; a card too tall for that goes to the left instead of shrinking.
-    const limit = Math.max(240, vh - top0 - M);
-    const capRight = Math.max(240, Math.min(limit, vh - 200 - top0)); // the right column's height when the left is worse
-
-    // 0. Beside the highlight (N2): on the side with more free space, 12 px from the marks, top aligned with them, inside the viewport.
-    // A highlight within 15% of the viewport width of the middle takes the nearer edge column instead. Nothing is centred.
-    const hl = markBox();
-    if (hl) {
-      el.style.maxHeight = limit + 'px';
-      h = el.offsetHeight;
-      const cx = (hl.l + hl.r) / 2, G = 12;
-      const t = Math.max(top0, Math.min(hl.t, vh - h - M));
-      const cands = [];
-      if (Math.abs(cx - vw / 2) >= vw * 0.15) {
-        const freeR = vw - hl.r - M, freeL = hl.l - M;
-        const sides = freeR >= freeL ? ['right', 'left'] : ['left', 'right'];
-        for (const s of sides) cands.push({ side: s, l: s === 'right' ? hl.r + G : hl.l - G - w });
-      }
-      cands.push({ side: cx < vw / 2 ? 'left' : 'right', l: cx < vw / 2 ? M : vw - w - M }); // the nearer edge column
-      for (const c of cands) {
-        if (c.l < M || c.l + w > vw - M) continue;
-        if (costOf(rectAt(c.l, t), { dock: true }) < 1e4) { place(c.side, c.l, t); return; }
-      }
-    }
-    const right = { l: vw - w - M, t: top0, r: vw - M, b: top0 + Math.min(h, limit) };
-    const rightCost = costOf(right);
-    if (rightCost < 1e4) { el.style.maxHeight = limit + 'px'; place('right', right.l, right.t); return; }
-
-    // Left side: x 64 (beside the dock) or x 272 (past its hover circles), y from just below the header down; the cheapest spot wins.
-    el.style.maxHeight = limit + 'px';
-    h = el.offsetHeight;
-    let best = null;
-    const xs = [64, 272]; // plus the columns just left of the chat corner, so a tall card can sit beside the page's text, not on it
-    for (let x = vw - 400 - 16 - w; x > 272 + 40; x -= 60) xs.push(x);
-    for (const x of xs) {
-      for (let i = 0; i <= 8; i++) {
-        const t = Math.round(top0 + (Math.max(top0, vh - h - M) - top0) * (i / 8));
-        const c = rectAt(x, t);
-        const cost = costOf(c, { dock: true }) + (vw - x) / 1000 + i * 0.1;
-        if (!best || cost < best.cost) best = { cost, l: x, t };
-      }
-    }
-    if (best.cost < rightCost) place('left', best.l, best.t);
-    else { el.style.maxHeight = capRight + 'px'; place('right', right.l, right.t); }
+    const el = cardState.shrunk ? ui.mini : ui.card;
+    el.style.left = el.style.top = ''; // no position left over from an older placement: the CSS corner applies
+    el.style.maxHeight = '';
   }
   core.layoutCard = layoutCard;
 
@@ -780,11 +694,14 @@
     const entry = registry.get(id);
     if (!entry && textRegistry.has(id)) return pointText(msg);
     if (!entry || !entry.el.isConnected) return { ok: false, error: t(lang, 'stale', { id }) };
+    // msg.ids (optional): the other elements the reply points at too. Each must still be on the page.
+    const more = (msg.ids || []).map(String).filter((x) => x !== id).map((x) => registry.get(x));
+    if (more.some((e) => !e || !e.el.isConnected)) return { ok: false, error: t(lang, 'stale', { id }) };
     const r = liveRect(entry);
     if (r.top < 0 || r.top + r.height > innerHeight || r.left < 0 || r.left + r.width > innerWidth) {
       entry.el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     }
-    begin(msg, { kind: 'el', entry });
+    begin(msg, { kind: 'el', entry, more });
     return { ok: true, rect: liveRect(entry), at: Date.now() };
   }
 

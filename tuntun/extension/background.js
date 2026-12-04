@@ -1,7 +1,8 @@
 // Tuntun service worker: Alt+T, recording through the offscreen document, guide turns, reply speech, session memory,
 // the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
 // recording and playback ported from p7-onpage-voice/extension/background.js.
-import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED, replyLang } from './llm.js';
+import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED, replyLang, PINNED_CHAT, PROXY_REASONING_EFFORT } from './llm.js';
+import { record } from './observe.js';
 import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
 import './i18n.js';
 import './redact.js';
@@ -246,8 +247,8 @@ function voiceTurn(tabId, m) {
     lat(turnId, 'transcript');
     if (!text?.trim()) return void (await toTab(tabId, 'tt:error', { kind: 'nospeech' }));
     await toTab(tabId, 'tt:status', { kind: 'thinking' });
-    await remember({ question: text, tabId });
-    return turn({ question: text, tabId, turnId });
+    await remember({ question: text, tabId, mode: 'voice' });
+    return turn({ question: text, tabId, turnId, mode: 'voice' });
   }));
 }
 
@@ -281,7 +282,37 @@ async function getPackFor(host, onFetch) {
 
 // ---------- one guide turn ----------
 // question = user's words; sel = explain the selected text (ring on it).
-async function turn({ question, tabId, turnId, sel = false }) {
+// Every turn is recorded once in the diagnostics log (observe.js), on every exit: a reply, not found, a reset or an error.
+async function turn(args) {
+  const obs = {
+    id: args.turnId ?? null, time: new Date().toISOString(), mode: args.mode || (args.sel ? 'explain' : 'typed'), input: args.question ?? null,
+    model: null, reasoningEffort: PROXY_REASONING_EFFORT, replyLang: null, sttLang: null, speakLang: null,
+    page: null, intent: null, raw: null, parsed: null, timing: null, errors: [], passes: 0,
+  };
+  try { return await runTurn(args, obs); }
+  catch (e) { obs.errors.push(String(e?.message || e)); throw e; }
+  finally { record(obs); } // never rejects: observe.js catches its own errors, so the reply is never held up
+}
+
+// The source ids of a reply: S1 or S2 (a listed source), page, url:<host> (a link that is not listed), or bad.
+const srcIds = (s) => (!s ? [] : s.ref ? [s.ref] : s.page ? ['page'] : s.url ? [`url:${hostOfUrl(s.url)}`] : ['bad']);
+// The page map line of the id the reply pointed at: its role and accessible name (or text), 80 characters at most.
+function pointTarget(mapText, id) {
+  if (id == null) return { role: null, label: null };
+  const line = String(mapText || '').split('\n').find((l) => l.startsWith(`${id} `)) || '';
+  const m = /^\d+ (\S+)(?: "([^"]*)")?/.exec(line);
+  return m ? { role: m[1], label: (m[2] ?? '').slice(0, 80) } : { role: null, label: null };
+}
+function parsedForLog(p, grounded, mapText) {
+  return {
+    view: p.view, viewTag: p.viewTag, srcIds: srcIds(p.src),
+    point: { id: p.point?.id ?? null, ...pointTarget(mapText, p.point?.id), pointTag: p.pointTag, resolved: null },
+    noSrc: p.noSrc, grounded: grounded.ok ? 'yes' : grounded.why,
+    backstop: p.backstops ? 'yes' : 'no', backstopKinds: p.backstopKinds,
+  };
+}
+
+async function runTurn({ question, tabId, turnId, sel = false }, obs) {
   const lang = await getLang();
   const reply = await replyLang(); // the reply text, the reply voice (replyLang, popup); the menu language `lang` stays for the UI strings
   const prefs = await getPrefs();
@@ -289,12 +320,17 @@ async function turn({ question, tabId, turnId, sel = false }) {
   const host = hostOfUrl(tab.url);
   sayWord(tab.id, 'reading', 'read-page');
   const [map, pk] = await Promise.all([getMap(tab.id), getPackFor(host, () => sayWord(tab.id, 'checking', 'fetch-pack'))]);
+  const cfgNow = await chrome.storage.local.get({ provider: 'openai-compatible', chatModel: '' });
+  obs.model = cfgNow.provider === 'mock' ? 'mock' : cfgNow.chatModel || PINNED_CHAT; // an empty chatModel means the proxy's pinned model
+  obs.replyLang = reply; obs.sttLang = obs.mode === 'voice' ? reply : null; obs.speakLang = prefs.voice ? reply : null;
+  obs.page = { host, chars: map.text.length };
   let s = await getS();
   if (!s || s.done) {
     s = { goal: question, turns: s?.turns ?? [], step: null, done: false }; // new goal keeps earlier turns as history
   }
   // Asks from the page bring their own turnId and release time.
   if (!turnId) { turnId = newTurnId(); lat(turnId, 'release', { kind: sel ? 'explain' : 'direct' }); }
+  obs.id = turnId;
   s.tabId = tab.id;
   const url = cleanUrl(map.url), title = map.title;
   const text = question;
@@ -317,17 +353,22 @@ async function turn({ question, tabId, turnId, sel = false }) {
     const live = livePartial(tab.id, turnId, prefs, selText);
     let answering = false; // the first answer text of this pass switches the word from thinking to answering
     sayWord(tab.id, 'thinking', 'chat-request');
+    const passT0 = Date.now(), passFirst = { at: 0 }; // the log's timing: from this pass's chat request
+    obs.passes = pass;
     try {
       const raw = await chat(messagesFor(sources), {
         onTiming: upTo(turnId),
         onReasoning: () => lat(turnId, 'reasoning'),
         onDelta: (soFar) => {
           lat(turnId, 'reply');
+          passFirst.at ||= Date.now();
           if (!answering && soFar.trim()) { answering = true; sayWord(tab.id, 'answering', 'first-content'); }
           speaker?.feed(soFar, sources); live(soFar, sources);
         },
       });
       p = parseReply(raw);
+      obs.raw = raw; obs.intent = p.intent;
+      obs.timing = { firstTokenMs: passFirst.at ? passFirst.at - passT0 : null, fullMs: Date.now() - passT0 };
       lat(turnId, 'replyDone'); // the end of the last pass: the whole reply is here
     } catch (e) { speaker?.cancel(); await toTab(tab.id, 'tt:clear'); throw e; }
     await partialQ; // a partial bubble update must not arrive after the answer
@@ -343,8 +384,9 @@ async function turn({ question, tabId, turnId, sel = false }) {
     sources = [...linked, ...packSrc];
   }
 
+  obs.parsed = parsedForLog(p, grounded, map.text);
   if (!grounded.ok) {
-    return notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel });
+    return notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel, obs });
   }
   // The source the card or the bubble shows (S12): our date, the source's title and never its address, never the model's.
   let shownSrc = null;
@@ -371,6 +413,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
     if (!pointed.ok) await toTab(tab.id, 'tt:say', present);
   } else await toTab(tab.id, 'tt:say', { ...present, sel }); // nothing to point at: show the words (and ring the selection, for an explain turn)
+  if (pointed) obs.parsed.point.resolved = pointed.ok; // the page found the element or text line the reply pointed at
   if (!(pointed?.ok || sel)) lat(turnId, 'noRing'); // otherwise the page reports 'landed' when the buddy arrives
   return { parsed: p, pointed };
 }
@@ -397,7 +440,7 @@ function shortTitle(title) {
 
 // S15: no source supports an answer. Say so in the words the page speaks, and point at the page's own help or contact link.
 // With no such link, show the agency's help page from the pack as a link the user can click. Never a guess from memory.
-async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel }) {
+async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel, obs }) {
   const help = await toTab(tab.id, 'tt:find-help');
   const hp = packHelp(pk);
   const agency = hp?.agency || host.replace(/^www\./, '');
@@ -416,6 +459,10 @@ async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel
     pointed = await toTab(tab.id, 'tt:point', { id: help.id, label: help.label, ...present }) ?? { ok: false };
     if (!pointed.ok) await toTab(tab.id, 'tt:say', present);
   } else await toTab(tab.id, 'tt:say', { ...present, sel });
+  if (obs?.parsed) { // the log: this reply is a not-found; the element pointed at is the help link, when there is one
+    obs.parsed.notFound = true;
+    obs.parsed.point = { id: help?.id ?? null, role: help ? 'link' : null, label: help?.label ?? null, pointTag: obs.parsed.point.pointTag, resolved: pointed ? pointed.ok : null };
+  }
   if (!pointed?.ok) lat(turnId, 'noRing');
   return { notFound: true, pointed };
 }
@@ -491,7 +538,7 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
       if (!text) return false;
       const turnId = newTurnId();
       lat(turnId, 'release', { kind: 'typed' });
-      serial(() => guarded(tabId, async () => { await remember({ question: text, tabId }); return turn({ question: text, tabId, turnId }); }));
+      serial(() => guarded(tabId, async () => { await remember({ question: text, tabId, mode: 'typed' }); return turn({ question: text, tabId, turnId, mode: 'typed' }); }));
       return false;
     }
     case 'tt:ask-selection': {

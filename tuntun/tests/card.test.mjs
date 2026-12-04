@@ -32,7 +32,7 @@ try {
     await page.bringToFront();
     await until(() => page.evaluate(() => !!document.getElementById('__tt_overlay')), 8000);
     await sleep(300);
-    // an agency chat widget in the bottom-right corner, as on real portals: the card and its pill must stay out of that corner
+    // an agency chat widget in the bottom-right corner, as on real portals (the card is pinned over its corner; see A15)
     await page.evaluate(() => { const b = document.createElement('button'); b.id = 'tanya'; b.textContent = 'Tanya Kami'; b.style.cssText = 'position:fixed;right:24px;bottom:24px;width:180px;height:64px;border-radius:32px;background:#13254a;color:#fff;border:0;font:16px system-ui'; document.body.append(b); });
     return (await sw.evaluate(async (o) => (await chrome.tabs.query({})).find((t) => t.url?.startsWith(o))?.id, origin));
   };
@@ -75,7 +75,7 @@ try {
   await page.bringToFront();
   o = await waitOverlay(page, (x) => x.card, 6000);
   check(!!o && o.card.title === '3 documents' && o.card.done.join() === 'true,false,false', 'A16: after navigating in the same tab the card and its tick are back');
-  const kept = await sw.evaluate(async () => ({ local: Object.entries(await chrome.storage.local.get(null)).filter(([k]) => !k.startsWith('mock')), session: await chrome.storage.session.get('cards') }));
+  const kept = await sw.evaluate(async () => ({ local: Object.entries(await chrome.storage.local.get(null)).filter(([k]) => !k.startsWith('mock') && k !== 'observeLog'), session: await chrome.storage.session.get('cards') })); // observeLog: the diagnostics log holds raw replies by design (observe.js)
   check(JSON.stringify(kept.local).indexOf('3 documents') < 0 && JSON.stringify(kept.session).includes('3 documents'), 'the kept card is in storage.session only (gone when Chrome closes), never in storage.local');
   await page.locator('.card .ghost[aria-label="Close"]').click();
   await page.goto(`${origin}/pasport.html`);
@@ -94,53 +94,35 @@ try {
       o = await overlay(page);
       const rects = await pageRects(page);
       const covered = rects.filter((r) => hit(o.card, r)).map((r) => `${r.what} "${r.text}"`);
-      const chat = { l: w - 400, t: h - 200, r: w, b: h };
-      check(covered.length === 0 && !hit(o.card, chat) && !hit(o.card, { l: o.marks.l - 8, t: o.marks.t - 8, r: o.marks.r + 8, b: o.marks.b + 8 }) && (!o.bubble || !hit(o.card, o.bubble)) && o.card.l >= 0 && o.card.r <= w && o.card.t >= 0 && o.card.b <= h,
-        `A15: on ${name} at ${w}x${h} the card (${Math.round(o.card.l)},${Math.round(o.card.t)}) covers no link, heading, control or label, nor the marks, the bubble or the bottom-right chat corner${covered.length ? `: ${covered.join('; ')}` : ''}`);
+      // the agency chat button in the corner is covered on purpose: the card is pinned to the bottom right (B1)
+      const hardCovered = covered.filter((c) => !c.includes('"Tanya Kami"'));
+      check(hardCovered.length === 0 && !hit(o.card, { l: o.marks.l - 8, t: o.marks.t - 8, r: o.marks.r + 8, b: o.marks.b + 8 }) && (!o.bubble || !hit(o.card, o.bubble)) && o.card.l >= 0 && o.card.r <= w && o.card.t >= 0 && o.card.b <= h,
+        `A15: on ${name} at ${w}x${h} the card (${Math.round(o.card.l)},${Math.round(o.card.t)}) covers no link, heading, control or label, nor the marks or the bubble${hardCovered.length ? `: ${hardCovered.join('; ')}` : ''}`);
     }
   }
   await page.setViewportSize({ width: 1366, height: 768 });
 
-  // ---- B1: the card goes top-right, below the page header; the pill stays in the card's corner ----
-  const CHAT = (w, h) => ({ l: w - 400, t: h - 200, r: w, b: h });
+  // ---- B1: the card sits in the bottom-right corner, 16 px from the right and bottom edges, on every page; the pill and the reopened card use the same corner ----
+  const corner = (p, w, h) => !!p && Math.abs(p.r - (w - 16)) <= 1 && Math.abs(p.b - (h - 16)) <= 1;
   for (const [w, h] of [[1366, 768], [1280, 720]]) {
     await page.setViewportSize({ width: w, height: h });
-    tab = await open('pasport.html');
-    o = await ask(CARD(await firstLink(tab, / link "Kutipan Pasport"/)), 'free top right');
-    await waitOverlay(page, (x) => x.marks && x.card, 8000);
-    await sleep(400);
-    o = await overlay(page);
-    const m = o.marks;
-    const beside = Math.abs(o.card.l - (m.r + 12)) <= 2 || Math.abs(o.card.r - (m.l - 12)) <= 2;
-    check(beside && !hit(o.card, CHAT(w, h)) && o.card.t >= 0 && o.card.b <= h,
-      `B1: at ${w}x${h} the card sits beside its highlight, 12 px from the marks (card ${Math.round(o.card.l)},${Math.round(o.card.t)} to ${Math.round(o.card.r)},${Math.round(o.card.b)}; marks ${Math.round(m.l)},${Math.round(m.t)} to ${Math.round(m.r)},${Math.round(m.b)})`);
-    const was = { l: o.card.l, r: o.card.r, t: o.card.t };
-    await page.locator('.card .ghost[aria-label="Shrink"]').click();
-    await sleep(400);
-    o = await overlay(page);
-    check(!!o.mini && Math.abs(o.mini.t - was.t) <= 1 && (Math.abs(o.mini.r - was.r) <= 1 || Math.abs(o.mini.l - was.l) <= 1) && !hit(o.mini, CHAT(w, h)), `B1: at ${w}x${h} the shrunk pill stays in the card's corner (pill ${Math.round(o.mini?.l)}-${Math.round(o.mini?.r)}, top ${Math.round(o.mini?.t)}; card was ${Math.round(was.l)}-${Math.round(was.r)}, ${Math.round(was.t)})`);
-    await page.locator('.mini').click();
-    await page.locator('.card .ghost[aria-label="Close"]').click();
-  }
-  // top-right would cover a heading and links: the least-covering spot on the left, clear of the dock and its hover circles
-  for (const [w, h] of [[1366, 768], [1280, 720]]) {
-    await page.setViewportSize({ width: w, height: h });
-    tab = await open('pojok.html');
-    o = await ask(CARD(await firstLink(tab, / link "Kutipan Pasport"/)), 'busy top right');
-    await waitOverlay(page, (x) => x.marks && x.card, 8000);
-    await sleep(400);
-    o = await overlay(page);
-    const hard = (await pageRects(page)).filter((r) => hit(o.card, r)).map((r) => `${r.what} "${r.text}"`);
-    const dock = { l: 0, t: h / 2 - 88, r: 260, b: h / 2 + 88 };
-    check(o.card.l < w / 2 && hard.length === 0 && !hit(o.card, CHAT(w, h)) && !hit(o.card, dock),
-      `B1: at ${w}x${h} with links and a heading top-right the card moves to the left (${Math.round(o.card.l)},${Math.round(o.card.t)}), covers nothing${hard.length ? ` but ${hard.join('; ')}` : ''}, and keeps clear of the dock and the chat corner`);
-    const was = { l: o.card.l, t: o.card.t };
-    await page.locator('.card .ghost[aria-label="Shrink"]').click();
-    await sleep(400);
-    o = await overlay(page);
-    check(!!o.mini && Math.abs(o.mini.l - was.l) <= 1 && Math.abs(o.mini.t - was.t) <= 1 && !hit(o.mini, CHAT(w, h)), `B1: at ${w}x${h} the pill stays in the card's left corner (pill ${Math.round(o.mini?.l)}, ${Math.round(o.mini?.t)}; card was ${Math.round(was.l)}, ${Math.round(was.t)})`);
-    await page.locator('.mini').click();
-    await page.locator('.card .ghost[aria-label="Close"]').click();
+    for (const name of ['pasport.html', 'pojok.html']) {
+      tab = await open(name);
+      o = await ask(CARD(await firstLink(tab, / link "Kutipan Pasport"/)), `corner on ${name}`);
+      await waitOverlay(page, (x) => x.marks && x.card, 8000);
+      await sleep(400);
+      o = await overlay(page);
+      check(corner(o.card, w, h) && o.card.l >= 0 && o.card.t >= 0, `B1: on ${name} at ${w}x${h} the card sits in the bottom-right corner, 16 px from the right and bottom edges (card ${Math.round(o.card.l)},${Math.round(o.card.t)} to ${Math.round(o.card.r)},${Math.round(o.card.b)})`);
+      await page.locator('.card .ghost[aria-label="Shrink"]').click();
+      await sleep(400);
+      o = await overlay(page);
+      check(corner(o.mini, w, h), `B1: at ${w}x${h} the shrunk pill sits in the same corner (pill ${Math.round(o.mini?.l)}-${Math.round(o.mini?.r)}, ${Math.round(o.mini?.t)}-${Math.round(o.mini?.b)})`);
+      await page.locator('.mini').click();
+      await sleep(400);
+      o = await overlay(page);
+      check(corner(o.card, w, h), `B1: at ${w}x${h} reopening the card puts it back in the same corner (card ${Math.round(o.card?.l)},${Math.round(o.card?.t)} to ${Math.round(o.card?.r)},${Math.round(o.card?.b)})`);
+      await page.locator('.card .ghost[aria-label="Close"]').click();
+    }
   }
   await page.setViewportSize({ width: 1366, height: 768 });
 
@@ -151,11 +133,11 @@ try {
   await sleep(400);
   o = await overlay(page);
   check(o.card.eyebrow.startsWith('Steps') && o.card.title === 'Step 2 of 3' && o.card.sub === '' && o.card.done.join() === 'true,false,false', `S14: a steps card shows "Step 2 of 3" as its fact, has no line under it when the reply names no task (never the portal's name), and ticks the finished step (${o.card.title}; ${o.card.sub})`);
-  // N1: six rows on a 1366x768 window never scroll; the card grows to the window (card bottom <= 768 - 24) and stays out of the chat corner
+  // N1: six rows on a 1366x768 window never scroll, and the card stays whole in the bottom-right corner (16 px from the bottom)
   o = await ask('[VIEW:card][SHOW:Your steps in the long portal][SHOW:Open e-Filing][SHOW:Pick Form BE][SHOW:Fill in your income][SHOW:Add your employer details][SHOW:Check everything][SHOW:Send the form][SRC:page][FOR:Form BE] Now pick the form. [POINT:' + ef + '] [STEP:2/6:Pick Form BE]');
   await sleep(400);
   o = await overlay(page);
-  check(o.card.items.length === 6 && o.card.listCut === 0 && !o.card.scrollHint && o.card.b <= 768 - 24 && !(o.card.r > 1366 - 400 && o.card.b > 768 - 200), `N1: 6 rows show in full with no scroll (cut ${o.card.listCut}px, card bottom ${Math.round(o.card.b)}, right ${Math.round(o.card.r)})`);
+  check(o.card.items.length === 6 && o.card.listCut === 0 && !o.card.scrollHint && Math.abs(o.card.b - (768 - 16)) <= 1 && Math.abs(o.card.r - (1366 - 16)) <= 1, `N1: 6 rows show in full with no scroll (cut ${o.card.listCut}px, card bottom ${Math.round(o.card.b)}, right ${Math.round(o.card.r)})`);
   const nowBold = await page.evaluate(() => getComputedStyle(document.getElementById('__tt_overlay').shadowRoot.querySelectorAll('.card .item')[1]).fontFamily);
   check(/Poppins/.test(nowBold), `S14: the current step row is set in the heading font (${nowBold.slice(0, 40)})`);
   const many = Array.from({ length: 8 }, (_, i) => `[SHOW:Item ${i + 1}]`).join('');

@@ -107,6 +107,8 @@ User: is my application approved? (PAGE MAP: 14 text "Status: Approved") You: [S
 User: where do I put my income? You: [SRC:page][VIEW:label][SHOW:Fill this in.] This box is for your monthly income. [POINT:12]
 User: what do I need to bring? (PAGE MAP: text "Your MyKad", text "Your old passport") You: [SRC:page][VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need both. [POINT:none]
 
+Intent tag: right after the view tag, in every reply (NOSRC replies too), write [INTENT:<what the user wants, in English, 8 words or fewer>], for example [INTENT:find the MyTax login link].
+
 Layout of a reply: [SRC:...] first, then the view tag, then [SHOW:title][SHOW:fact] lines, then 1-2 spoken sentences, then [STEP:...] and [DONE] when they apply, then [POINT:<id>] or [POINT:none] as the very last thing. A reply that is only [NOSRC] is [NOSRC][POINT:none].
 Before you send: the very first characters of a reply that states anything are a source tag [SRC:...], even when you point at text, and even when the answer is a step or a yes/no; every number in the spoken part is also in SHOW; both SHOW and the spoken part are in ${language} (translate facts from the page or sources, never copy in the other language); nothing is in the reply that the page or sources do not say, otherwise send [NOSRC][POINT:none]. Check the end: the reply's last characters are a [POINT:...] tag, one per reply.`;
 }
@@ -118,6 +120,7 @@ const SHOW_TAG = /\[SHOW:([^\]]*)\]/gi;
 const SRC_TAG = /\[SRC:([^\]]*)\]/gi;
 const VIEW_TAG = /\[VIEW:\s*(highlight|label|card)\s*\]/gi; // the one view tag per reply (see the prompt)
 const VIEWS = new Set(['highlight', 'label', 'card']);
+const INTENT_TAG = /\[INTENT:([^\]]*)\]/gi; // the model's one-line reading of the user's request (see the prompt)
 
 // Spoken or shown web addresses (the user can see the link; reading it out is useless to them).
 const URL_TAIL = '[^\\s]*[^\\s.,;:!?)\\]\'"]';
@@ -180,12 +183,14 @@ function actionableKinds(show, step) {
 // Tags may sit anywhere; a missing SHOW is allowed (the bubble then falls back to SPEAK).
 export function parseReply(reply) {
   let open = ''; // a SHOW tag cut off before its "]" still counts
-  const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC|FOR|VIEW):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
+  const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC|FOR|VIEW|INTENT):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
   const show = [...raw.matchAll(SHOW_TAG), ...(open ? [[0, open]] : [])]
     .map((m) => cleanText(m[1].replace(/\s+/g, ' ').trim()).replace(/^(?:Step|Langkah)\s+\d+\s*[:.)\-]\s*/i, '')).filter(Boolean);
   const srcRaw = [...raw.matchAll(SRC_TAG)].at(-1)?.[1] ?? /\[(S\d+)\]/i.exec(raw)?.[1];
   const viewRaw = ([...raw.matchAll(VIEW_TAG)][0]?.[1] || '').toLowerCase(); // the first view tag the model wrote
-  const body = raw.replace(SHOW_TAG, ' ').replace(SRC_TAG, ' ').replace(/\[S\d+\]/gi, ' ').replace(VIEW_TAG, ' ');
+  // [INTENT:...]: what the model says the user wants (the prompt asks for it in every reply). Kept for the diagnostics log, never shown or spoken.
+  const intent = cleanText(([...raw.matchAll(INTENT_TAG)].at(-1)?.[1] || '').replace(/\s+/g, ' ')).slice(0, 100) || null;
+  const body = raw.replace(SHOW_TAG, ' ').replace(SRC_TAG, ' ').replace(/\[S\d+\]/gi, ' ').replace(VIEW_TAG, ' ').replace(INTENT_TAG, ' ');
 
   // One pointing tag ends every reply: [POINT:<id>] (digits, the number of a PAGE MAP line) or [POINT:none]. pointTag tells the
   // three failure-relevant cases apart: 'ref' (an id), 'none' (the model says nothing fits), 'bad' (a tag that is neither),
@@ -219,6 +224,7 @@ export function parseReply(reply) {
     card: view === 'card' && show.length ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
     view, // 'highlight' | 'label' | 'card': how the answer is shown
     viewTag: tagView, // the tag the model wrote, or null when it wrote none
+    intent, // the [INTENT:...] line, or null when the model wrote none (diagnostics only)
     backstops: forced ? facts.length : 0, // the backstop's counter: actionable kinds that turned a highlight into a card
     backstopKinds: forced ? facts : [],
     point: pointTag === 'ref' ? { id: first } : null, // the id of the PAGE MAP line; the page decides whether it is an element or a text line
@@ -457,7 +463,10 @@ export async function listModels() {
 
 // Check connection (popup and options): one GET /models through the proxy, which tests the proxy, the access code, the key and ILMU
 // at once. Returns the i18n key of the status line and its values. PINNED_CHAT is the proxy's CHAT_MODEL (proxy/wrangler.toml).
-const PINNED_CHAT = 'ilmu-glm-5.3-flash';
+export const PINNED_CHAT = 'ilmu-glm-5.3-flash';
+// The proxy sends this reasoning effort to ILMU (proxy/wrangler.toml CHAT_REASONING_EFFORT). The extension does not send it; the
+// diagnostics log records it. Keep the two values equal.
+export const PROXY_REASONING_EFFORT = 'low';
 export async function checkConnection() {
   const c = await cfg();
   const t0 = performance.now();
