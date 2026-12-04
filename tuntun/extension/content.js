@@ -336,11 +336,17 @@
     return u && { l: u.l, t: u.t, r: u.r, b: u.b };
   }
 
+  // One element's box, with its label's text when it has one.
+  function elementBox(entry) {
+    const r = liveRect(entry), box = { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }, lb = labelBox(entry);
+    return lb ? { l: Math.min(box.l, lb.l), t: Math.min(box.t, lb.t), r: Math.max(box.r, lb.r), b: Math.max(box.b, lb.b) } : box;
+  }
   function targetRect() {
     if (!target) return null;
     if (target.kind === 'el') {
-      const r = liveRect(target.entry), box = { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }, lb = labelBox(target.entry);
-      return lb ? { l: Math.min(box.l, lb.l), t: Math.min(box.t, lb.t), r: Math.max(box.r, lb.r), b: Math.max(box.b, lb.b) } : box;
+      // A reply that points at several elements: the marks and the bubble take the box of all of them (target.more holds the others).
+      const boxes = [target.entry, ...(target.more || [])].map(elementBox);
+      return { l: Math.min(...boxes.map((b) => b.l)), t: Math.min(...boxes.map((b) => b.t)), r: Math.max(...boxes.map((b) => b.r)), b: Math.max(...boxes.map((b) => b.b)) };
     }
     if (target.kind === 'text') { const u = unionOfRanges(target.ranges); return u && { l: u.l, t: u.t, r: u.r, b: u.b }; }
     const r = target.range.getBoundingClientRect();
@@ -688,11 +694,14 @@
     const entry = registry.get(id);
     if (!entry && textRegistry.has(id)) return pointText(msg);
     if (!entry || !entry.el.isConnected) return { ok: false, error: t(lang, 'stale', { id }) };
+    // msg.ids (optional): the other elements the reply points at too. Each must still be on the page.
+    const more = (msg.ids || []).map(String).filter((x) => x !== id).map((x) => registry.get(x));
+    if (more.some((e) => !e || !e.el.isConnected)) return { ok: false, error: t(lang, 'stale', { id }) };
     const r = liveRect(entry);
     if (r.top < 0 || r.top + r.height > innerHeight || r.left < 0 || r.left + r.width > innerWidth) {
       entry.el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     }
-    begin(msg, { kind: 'el', entry });
+    begin(msg, { kind: 'el', entry, more });
     return { ok: true, rect: liveRect(entry), at: Date.now() };
   }
 
