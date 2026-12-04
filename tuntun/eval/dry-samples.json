@@ -460,6 +460,26 @@
       }
     },
     {
+      "case": "p02",
+      "lang": "en",
+      "label": "showLangMismatch: English SPEAK with Malay SHOW (>=3 Malay markers) is caught",
+      "raw": "[SRC:S1][SHOW:Bayaran untuk warga emas][SHOW:RM175 untuk pasport dan dokumen ini] Senior citizens pay RM175, and I put the details on screen.",
+      "expect": {
+        "grounded": true,
+        "showLangMismatch": true
+      }
+    },
+    {
+      "case": "g03",
+      "lang": "en",
+      "label": "langMismatch: short proper-noun SHOW does not false-trigger",
+      "raw": "[SRC:page][SHOW:MyTax][SHOW:Borang BE] Open MyTax and pick Borang BE. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "showLangMismatch": null
+      }
+    },
+    {
       "case": "g01",
       "lang": "en",
       "label": "good: [NOSRC][POINT:none] counts as couldn't-find and has a POINT tag",

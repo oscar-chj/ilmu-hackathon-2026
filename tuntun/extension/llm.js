@@ -100,7 +100,7 @@ Source tag: a reply that states a fact starts with a source tag, before any SHOW
 ${EXAMPLES[lang === 'ms' ? 'ms' : 'en']}
 
 Layout of a reply: [SRC:...] first, then [SHOW:title][SHOW:fact] lines, then 1-2 spoken sentences, then [STEP:...] and [DONE] when they apply, then [POINT:<id>] or [POINT:none] as the very last thing. A reply that is only [NOSRC] is [NOSRC][POINT:none].
-Before you send: the very first characters of a reply that states anything are a source tag [SRC:...], even when you point at text, and even when the answer is a step or a yes/no; every number in the spoken part is also in SHOW; nothing is in the reply that the page or sources do not say, otherwise send [NOSRC][POINT:none]. Check the end: the reply's last characters are a [POINT:...] tag, one per reply.`;
+Before you send: the very first characters of a reply that states anything are a source tag [SRC:...], even when you point at text, and even when the answer is a step or a yes/no; every number in the spoken part is also in SHOW; both SHOW and the spoken part are in ${language} (translate facts from the page or sources, never copy in the other language); nothing is in the reply that the page or sources do not say, otherwise send [NOSRC][POINT:none]. Check the end: the reply's last characters are a [POINT:...] tag, one per reply.`;
 }
 
 const TAGS = /\[(?:SHOW|SRC|POINT|STEP):[^\]]*\]|\[DONE\]|\[NOSRC\]|\[S\d+\]|\[[A-Z_]{3,}(?::[^\]]*)?\]|\[[^\]\[]{1,40}\]/gi; // the last two: a tag the model made up ([POINT_TITLE:...]) or a bracketed note ([Tidak boleh]) is never read aloud
