@@ -32,13 +32,35 @@
     {
       "case": "g01",
       "lang": "en",
-      "label": "C8 violation: deadline only in SPEAK",
+      "label": "C8 repaired: spoken-only deadline is appended to SHOW",
       "raw": "[SRC:page][SHOW:BE deadline] The online BE form is due on or before 15th May.",
       "expect": {
         "grounded": true,
         "answerOK": true,
         "unsupported": 0,
-        "c8": 2
+        "c8": 0
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "C8 repaired: spoken-only RM, %, and duration are appended to SHOW",
+      "raw": "[SRC:S1][SHOW:Fee][SHOW:Online] The fee is RM400 with 10% discount within 5 tahun.",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "c8": 0
+      }
+    },
+    {
+      "case": "g03",
+      "lang": "ms",
+      "label": "Langkah 1:/2: prefixes in SHOW are stripped",
+      "raw": "[SRC:page][SHOW:Cara daftar][SHOW:Langkah 1: Buka MyTax][SHOW:Langkah 2. Log masuk] Buka MyTax dan log masuk. [POINT:116]",
+      "expect": {
+        "grounded": true,
+        "formatOK": true,
+        "unsupported": 0
       }
     },
     {
