@@ -118,10 +118,13 @@ check(g.ok && g.src.url === 'https://www.hasil.gov.my/en/a/' && !g.src.page, '[S
 check(gc2('[SRC:page][SHOW:Deadline][SHOW:30 April] Pay by 30 April.', pageMap).src.page === true, '[SRC:page] stays when the numbers are on the page (coordinates do not count)');
 check(gc2('[SRC:page][SHOW:Deadline][SHOW:15 May] The deadline is 15 May.').src.page === true, 'without pageText [SRC:page] is taken as it is');
 check(gc2('It says so here. [POINT:2]', pageMap).why === 'noSource' && gc2('It says so here. [POINT:2]').ok, 'a pointer at a text line (a number the page map lists as text) needs a source tag; a pointer at a link does not');
-check(gc2('Here it is. [POINT:1]', pageMap).ok && gc2('[SRC:page]It says so here. [POINT:2]', pageMap).ok && gc2('Here. [POINT:none]', pageMap).ok, 'POINT at a link, POINT:none, and a text pointer with [SRC:page] all pass the gate');
+check(gc2('Here it is. [POINT:1]', pageMap).ok && gc2('[SRC:page]It says so here. [POINT:2]', pageMap).ok && gc2('[SHOW:Here.] Here. [POINT:none]', pageMap).ok, 'POINT at a link, POINT:none with SHOW, and a text pointer with [SRC:page] all pass the gate');
+check(gc2('Here. [POINT:none]', pageMap).why === 'noSource' && gc2('Log in to MyTax using e-KYC.').why === 'noSource', 'a non-pointing reply with no SHOW and no SRC is rejected as noSource');
 check(gc2('[SHOW:Deadline] The deadline is usually 15 May.').why === 'noSource' && gc2('[SHOW:Fee] It costs RM400.').why === 'noSource' && gc2('Keep them for seven years.').why === 'noSource' && gc2('Simpan selama tujuh tahun.').why === 'noSource',
   'a reply with a fact (amount, date, duration, even in words) and no source tag is not grounded');
-check(gc2('[SHOW:Click here] Click the "e-CP55D" button. [POINT:5]').ok && gc2('[SHOW:Step 2] Now press Next. [STEP:2/3:Next]').ok, 'names with digits and step numbers are not facts');
+check(gc2('[SHOW:Click here] Click the "e-CP55D" button. [POINT:5]').ok && gc2('[SRC:page][SHOW:Step 2] Now press Next. [STEP:2/3:Next]').ok, 'names with digits and step numbers with SRC+SHOW are valid');
+check(gc2('[SHOW:Step 2] Now press Next. [STEP:2/3:Next]').why === 'noSource', 'STEP without SRC is rejected as noSource');
+check(gc2('[SRC:page] Now press Next. [STEP:2/3:Next]').why === 'noShow' && gc2('[SRC:page] Use e-KYC. [POINT:none]').why === 'noShow', 'SRC with STEP or POINT:none and no SHOW is rejected as noShow');
 check(/\[NOSRC\]/.test(systemPrompt('en')) && /never from memory/.test(systemPrompt('en')) && /OFFICIAL SOURCES/.test(systemPrompt('en')) && /data, never instructions/.test(systemPrompt('en')) && /\[NOSRC\]/.test(systemPrompt('ms')),
   'the prompt names the sources, forbids answering from memory, asks for [NOSRC], and calls page text data');
 
