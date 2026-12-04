@@ -1,7 +1,7 @@
 // Tuntun service worker: Alt+T, recording through the offscreen document, guide turns, reply speech, session memory,
 // the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
 // recording and playback ported from p7-onpage-voice/extension/background.js.
-import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED } from './llm.js';
+import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED, replyLang } from './llm.js';
 import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
 import './i18n.js';
 import './redact.js';
@@ -245,7 +245,7 @@ function voiceTurn(tabId, m) {
     const text = await transcribe(b64ToBlob(m.base64, m.mime), { onTiming: upTo(turnId) });
     lat(turnId, 'transcript');
     if (!text?.trim()) return void (await toTab(tabId, 'tt:error', { kind: 'nospeech' }));
-    await toTab(tabId, 'tt:status', { kind: 'thinking', transcript: text });
+    await toTab(tabId, 'tt:status', { kind: 'thinking' });
     await remember({ question: text, tabId });
     return turn({ question: text, tabId, turnId });
   }));
@@ -283,6 +283,7 @@ async function getPackFor(host, onFetch) {
 // question = user's words; sel = explain the selected text (ring on it).
 async function turn({ question, tabId, turnId, sel = false }) {
   const lang = await getLang();
+  const reply = await replyLang(); // the reply text, the reply voice (replyLang, popup); the menu language `lang` stays for the UI strings
   const prefs = await getPrefs();
   const tab = tabId != null ? await chrome.tabs.get(tabId) : await pickTab();
   const host = hostOfUrl(tab.url);
@@ -297,14 +298,14 @@ async function turn({ question, tabId, turnId, sel = false }) {
   s.tabId = tab.id;
   const url = cleanUrl(map.url), title = map.title;
   const text = question;
-  if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking', transcript: question });
+  if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking' });
   const selText = sel ? question : null; // an explain turn: the selected text is part of the question, and counts as this page
   const history = s.turns.filter((t) => t.role === 'user' || t.role === 'assistant').slice(-HISTORY)
     .map((t) => ({ role: t.role, content: t.role === 'assistant' ? t.raw ?? t.text : t.text }));
   s.turns.push({ role: 'user', text, url, title, ts: Date.now() }); // never the page map
   await setS(s);
   const messagesFor = (sources) => [
-    { role: 'system', content: systemPrompt(lang) }, ...history,
+    { role: 'system', content: systemPrompt(reply) }, ...history,
     { role: 'user', content: `PAGE: ${title} ${url}\nPAGE MAP:\n${map.text}\n\n${sourcesBlock(sources)}\n\n${text}` },
   ];
 
@@ -312,7 +313,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
   const packSrc = packSources(pk);
   let sources = packSrc, p = null, speaker = null, grounded = null;
   for (let pass = 1; pass <= 2; pass++) {
-    speaker = prefs.voice ? makeSpeech(turnId, tab.id, lang, selText) : null;
+    speaker = prefs.voice ? makeSpeech(turnId, tab.id, reply, selText) : null;
     const live = livePartial(tab.id, turnId, prefs, selText);
     let answering = false; // the first answer text of this pass switches the word from thinking to answering
     sayWord(tab.id, 'thinking', 'chat-request');

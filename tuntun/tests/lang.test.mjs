@@ -79,6 +79,7 @@ try {
 
   // ---- switch to Malay from the popup: open pages follow without reload ----
   await op.selectOption('#lang', 'ms');
+  await op.click('#save'); // the menu language applies on Save
   check((await local('lang')).lang === 'ms', 'the options Menu language stores lang=ms in chrome.storage.local');
   await until(async () => (await text(pop, 'label[for=voice]')) === 'Suara');
   check((await pop.locator('label').allInnerTexts()).join() === 'Suara,Bahasa jawapan,Kelajuan suara' && (await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Tekan Alt + T: Cakap|Tahan Alt + T: Pilihan lain', 'popup switches to Malay without a reload');
@@ -95,10 +96,17 @@ try {
   check(o?.bubble?.all === 'sedang mendengar…', `speaking bar in Malay (${JSON.stringify(o?.bubble?.all)})`);
   await portal.keyboard.press('Escape');
   req = await turn('How do I fill in Form BE?'); // an English question in Malay mode
-  check(/Reply in Bahasa Melayu/.test(req[0].content) && !/Reply in English/.test(req[0].content), 'prompt (lang=ms): "Reply in Bahasa Melayu"');
-  check(/How do I fill in Form BE\?$/.test(req.at(-1).content), 'an English question with lang=ms still gets a Malay-mode request');
+  check(/Reply in English/.test(req[0].content) && !/Reply in Bahasa Melayu/.test(req[0].content), 'prompt: the menu language does not change the reply, which stays English (replyLang)');
+  check(/How do I fill in Form BE\?$/.test(req.at(-1).content), 'an English question with the menu in Malay is sent unchanged');
   await stt();
-  check((await local('mockLastStt')).mockLastStt.language === 'ms', 'STT language is "ms" in Malay mode');
+  check((await local('mockLastStt')).mockLastStt.language === 'en', 'STT language follows the reply language (en), not the menu (ms)');
+  // The reply language (popup, chrome.storage.sync) drives the reply and the speech input.
+  await sw.evaluate(() => chrome.storage.sync.set({ replyLang: 'ms' }));
+  req = await turn('Bagaimana nak isi borang BE?');
+  check(/Reply in Bahasa Melayu/.test(req[0].content), 'prompt: replyLang ms gives "Reply in Bahasa Melayu"');
+  await stt();
+  check((await local('mockLastStt')).mockLastStt.language === 'ms', 'STT language is "ms" when replyLang is ms');
+  await sw.evaluate(() => chrome.storage.sync.set({ replyLang: 'en' }));
 
   // ---- error bubbles follow the language ----
   await sw.evaluate(() => chrome.storage.local.set({ provider: 'openai-compatible', baseUrl: 'http://127.0.0.1:1/v1' })); // nothing listens there
@@ -109,6 +117,7 @@ try {
 
   // ---- options Language select switches back; the other pages follow ----
   await op.selectOption('#lang', 'en');
+  await op.click('#save');
   await until(async () => (await local('lang')).lang === 'en' && (await text(pop, 'label[for=voice]')) === 'Voice');
   check((await local('lang')).lang === 'en' && await text(pop, 'label[for=voice]') === 'Voice', 'options Language select changes the popup back to English');
   await until(async () => (await text(sp, 'h1')) === 'Let Tuntun hear you');

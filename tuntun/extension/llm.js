@@ -2,7 +2,6 @@
 // Used by the service worker (chat) and by extension pages (STT, TTS, models). Never import it in a
 // content script: ILMU sends no CORS headers, and only extension contexts with host_permissions skip CORS.
 import './i18n.js';
-const { getLang } = globalThis.TT_I18N;
 
 // The default is the deployed Tuntun proxy, so a fresh install needs only the judge's access code (options page).
 // Voice speed: the playback rate of reply audio, by the options page setting. fast = 1 is the speed the voice was recorded at.
@@ -392,8 +391,14 @@ export async function pack(host, { onTiming } = {}) {
   return res.json();
 }
 
-// Speech input takes en or ms only. Mandarin speech gave bad transcripts in testing, so a zh user is sent as en.
-async function sttLanguage() { const l = await getLang(); return l === 'zh' ? 'en' : l; }
+// The reply language (options and popup, replyLang in chrome.storage.sync) picks the reply text, the reply voice and the speech input language.
+// Mandarin speech input (zh) gave bad transcripts in testing; it is sent anyway because the owner chose one language for all three.
+export const REPLY_LANGS = ['en', 'ms', 'zh'];
+export async function replyLang() {
+  const v = (await chrome.storage.sync.get({ replyLang: 'en' })).replyLang;
+  return REPLY_LANGS.includes(v) ? v : 'en';
+}
+const sttLanguage = () => replyLang();
 
 export async function transcribe(blob, { onTiming } = {}) {
   if (!blob?.size) throw new Error('empty audio blob');
@@ -406,7 +411,7 @@ export async function transcribe(blob, { onTiming } = {}) {
   const form = new FormData();
   form.append('file', blob, /webm/.test(blob.type) ? 'speech.webm' : /ogg/.test(blob.type) ? 'speech.ogg' : 'speech.wav');
   form.append('model', c.sttModel);
-  form.append('language', await sttLanguage()); // 'en' or 'ms' (see sttLanguage)
+  form.append('language', await sttLanguage()); // 'en', 'ms' or 'zh' (the reply language)
   const res = await ok(await fetch(`${base(c)}/audio/transcriptions`, { method: 'POST', headers: await headers(c), body: form }), 'transcribe', onTiming);
   return (await res.json()).text;
 }

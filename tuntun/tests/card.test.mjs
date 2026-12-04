@@ -252,7 +252,7 @@ try {
   check(shown.every((s, i) => i === 0 || s.t - shown[i - 1].t >= 390), 'A10: each of the three words stays at least 400 ms');
   await setLocal({ mockPack: null, mockPackDelayMs: 0 });
   const pill = await (async () => { await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: ['[SHOW:Here.] Words.'], mockDelayMs: 900 }); await askTyped(page, sw, origin, 'what is this page'); return waitOverlay(page, (x) => x.bubble?.kind === 'thinking' && x.bubble.word, 4000); })();
-  check(!!pill && /^[a-z …,]+…$/.test(pill.bubble.word) && /what is this page/.test(pill.bubble.transcript), `S07: the pill shows one lowercase word and the question in quotes (${pill?.bubble?.word}; ${pill?.bubble?.transcript})`);
+  check(!!pill && /^[a-z …,]+…$/.test(pill.bubble.word) && !pill.bubble.transcript, `S07: the pill shows one lowercase word and no question text (${pill?.bubble?.word}; ${pill?.bubble?.transcript})`);
   await sleep(1500);
   await page.keyboard.press('Escape');
   await setLocal({ mockDelayMs: 0, voiceOn: true });
