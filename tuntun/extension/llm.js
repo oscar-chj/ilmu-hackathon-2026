@@ -77,7 +77,7 @@ Pengguna: berapa lama kad siap? (sumber ada yuran dan dokumen, tetapi tiada temp
 Anda: [NOSRC][POINT:none]`,
 };
 export function systemPrompt(lang) {
-  const language = lang === 'ms' ? 'Bahasa Melayu' : 'English';
+  const language = lang === 'ms' ? 'Bahasa Melayu' : lang === 'zh' ? 'Simplified Chinese (Mandarin)' : 'English';
   const voice = lang === 'ms'
     ? 'Guna BM mesra dan sopan ("anda"), seperti jiran yang sabar membantu.'
     : 'Be warm and encouraging, like a patient neighbour helping out. Use plain everyday words, no jargon, no emojis.';
@@ -357,18 +357,21 @@ export async function pack(host, { onTiming } = {}) {
   return res.json();
 }
 
+// Speech input takes en or ms only. Mandarin speech gave bad transcripts in testing, so a zh user is sent as en.
+async function sttLanguage() { const l = await getLang(); return l === 'zh' ? 'en' : l; }
+
 export async function transcribe(blob, { onTiming } = {}) {
   if (!blob?.size) throw new Error('empty audio blob');
   const c = await cfg();
   if (c.provider === 'mock') {
-    const language = await getLang();
+    const language = await sttLanguage();
     await chrome.storage.local.set({ mockLastStt: { size: blob.size, type: blob.type, language } });
     return (await chrome.storage.local.get({ mockTranscript: '' })).mockTranscript;
   }
   const form = new FormData();
   form.append('file', blob, /webm/.test(blob.type) ? 'speech.webm' : /ogg/.test(blob.type) ? 'speech.ogg' : 'speech.wav');
   form.append('model', c.sttModel);
-  form.append('language', await getLang()); // 'en' or 'ms', same as the lang setting
+  form.append('language', await sttLanguage()); // 'en' or 'ms' (see sttLanguage)
   const res = await ok(await fetch(`${base(c)}/audio/transcriptions`, { method: 'POST', headers: await headers(c), body: form }), 'transcribe', onTiming);
   return (await res.json()).text;
 }
