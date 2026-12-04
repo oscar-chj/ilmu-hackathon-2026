@@ -5,6 +5,9 @@ import './i18n.js';
 const { getLang } = globalThis.TT_I18N;
 
 // The default is the deployed Tuntun proxy, so a fresh install needs only the judge's access code (options page).
+// Voice speed: the playback rate of reply audio, by the options page setting. fast = 1 is the speed the voice was recorded at.
+export const SPEED = { slow: 0.75, normal: 0.9, fast: 1 };
+
 export const DEFAULTS = {
   provider: 'openai-compatible', baseUrl: 'https://tuntun-proxy.229285.workers.dev/v1', apiKey: '', accessCode: '',
   chatModel: '', sttModel: '', ttsModel: '', voice: '', voiceSpeed: 'fast',

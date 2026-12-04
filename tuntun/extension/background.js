@@ -1,7 +1,7 @@
 // Tuntun service worker: Alt+T, recording through the offscreen document, guide turns, reply speech, session memory,
 // the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
 // recording and playback ported from p7-onpage-voice/extension/background.js.
-import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence } from './llm.js';
+import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED } from './llm.js';
 import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
 import './i18n.js';
 import './redact.js';
@@ -114,8 +114,7 @@ const assets = () => (assetsP ??= (async () => {
   return { css, fonts };
 })().catch((e) => { assetsP = null; throw e; }));
 
-// Voice speed (options page, voiceSpeed): the playback rate of reply audio. fast = 1 is the speed the voice was recorded at.
-const SPEED = { slow: 0.75, normal: 0.9, fast: 1 };
+// Voice speed (options page, voiceSpeed) is SPEED in llm.js.
 const speedRate = async () => SPEED[(await chrome.storage.local.get({ voiceSpeed: 'fast' })).voiceSpeed] ?? 1;
 
 async function speakReply(text, turnId, tabId, lang) {
@@ -140,6 +139,7 @@ function audioFailed(turnId, tabId) {
 // the rest. The offscreen document plays both as raw PCM, back to back. Without a speech stream (the mock provider) or when it fails
 // before anything was heard, finish() falls back to speakReply(): the whole text as one MP3 request. A part that fails after
 // the voice has started is dropped: the card and the bubble hold everything the user must act on (C8), the voice only adds to it.
+// Below the Fast speed no stream starts at all: Web Audio changes pitch with speed, so the reply waits and plays as one MP3 (speakReply).
 const speeches = new Map(); // turnId -> speech object; the last few
 function makeSpeech(turnId, tabId, lang, selText = null) {
   const st = { turnId, tabId, first: '', parts: 0, played: false, failed: false, noStream: false, fellBack: false, full: null, dead: false, q: Promise.resolve() };
@@ -153,6 +153,7 @@ function makeSpeech(turnId, tabId, lang, selText = null) {
   };
   st.send = (text) => (st.q = st.q.then(async () => {
     if (st.dead || st.noStream || st.failed) return;
+    if ((await speedRate()) !== 1) { st.noStream = true; return; } // below Fast, Web Audio would change the pitch: the reply waits for one MP3
     const req = await speechStreamRequest(text);
     if (!req) { st.noStream = true; return; }
     lat(turnId, 'ttsRequest');
