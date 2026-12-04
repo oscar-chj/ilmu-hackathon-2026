@@ -66,7 +66,7 @@ try {
   // release on "What's next?": the question is asked as typed text
   await at(640, 430);
   await keyup(sw, origin);
-  o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking' && /next step on this page/.test(x.bubble.transcript), 3000);
+  o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking' && !x.bubble.transcript, 3000); // the question is not shown under the pill
   check(!!o && !!(await until(async () => !(await overlay(page)).menu, 1000)), 'A8: releasing on What\'s next? closes the wheel and asks "What is the next step on this page?"');
   await until(async () => (await local('mockIndex')).mockIndex >= 1, 5000);
   check(/What is the next step on this page\?$/.test((await local('mockChatLog')).mockChatLog.at(-1).at(-1).content), 'A8: the model got that question');
@@ -95,7 +95,7 @@ try {
   await waitOverlay(page, (x) => x.menu, 1500);
   await at(580, 360);
   await keyup(sw, origin);
-  o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking' && /Explain this page simply/.test(x.bubble.transcript), 3000);
+  o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking' && !x.bubble.transcript, 3000);
   check(!!o, 'A8: releasing on Explain this page asks "Explain this page simply."');
   await until(async () => (await local('mockIndex')).mockIndex >= 2, 5000);
   await sleep(500);
