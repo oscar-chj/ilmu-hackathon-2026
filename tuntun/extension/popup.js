@@ -1,18 +1,24 @@
-// Toolbar popup: Voice, Reply language, Speak in, the shortcut list and a gear that opens the settings page. Each choice is saved at once.
-// Voice is in chrome.storage.local (voiceOn). Reply language and Speak in are in chrome.storage.sync (replyLang, speakLang).
+// Toolbar popup: Voice, Reply language, Voice speed, the shortcut list and a gear that opens the settings page. Each choice is saved at once.
+// Voice (voiceOn) and Voice speed (voiceSpeed) are in chrome.storage.local. Reply language (replyLang) is in chrome.storage.sync.
 // Open pages follow through chrome.storage.onChanged, so nothing needs a reload.
 import './i18n.js';
+import { SPEED, speech } from './llm.js';
 
 const { getLang, onLang, apply, t } = globalThis.TT_I18N;
 const $ = (id) => document.getElementById(id);
 const LANGS = ['en', 'ms', 'zh'];
+const SPEEDS = Object.keys(SPEED); // slow, normal, fast
 let lang = 'en'; // menu language, from the `lang` setting
 
 const pick = (v) => (LANGS.includes(v) ? v : 'en');
 async function readPrefs() {
-  const local = await chrome.storage.local.get({ voiceOn: true });
-  const sync = await chrome.storage.sync.get({ replyLang: 'en', speakLang: 'en' });
-  return { voiceOn: local.voiceOn !== false, replyLang: pick(sync.replyLang), speakLang: pick(sync.speakLang) };
+  const local = await chrome.storage.local.get({ voiceOn: true, voiceSpeed: 'fast' });
+  const sync = await chrome.storage.sync.get({ replyLang: 'en' });
+  return {
+    voiceOn: local.voiceOn !== false,
+    replyLang: pick(sync.replyLang),
+    voiceSpeed: SPEEDS.includes(local.voiceSpeed) ? local.voiceSpeed : 'fast',
+  };
 }
 
 // One key: its own <kbd> box. "Alt+T" is how chrome.commands reports it.
@@ -44,19 +50,43 @@ function paint(p) {
   apply(document, lang);
   $('voice').value = p.voiceOn ? 'on' : 'off';
   $('replyLang').value = p.replyLang;
-  $('speakLang').value = p.speakLang;
+  $('voiceSpeed').value = p.voiceSpeed;
   renderShortcuts();
 }
 const refresh = async () => paint(await readPrefs());
 
-$('voice').onchange = () => chrome.storage.local.set({ voiceOn: $('voice').value === 'on' });
-$('replyLang').onchange = () => chrome.storage.sync.set({ replyLang: $('replyLang').value });
-$('speakLang').onchange = () => chrome.storage.sync.set({ speakLang: $('speakLang').value });
+// "Saved." shows for 2 seconds after each change.
+let flashTimer = null;
+function flashSaved() {
+  clearTimeout(flashTimer);
+  $('status').textContent = t(lang, 'saved');
+  flashTimer = setTimeout(() => ($('status').textContent = ''), 2000);
+}
+
+// Playing one fixed sentence at the chosen speed, with the saved voice. Speed changes only; it does not save anything.
+let sample = null;
+async function previewSpeed() {
+  sample?.pause();
+  try {
+    const url = URL.createObjectURL(await speech(t(lang, 'speedSample')));
+    sample = new Audio(url);
+    sample.playbackRate = SPEED[$('voiceSpeed').value];
+    sample.onended = () => URL.revokeObjectURL(url);
+    await sample.play();
+  } catch (e) {
+    clearTimeout(flashTimer);
+    $('status').textContent = t(lang, 'speedFailed', { msg: e.message });
+  }
+}
+
+$('voice').onchange = async () => { await chrome.storage.local.set({ voiceOn: $('voice').value === 'on' }); flashSaved(); };
+$('replyLang').onchange = async () => { await chrome.storage.sync.set({ replyLang: $('replyLang').value }); flashSaved(); };
+$('voiceSpeed').onchange = async () => { await chrome.storage.local.set({ voiceSpeed: $('voiceSpeed').value }); flashSaved(); previewSpeed(); };
 $('settings').onclick = () => chrome.runtime.openOptionsPage();
 
 onLang((l) => { lang = l; refresh(); });
 chrome.storage.onChanged.addListener((ch, area) => {
-  const mine = (area === 'local' && 'voiceOn' in ch) || (area === 'sync' && ('replyLang' in ch || 'speakLang' in ch));
+  const mine = (area === 'local' && ('voiceOn' in ch || 'voiceSpeed' in ch)) || (area === 'sync' && 'replyLang' in ch);
   if (mine) refresh();
 });
 

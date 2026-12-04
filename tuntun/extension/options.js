@@ -2,7 +2,7 @@ import { DEFAULTS, listModels, checkConnection } from './llm.js';
 import './i18n.js';
 
 const { t, getLang, onLang, apply } = globalThis.TT_I18N;
-const keys = Object.keys(DEFAULTS);
+const keys = Object.keys(DEFAULTS).filter((k) => k !== 'voiceSpeed'); // the voice speed is set in the popup
 const $ = (id) => document.getElementById(id);
 let lastField = 'chatModel';
 let lang = 'en';

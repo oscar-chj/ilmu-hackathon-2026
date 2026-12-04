@@ -33,13 +33,14 @@
     </select>
   </div>
   <div class="field">
-    <label for="speakLang" data-i18n="popSpeak">Speak in</label>
-    <select id="speakLang">
-      <option value="en">English</option>
-      <option value="ms">Bahasa Melayu</option>
-      <option value="zh">中文</option>
+    <label for="voiceSpeed" data-i18n="optSpeed">Voice speed</label>
+    <select id="voiceSpeed">
+      <option value="slow" data-i18n="speedSlow">Slow</option>
+      <option value="normal" data-i18n="speedNormal">Normal</option>
+      <option value="fast" data-i18n="speedFast">Fast</option>
     </select>
   </div>
+  <p id="status" class="conn" role="status"></p>
 
   <section class="keys" aria-label="Shortcuts">
     <ul id="shortcuts"></ul>

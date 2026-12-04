@@ -45,7 +45,7 @@ try {
   const sp = await context.newPage(); await sp.goto(url('setup.html'));
   await pop.evaluate(() => (window.__marker = 'same page'));
   await until(async () => (await text(pop, 'label[for=voice]')) === 'Voice');
-  check((await pop.locator('label').allInnerTexts()).join() === 'Voice,Reply language,Speak in' && await pop.inputValue('#voice') === 'on' && await pop.inputValue('#replyLang') === 'en', 'popup: English by default (Voice on, Reply language English)');
+  check((await pop.locator('label').allInnerTexts()).join() === 'Voice,Reply language,Voice speed' && await pop.inputValue('#voice') === 'on' && await pop.inputValue('#replyLang') === 'en', 'popup: English by default (Voice on, Reply language English)');
   check((await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Press Alt + T: Talk|Hold Alt + T: More options', 'popup: the shortcut lines read "Press Alt + T: Talk" and "Hold Alt + T: More options"');
   check(await pop.evaluate(() => document.documentElement.lang) === 'en', 'popup <html lang> is en');
   check(await text(op, 'h1') === 'Settings' && /^Menu language/.test(await text(op, 'label[for=lang]')) && await op.inputValue('#lang') === 'en', 'options: English, Menu language select on English');
@@ -81,7 +81,7 @@ try {
   await op.selectOption('#lang', 'ms');
   check((await local('lang')).lang === 'ms', 'the options Menu language stores lang=ms in chrome.storage.local');
   await until(async () => (await text(pop, 'label[for=voice]')) === 'Suara');
-  check((await pop.locator('label').allInnerTexts()).join() === 'Suara,Bahasa jawapan,Cakap dalam' && (await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Tekan Alt + T: Cakap|Tahan Alt + T: Pilihan lain', 'popup switches to Malay without a reload');
+  check((await pop.locator('label').allInnerTexts()).join() === 'Suara,Bahasa jawapan,Kelajuan suara' && (await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Tekan Alt + T: Cakap|Tahan Alt + T: Pilihan lain', 'popup switches to Malay without a reload');
   check((await pop.evaluate(() => window.__marker)) === 'same page', 'it was the same page (no reload)');
   await until(async () => (await text(op, 'h1')) === 'Tuntun - Tetapan');
   check(await text(op, 'h1') === 'Tetapan' && await op.inputValue('#lang') === 'ms' && await text(op, '#save') === 'Simpan', 'open options page switches to Malay');

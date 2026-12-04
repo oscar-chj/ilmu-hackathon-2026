@@ -44,8 +44,8 @@ try {
   await pop.setViewportSize({ width: 320, height: 420 });
   const w = await pop.evaluate(() => document.body.offsetWidth);
   check(w === 320 && await pop.locator('#unsupported').isHidden(), `S18: the popup is 320 px wide and shows no warning on a .gov.my tab (${w} px)`);
-  check((await pop.locator('select').count()) === 3 && (await pop.locator('input').count()) === 0, 'S18: the popup holds three selects (Voice, Reply language, Speak in) and no other inputs');
-  check((await pop.inputValue('#voice')) === 'on' && (await pop.inputValue('#replyLang')) === 'en' && (await pop.inputValue('#speakLang')) === 'en', 'S18: defaults are Voice on, Reply language English, Speak in English');
+  check((await pop.locator('select').count()) === 3 && (await pop.locator('input').count()) === 0, 'S18: the popup holds three selects (Voice, Reply language, Voice speed) and no other inputs');
+  check((await pop.inputValue('#voice')) === 'on' && (await pop.inputValue('#replyLang')) === 'en' && (await pop.inputValue('#voiceSpeed')) === 'fast', 'S18: defaults are Voice on, Reply language English, Voice speed Fast');
   const smallText = await pop.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((f) => f < 16));
   check(smallText.length === 0, 'S18: no popup text is smaller than 16 px');
   check((await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Press Alt + T: Talk|Hold Alt + T: More options', 'S18: the shortcut lines are built from chrome.commands: "Press Alt + T: Talk" and "Hold Alt + T: More options"');
@@ -60,13 +60,14 @@ try {
   await pop.selectOption('#voice', 'on');
   check((await local('voiceOn')).voiceOn === true, 'S18: Voice on is stored in chrome.storage.local (voiceOn=true)');
   await pop.selectOption('#replyLang', 'zh');
-  await pop.selectOption('#speakLang', 'ms');
-  const s1 = await sync(['replyLang', 'speakLang']);
-  check(s1.replyLang === 'zh' && s1.speakLang === 'ms', `S18: Reply language and Speak in are stored in chrome.storage.sync (replyLang=zh, speakLang=ms: ${JSON.stringify(s1)})`);
+  await pop.selectOption('#voiceSpeed', 'slow');
+  const s1 = await sync(['replyLang']);
+  const l1 = await local(['voiceSpeed']);
+  check(s1.replyLang === 'zh' && l1.voiceSpeed === 'slow', `S18: Reply language is stored in chrome.storage.sync (replyLang=zh) and Voice speed in local (voiceSpeed=slow: ${JSON.stringify(s1)} ${JSON.stringify(l1)})`);
   await pop.click('#settings');
   check(!!(await until(() => context.pages().some((p) => /options\.html$/.test(p.url())), 3000)), 'S18: the gear opens the settings page');
 
-  // ---- S18 (QA item 18): the Voice, Reply language and Speak in choices survive closing the popup and reloading the page ----
+  // ---- S18 (QA item 18): the Voice, Reply language and Voice speed choices survive closing the popup and reloading the page ----
   await pop.selectOption('#voice', 'off');
   await pop.close();
   const pop3 = await context.newPage();
@@ -74,8 +75,8 @@ try {
   await setLocal({ captionsOn: true }); // captions have no switch in the popup now; set here for the reply check below
   await pop3.goto(url('popup.html'));
   await pop3.locator('#voice').waitFor();
-  const sw3 = async () => [await pop3.inputValue('#voice'), await pop3.inputValue('#replyLang'), await pop3.inputValue('#speakLang')].join(',');
-  check((await until(async () => ((await sw3()) === 'off,zh,ms' ? true : null), 2000)) === true, `S18: a reopened popup shows Voice off, Reply zh, Speak ms (${await sw3()})`);
+  const sw3 = async () => [await pop3.inputValue('#voice'), await pop3.inputValue('#replyLang'), await pop3.inputValue('#voiceSpeed')].join(',');
+  check((await until(async () => ((await sw3()) === 'off,zh,slow' ? true : null), 2000)) === true, `S18: a reopened popup shows Voice off, Reply zh, Voice speed slow (${await sw3()})`);
   await portal.reload();
   await portal.bringToFront();
   await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')));
@@ -87,12 +88,12 @@ try {
   await portal.keyboard.press('Escape');
   await pop3.selectOption('#voice', 'on');
   await pop3.selectOption('#replyLang', 'en');
-  await pop3.selectOption('#speakLang', 'en');
+  await pop3.selectOption('#voiceSpeed', 'fast');
   await pop3.close();
   await setLocal({ captionsOn: false });
   const back = await local(['voiceOn', 'captionsOn']);
-  const back2 = await sync(['replyLang', 'speakLang']);
-  check(back.voiceOn === true && back.captionsOn === false && back2.replyLang === 'en' && back2.speakLang === 'en', 'S18: the choices go back to the defaults (voice on, Reply English, Speak in English)');
+  const back2 = await sync(['replyLang']);
+  check(back.voiceOn === true && back.captionsOn === false && back2.replyLang === 'en' && (await local('voiceSpeed')).voiceSpeed === 'fast', 'S18: the choices go back to the defaults (voice on, Reply English, Voice speed Fast)');
 
   // ---- S19: a page the extension does not cover ----
   const pop2 = await context.newPage();
