@@ -128,7 +128,7 @@ try {
   check(!!(await until(async () => quiet(await overlay(portal)))), 'a click anywhere clears the marks');
   await ask(`[SRC:page]Ya. [POINT:${rowId}]`);
   await settled(portal);
-  await sw.evaluate(() => chrome.storage.local.set({ mockScript: ['Soalan baru, tiada petunjuk.'], mockIndex: 0 }));
+  await sw.evaluate(() => chrome.storage.local.set({ mockScript: ['[SRC:page][SHOW:Soalan baru, tiada petunjuk.] Soalan baru, tiada petunjuk.'], mockIndex: 0 }));
   await sw.evaluate(async ([q2, t]) => self.tt.turn({ question: q2, tabId: t }), ['Another question', tabId]);
   const after = await until(async () => { const x = await overlay(portal); return x?.bubble?.text === 'Soalan baru, tiada petunjuk.' ? x : null; });
   check(after && quiet(after) && !after.think, 'the next question clears the marks and shows its words in the bubble');
@@ -172,7 +172,7 @@ try {
   check(!!ov && !ov.think && !ov.buddyShown, 'the thinking pill is replaced by the answer and the marks');
   await sw.evaluate(() => chrome.storage.local.set({ mockDelayMs: 0 }));
   await portal.keyboard.press('Escape');
-  await sw.evaluate((s) => chrome.storage.local.set(s), { mockIndex: 0, mockDelayMs: 600, mockScript: ['Nothing to point at now.'] });
+  await sw.evaluate((s) => chrome.storage.local.set(s), { mockIndex: 0, mockDelayMs: 600, mockScript: ['[SRC:page][SHOW:Nothing to point at now.] Nothing to point at now.'] });
   const none = sw.evaluate(async ([q2, t]) => (await self.tt.turn({ question: q2, tabId: t })), ['Hello?', tabId]);
   check(!!(await until(() => overlay(portal).then((o) => o?.think), 1200)), 'the thinking pill shows for a reply with no pointer too');
   await none;

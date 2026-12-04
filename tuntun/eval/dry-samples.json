@@ -450,6 +450,16 @@
       }
     },
     {
+      "case": "g03",
+      "lang": "ms",
+      "label": "gate: procedural FACT-free reply without SRC and SHOW is blocked (noSource)",
+      "raw": "Log masuk ke MyTax menggunakan Nombor Pengenalan dan pilih e-CP55D atau e-KYC. [POINT:none]",
+      "expect": {
+        "grounded": false,
+        "why": "noSource"
+      }
+    },
+    {
       "case": "g01",
       "lang": "en",
       "label": "good: [NOSRC][POINT:none] counts as couldn't-find and has a POINT tag",

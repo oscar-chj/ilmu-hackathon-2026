@@ -63,12 +63,12 @@ try {
   await sw.evaluate((s) => chrome.storage.local.set(s), {
     provider: 'mock', mockIndex: 0, mockChatLog: [], mockTranscript: SAID,
     mockScript: [
-      `Mula dengan menu e-Filing. [POINT:${ids.efiling}] [STEP:1/3:Tekan Perkhidmatan e-Filing]`,
-      `Bagus. Sekarang pilih Borang BE. [POINT:${ids.borangbe}] [STEP:2/3:Tekan Isi Borang BE]`,
-      `Isi pendapatan bercukai anda di sini. [POINT:${ids.pendapatan}] [STEP:3/3:Isi Pendapatan Bercukai]`,
+      `[SRC:page][SHOW:Menu e-Filing] Mula dengan menu e-Filing. [POINT:${ids.efiling}] [STEP:1/3:Tekan Perkhidmatan e-Filing]`,
+      `[SRC:page][SHOW:Borang BE] Bagus. Sekarang pilih Borang BE. [POINT:${ids.borangbe}] [STEP:2/3:Tekan Isi Borang BE]`,
+      `[SRC:page][SHOW:Pendapatan bercukai] Isi pendapatan bercukai anda di sini. [POINT:${ids.pendapatan}] [STEP:3/3:Isi Pendapatan Bercukai]`,
       `Semak semula, kemudian tekan Hantar sendiri. [POINT:${ids.hantar}] [DONE]`,
-      'Anda perlukan borang EA daripada majikan. [DONE]',
-      'Sediakan juga resit pelepasan cukai. [DONE]',
+      '[SRC:page][SHOW:Borang EA] Anda perlukan borang EA daripada majikan. [DONE]',
+      '[SRC:page][SHOW:Resit pelepasan cukai] Sediakan juga resit pelepasan cukai. [DONE]',
     ],
   });
 
@@ -93,7 +93,7 @@ try {
   check(dB != null && dB <= 4, `(b) auto-continue on efiling.html: marks on "Isi Borang BE" (diff ${dB} px)`);
   const req2 = (await local('mockChatLog')).mockChatLog[1] || [];
   const last2 = req2.at(-1)?.content || '';
-  check(req2.some((m) => m.role === 'user' && m.content === Q1) && req2.some((m) => m.role === 'assistant' && m.content.startsWith('Mula dengan menu e-Filing')),
+  check(req2.some((m) => m.role === 'user' && m.content === Q1) && req2.some((m) => m.role === 'assistant' && m.content === '[SRC:page][SHOW:Menu e-Filing] Mula dengan menu e-Filing.'),
     '(b) request 2 history has turn 1 (question and reply)');
   check(/The user is now on the page: Perkhidmatan e-Filing/.test(last2) && / link "Isi Borang BE"/.test(last2), '(b) request 2 carries the new page map and the auto prompt');
 

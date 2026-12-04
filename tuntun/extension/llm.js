@@ -251,7 +251,8 @@ const numbersOf = (s) => new Set([...String(s).replace(/^viewport .*$/gm, '').re
 // when every number in it is in the selection (the model leaves the tag out about 1 time in 6).
 export function groundCheck(p, sources, pageText, selText) {
   if (p.noSrc) return { ok: false, why: 'noSrc' };
-  const listed = (s) => ({ ok: true, src: { url: s.url, date: s.date, page: false } });
+  const okWith = (src) => (!p.show.length && (p.step || !p.point) ? { ok: false, why: 'noShow' } : { ok: true, src });
+  const listed = (s) => okWith({ url: s.url, date: s.date, page: false });
   const s = p.src;
   if (s?.ref) {
     const hit = (sources || [])[+s.ref.slice(1) - 1];
@@ -263,7 +264,7 @@ export function groundCheck(p, sources, pageText, selText) {
       const hit = missing.length && (sources || []).find((x) => { const n = numbersOf(x.lines.join(' ')); return missing.every((m) => n.has(m)); });
       if (hit) return listed(hit);
     }
-    return { ok: true, src: s };
+    return okWith(s);
   }
   if (s?.url) {
     const match = (u) => (sources || []).find((x) => sameUrl(x.url, u)) || (sources || []).find((x) => samePath(x.url, u));
@@ -277,7 +278,7 @@ export function groundCheck(p, sources, pageText, selText) {
     const inSel = numbersOf(selText);
     if ([...numbersOf(`${p.show.join(' ')} ${p.spoken}`)].every((n) => inSel.has(n))) return { ok: true, src: { page: true } };
   }
-  return p.card?.items.length || pointsAtText(p.point, pageText) || FACT.test(`${p.show.join(' ')} ${p.spoken}`) ? { ok: false, why: 'noSource' } : { ok: true, src: null };
+  return p.step || (!p.show.length && !p.point) || p.card?.items.length || pointsAtText(p.point, pageText) || FACT.test(`${p.show.join(' ')} ${p.spoken}`) ? { ok: false, why: 'noSource' } : { ok: true, src: null };
 }
 
 // onTiming(what, ms) gets the proxy's upstream time (Server-Timing header) when there is one.
