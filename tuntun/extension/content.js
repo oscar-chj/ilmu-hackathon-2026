@@ -450,13 +450,15 @@
   function paintBubble() {
     if (!answer) return;
     const a = answer;
-    // The bubble beside the marks is for [VIEW:label] only (flag at the top). [VIEW:card] shows the card alone. With a target, any other view shows the marks alone.
-    if (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label'))) { bub.hide(); layoutCard(); return; }
-    const full = !prefs.voice || prefs.captions || a.audioFailed;
+    // Voice off: the reply text is the captions, at the top centre (the same spot as a bubble with nothing to point at). The marks still show; no bubble sits beside the page.
+    const quiet = !prefs.voice;
+    // With voice on, the bubble beside the marks is for [VIEW:label] only (flag at the top). [VIEW:card] shows the card alone. With a target, any other view shows the marks alone.
+    if (!quiet && (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label')))) { bub.hide(); layoutCard(); return; }
+    const full = quiet || prefs.captions || a.audioFailed;
     let text = (full ? a.msg.speak : a.msg.showText) || a.msg.speak;
     if (!full && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;
     if (!text) { bub.hide(); return; }
-    const box = a.marksUp ? markBox() : null;
+    const box = !quiet && a.marksUp ? markBox() : null;
     const foot = a.msg.src ? sourceLine(a.msg.src, { link: true }) : null; // S12: a grounded answer with no card names its source here
     bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, foot },
       box ? { box, blockers: pageRects(box), follow: markBox } : null);
