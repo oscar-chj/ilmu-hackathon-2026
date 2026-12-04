@@ -14,11 +14,11 @@ const server = http.createServer((req, res) => {
   seen.push({ path: req.url, code, install: req.headers['x-tuntun-install'] || '' });
   const send = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
   if (req.url !== '/v1/models') return send(404, { error: { message: 'Not found' } });
-  if (code === 'slow') return setTimeout(() => send(200, { data: [{ id: 'ilmu-v3.1' }] }), 800);
+  if (code === 'slow') return setTimeout(() => send(200, { data: [{ id: 'ilmu-glm-5.3-flash' }] }), 800);
   if (code === 'plain') return send(200, { data: [{ id: 'other-model' }] });
   if (code === 'busy') return send(429, { error: { message: 'Rate limit exceeded, try again in a minute' } });
   if (code !== 'good') return send(401, { error: { message: "Access code missing or wrong. Add it in Tuntun's options." } });
-  send(200, { data: [{ id: 'ilmu-v3.1' }, { id: 'ilmu-tts-v2.1' }] });
+  send(200, { data: [{ id: 'ilmu-glm-5.3-flash' }, { id: 'ilmu-tts-v2.1' }] });
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/v1`;
@@ -43,7 +43,7 @@ try {
   await opts.fill('#accessCode', 'good');
   await opts.click('#save');
   const saveOk = await waitStatus(opts);
-  check(/^Connected to ILMU, chat model ilmu-v3\.1/.test(saveOk) && seen.at(-1).code === 'good', `options: Save saves the typed code, then runs Check connection: "${saveOk}"`);
+  check(/^Connected to ILMU, chat model ilmu-glm-5\.3-flash/.test(saveOk) && seen.at(-1).code === 'good', `options: Save saves the typed code, then runs Check connection: "${saveOk}"`);
   check(await opts.locator('#needCode').isHidden(), 'options: the prompt is gone once a code is saved');
   await opts.fill('#accessCode', 'wrong');
   await opts.click('#check');

@@ -165,7 +165,7 @@ try {
   await sw.evaluate((s) => chrome.storage.local.set(s), { mockIndex: 0, mockDelayMs: 1500, mockScript: [`[SRC:page]Tarikh akhir ialah di sini. [POINT:${farId}]`] });
   const slow = sw.evaluate(async ([q2, t]) => (await self.tt.turn({ question: q2, tabId: t })).pointed, ['When is the deadline?', tabId]);
   const wait = await until(() => overlay(portal).then((o) => (o?.think ? o : null)), 1200);
-  check(!!wait && /When is the deadline\?/.test(wait.thinkText) && !wait.buddyShown && wait.spots.length === 0, 'while waiting: the thinking pill shows the question, no buddy yet, no stale marks');
+  check(!!wait && !/When is the deadline\?/.test(wait.thinkText) && !wait.buddyShown && wait.spots.length === 0, 'while waiting: the thinking pill shows no question text, no buddy yet, no stale marks');
   const got = await slow;
   check(got?.ok, 'the answer arrives after the delay');
   ov = await settled(portal);
