@@ -4,30 +4,47 @@
   <meta charset="utf-8">
   <title>Tuntun</title>
   <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="options.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <p id="unsupported" class="note" data-i18n="unsupported" hidden>Tuntun works on Malaysian government websites (.gov.my).</p>
+  <header class="head">
+    <h1>Tuntun</h1>
+    <button type="button" id="settings" class="secondary gear" data-i18n-title="popSettings" data-i18n-aria="popSettings" title="Settings" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <p id="unsupported" class="warn" data-i18n="unsupported" hidden>Tuntun works on Malaysian government websites (.gov.my).</p>
+
   <div class="field">
-    <span class="label" id="lang-label" data-i18n="langLabel">Language</span>
-    <div class="seg" role="group" aria-labelledby="lang-label">
-      <button type="button" id="lang-en" data-i18n="langEn">English</button>
-      <button type="button" id="lang-ms" data-i18n="langMs">Bahasa Melayu</button>
-      <button type="button" id="lang-zh" data-i18n-title="langZh">中文</button>
-    </div>
+    <label for="voice" data-i18n="popVoice">Voice</label>
+    <select id="voice">
+      <option value="on" data-i18n="on">On</option>
+      <option value="off" data-i18n="off">Off</option>
+    </select>
   </div>
-  <label class="toggle"><span class="label" data-i18n="popVoice">Voice</span><span class="state" id="voice-state"></span>
-    <input type="checkbox" id="voice" role="switch"><i class="track"></i></label>
-  <label class="toggle"><span class="label" data-i18n="popCaptions">Captions</span><span class="state" id="captions-state"></span>
-    <input type="checkbox" id="captions" role="switch"><i class="track"></i></label>
-  <label class="toggle"><span class="label" data-i18n="popBuddy">Side button</span><span class="state" id="buddy-state"></span>
-    <input type="checkbox" id="buddy" role="switch"><i class="track"></i></label>
   <div class="field">
-    <button type="button" id="connCheck" data-i18n="connCheck">Check connection</button>
-    <p id="conn" class="tip2" role="status"></p>
+    <label for="replyLang" data-i18n="popReply">Reply language</label>
+    <select id="replyLang">
+      <option value="en">English</option>
+      <option value="ms">Bahasa Melayu</option>
+      <option value="zh">中文</option>
+    </select>
   </div>
-  <p class="tip" data-i18n="shortcutTip" data-i18n-keys>Press Alt + T to talk. Hold Alt + T for more.</p>
-  <p class="tip2" data-i18n="shortcutChange">Change it in chrome://extensions/shortcuts</p>
+  <div class="field">
+    <label for="speakLang" data-i18n="popSpeak">Speak in</label>
+    <select id="speakLang">
+      <option value="en">English</option>
+      <option value="ms">Bahasa Melayu</option>
+      <option value="zh">中文</option>
+    </select>
+  </div>
+
+  <section class="keys" aria-label="Shortcuts">
+    <ul id="shortcuts"></ul>
+    <p class="hint" data-i18n="shortcutChange">Change it in chrome://extensions/shortcuts</p>
+  </section>
   <script type="module" src="popup.js"></script>
 </body>
 </html>
