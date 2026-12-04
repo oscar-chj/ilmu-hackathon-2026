@@ -114,11 +114,15 @@ const assets = () => (assetsP ??= (async () => {
   return { css, fonts };
 })().catch((e) => { assetsP = null; throw e; }));
 
+// Voice speed (options page, voiceSpeed): the playback rate of reply audio. fast = 1 is the speed the voice was recorded at.
+const SPEED = { slow: 0.75, normal: 0.9, fast: 1 };
+const speedRate = async () => SPEED[(await chrome.storage.local.get({ voiceSpeed: 'fast' })).voiceSpeed] ?? 1;
+
 async function speakReply(text, turnId, tabId, lang) {
   try {
     lat(turnId, 'ttsRequest');
     const blob = await speech(text, { onTiming: upTo(turnId) });
-    const r = await toOff({ type: 'play', base64: await toBase64(blob), mime: blob.type || 'audio/mpeg', turnId, tabId });
+    const r = await toOff({ type: 'play', base64: await toBase64(blob), mime: blob.type || 'audio/mpeg', turnId, tabId, rate: await speedRate() });
     if (r?.error) throw new Error(`${r.error.name}: ${r.error.message}`);
   } catch (e) {
     console.warn('[tuntun] speech failed:', e.message);
@@ -152,7 +156,7 @@ function makeSpeech(turnId, tabId, lang, selText = null) {
     const req = await speechStreamRequest(text);
     if (!req) { st.noStream = true; return; }
     lat(turnId, 'ttsRequest');
-    await toOff({ type: 'speak-stream', turnId, tabId, part: st.parts++, url: req.url, init: req.init });
+    await toOff({ type: 'speak-stream', turnId, tabId, part: st.parts++, url: req.url, init: req.init, rate: await speedRate() });
   }).catch((e) => { console.warn('[tuntun] speech stream request failed:', e?.message); st.failed = true; }));
   // Called with the reply so far, as it grows. Starts the voice once the first sentence is whole and the reply is grounded.
   st.feed = (raw, sources) => {
