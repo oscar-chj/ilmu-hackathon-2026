@@ -144,6 +144,12 @@ check(await readSse(sse([bmBytes.slice(0, mid), bmBytes.slice(mid)])) === 'Tekan
 check(await readSse(sse([`data: not json\n\n`, ev('ok'), 'data: [DONE]\n\n'])) === 'ok', 'SSE: a malformed event is skipped');
 check(await readSse(sse([`data: {"error":{"message":"overloaded"}}\n\n`])).then(() => false, (e) => /overloaded/.test(e.message)), 'SSE: an error event is thrown');
 check(await readSse(new Response(JSON.stringify({ choices: [{ message: { content: 'plain' } }] }), { headers: { 'content-type': 'application/json' } })) === 'plain', 'a server that ignores stream:true and sends JSON still works');
+  // Thinking models send reasoning_content beside the answer: it goes to onReasoning and never into the reply.
+  const think = (r, c = '') => `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: r, content: c } }] })}\n\n`;
+  const thought = [], said = [];
+  check(await readSse(sse([think('Is 91', ''), think(' prime?', ''), ev('No.'), 'data: [DONE]\n\n']), (s) => said.push(s), (r) => thought.push(r)) === 'No.' && thought.join('') === 'Is 91 prime?' && said.join('|') === 'No.', 'reasoning_content goes to onReasoning, the reply is only the content (onDelta sees the answer alone)');
+  const thought2 = [];
+  check(await readSse(sse([`data: ${JSON.stringify({ choices: [{ delta: { reasoning: 'why' } }] })}\n\n`, ev('Yes.')])) === 'Yes.' && (await readSse(sse([`data: ${JSON.stringify({ choices: [{ delta: { reasoning: 'why' } }] })}\n\n`, ev('Yes.')]), null, (r) => thought2.push(r))) === 'Yes.' && thought2.join() === 'why', 'the plain "reasoning" field is read the same way, and the reply never includes it');
 
 // ---- C3: the first sentence ----
 const fs = (raw) => firstSentence(raw);

@@ -1,0 +1,591 @@
+{
+  "model": "ilmu-glm-5.3-flash",
+  "base": "https://api.ilmu.ai/v1",
+  "date": "2026-12-04T08:20:16.309Z",
+  "runs": [
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 1,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1099,
+      "firstReasoningMs": null,
+      "firstContentMs": 1100,
+      "endMs": 2217,
+      "reasoningChars": 0,
+      "contentChars": 227,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 1,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1137,
+      "firstReasoningMs": null,
+      "firstContentMs": 1144,
+      "endMs": 2398,
+      "reasoningChars": 0,
+      "contentChars": 298,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 1,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 1020,
+      "firstReasoningMs": 1021,
+      "firstContentMs": 2525,
+      "endMs": 3718,
+      "reasoningChars": 325,
+      "contentChars": 212,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 2,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1328,
+      "firstReasoningMs": 1328,
+      "firstContentMs": 1598,
+      "endMs": 2572,
+      "reasoningChars": 21,
+      "contentChars": 192,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 2,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 886,
+      "firstReasoningMs": 886,
+      "firstContentMs": 1165,
+      "endMs": 2355,
+      "reasoningChars": 35,
+      "contentChars": 208,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 2,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 944,
+      "firstReasoningMs": 944,
+      "firstContentMs": 2422,
+      "endMs": 3614,
+      "reasoningChars": 225,
+      "contentChars": 211,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 3,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 903,
+      "firstReasoningMs": null,
+      "firstContentMs": 903,
+      "endMs": 1607,
+      "reasoningChars": 0,
+      "contentChars": 174,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 3,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1255,
+      "firstReasoningMs": 1255,
+      "firstContentMs": 1550,
+      "endMs": 2927,
+      "reasoningChars": 40,
+      "contentChars": 279,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g01",
+      "lang": "en",
+      "run": 3,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 1344,
+      "firstReasoningMs": 1344,
+      "firstContentMs": 7682,
+      "endMs": 9007,
+      "reasoningChars": 1069,
+      "contentChars": 228,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 1,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1072,
+      "firstReasoningMs": null,
+      "firstContentMs": 1200,
+      "endMs": 1706,
+      "reasoningChars": 0,
+      "contentChars": 138,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 1,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1150,
+      "firstReasoningMs": 1151,
+      "firstContentMs": 1402,
+      "endMs": 2046,
+      "reasoningChars": 41,
+      "contentChars": 143,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 1,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 981,
+      "firstReasoningMs": 981,
+      "firstContentMs": 38611,
+      "endMs": 39087,
+      "reasoningChars": 8080,
+      "contentChars": 146,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 2,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1320,
+      "firstReasoningMs": null,
+      "firstContentMs": 1320,
+      "endMs": 1829,
+      "reasoningChars": 0,
+      "contentChars": 116,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 2,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1277,
+      "firstReasoningMs": 1277,
+      "firstContentMs": 2583,
+      "endMs": 3133,
+      "reasoningChars": 154,
+      "contentChars": 131,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 2,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 1483,
+      "firstReasoningMs": 1483,
+      "firstContentMs": 6155,
+      "endMs": 6821,
+      "reasoningChars": 710,
+      "contentChars": 131,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 3,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1444,
+      "firstReasoningMs": null,
+      "firstContentMs": 1444,
+      "endMs": 2408,
+      "reasoningChars": 0,
+      "contentChars": 179,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 3,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1209,
+      "firstReasoningMs": 1209,
+      "firstContentMs": 2524,
+      "endMs": 3258,
+      "reasoningChars": 186,
+      "contentChars": 133,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "g08",
+      "lang": "en",
+      "run": 3,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 869,
+      "firstReasoningMs": 869,
+      "firstContentMs": 10157,
+      "endMs": 10809,
+      "reasoningChars": 1938,
+      "contentChars": 157,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 1,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 2474,
+      "firstReasoningMs": null,
+      "firstContentMs": 2475,
+      "endMs": 3107,
+      "reasoningChars": 0,
+      "contentChars": 124,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 1,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1069,
+      "firstReasoningMs": null,
+      "firstContentMs": 1069,
+      "endMs": 2003,
+      "reasoningChars": 0,
+      "contentChars": 150,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 1,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 1270,
+      "firstReasoningMs": 1270,
+      "firstContentMs": 3387,
+      "endMs": 4417,
+      "reasoningChars": 359,
+      "contentChars": 178,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 2,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1661,
+      "firstReasoningMs": null,
+      "firstContentMs": 1662,
+      "endMs": 2557,
+      "reasoningChars": 0,
+      "contentChars": 150,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 2,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 986,
+      "firstReasoningMs": 986,
+      "firstContentMs": 1489,
+      "endMs": 2448,
+      "reasoningChars": 58,
+      "contentChars": 153,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 2,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 926,
+      "firstReasoningMs": 927,
+      "firstContentMs": 4502,
+      "endMs": 6072,
+      "reasoningChars": 633,
+      "contentChars": 262,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 3,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1015,
+      "firstReasoningMs": null,
+      "firstContentMs": 1015,
+      "endMs": 1820,
+      "reasoningChars": 0,
+      "contentChars": 150,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 3,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 968,
+      "firstReasoningMs": 968,
+      "firstContentMs": 1358,
+      "endMs": 2441,
+      "reasoningChars": 33,
+      "contentChars": 193,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "p02",
+      "lang": "ms",
+      "run": 3,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 2099,
+      "firstReasoningMs": 2099,
+      "firstContentMs": 4166,
+      "endMs": 4783,
+      "reasoningChars": 371,
+      "contentChars": 128,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 1,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1124,
+      "firstReasoningMs": null,
+      "firstContentMs": 1124,
+      "endMs": 2054,
+      "reasoningChars": 0,
+      "contentChars": 229,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 1,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1439,
+      "firstReasoningMs": null,
+      "firstContentMs": 1443,
+      "endMs": 2578,
+      "reasoningChars": 0,
+      "contentChars": 228,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 1,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 983,
+      "firstReasoningMs": 983,
+      "firstContentMs": 3745,
+      "endMs": 5274,
+      "reasoningChars": 473,
+      "contentChars": 325,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 2,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 963,
+      "firstReasoningMs": null,
+      "firstContentMs": 963,
+      "endMs": 1903,
+      "reasoningChars": 0,
+      "contentChars": 184,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 2,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 1350,
+      "firstReasoningMs": 1350,
+      "firstContentMs": 1541,
+      "endMs": 2473,
+      "reasoningChars": 26,
+      "contentChars": 210,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 2,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 5226,
+      "firstReasoningMs": 7459,
+      "firstContentMs": 10622,
+      "endMs": 11799,
+      "reasoningChars": 533,
+      "contentChars": 297,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 3,
+      "effort": "low",
+      "httpStatus": 200,
+      "headersMs": 1000,
+      "firstReasoningMs": null,
+      "firstContentMs": 1000,
+      "endMs": 1841,
+      "reasoningChars": 0,
+      "contentChars": 230,
+      "reasoningFields": [],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 3,
+      "effort": "high",
+      "httpStatus": 200,
+      "headersMs": 2083,
+      "firstReasoningMs": 2084,
+      "firstContentMs": 2107,
+      "endMs": 2892,
+      "reasoningChars": 64,
+      "contentChars": 235,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    },
+    {
+      "caseId": "j01",
+      "lang": "en",
+      "run": 3,
+      "effort": "max",
+      "httpStatus": 200,
+      "headersMs": 974,
+      "firstReasoningMs": 974,
+      "firstContentMs": 4121,
+      "endMs": 4991,
+      "reasoningChars": 672,
+      "contentChars": 218,
+      "reasoningFields": [
+        "reasoning_content"
+      ],
+      "error": null
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // The surfaces Tuntun shows while it works (docs/ux-spec.md S05-S07, S09-S10c, S20, S23-S25):
 //   speaking bar (live waveform), type bar, thinking pill (dots and one status word), and the reply or error bubble.
-// The bar, the type bar, the pill and a bubble with nothing to point at share the bottom-centre spot; only one of them shows at a time.
+// The bar, the type bar, the pill and a bubble with nothing to point at share the top-centre spot, a few px below the viewport top; only one of them shows at a time.
 // A bubble with a target sits beside the corner marks, away from the page's form controls and links.
 // Status words come from real pipeline events (the worker names them); each stays at least 400 ms. Text is always set with textContent.
 // Classic script: it sets globalThis.TT_BUBBLE.
@@ -8,9 +8,9 @@
   const MIN_HOLD = 400; // a status word stays at least this long before a newer one replaces it
   const BELL = [0.35, 0.5, 0.65, 0.8, 0.92, 1, 1, 1, 1, 0.92, 0.8, 0.65, 0.5, 0.35]; // one weight per waveform bar
   const MIN_BAR = 4, MAX_BAR = 24;
-  const WORDS = { hearing: 'wordHearing', reading: 'wordReading', checking: 'wordChecking', answering: 'wordAnswering', newpage: 'wordNewPage' };
+  const WORDS = { hearing: 'wordHearing', reading: 'wordReading', checking: 'wordChecking', thinking: 'wordThinking', answering: 'wordAnswering', newpage: 'wordNewPage' };
 
-  function create(ui, { lang, buddy, report }) {
+  function create(ui, { lang, buddy, report, onBar }) {
     const { t, withKeys } = globalThis.TT_I18N;
     const el = ui.bubble;
     let cur = null; // { kind: 'listening' | 'input' | 'thinking' | 'reply' | 'error', ... }
@@ -54,6 +54,7 @@
       ui.stop.onclick = () => onStop?.();
       ui.bar.hidden = false;
       buddy.kick();
+      onBar?.(); // the card keeps clear of the bar at the top
     }
     function typeBar({ onSubmit, onCancel }) {
       clearTimeout(fadeTimer); hideBubble();
@@ -73,27 +74,28 @@
       ui.send.onclick = () => { if (ui.input.value.trim()) onSubmit?.(ui.input.value.trim()); };
       ui.typebar.hidden = false;
       setTimeout(() => ui.input.focus(), 0);
+      onBar?.();
     }
     // The thinking pill. With a transcript it shows what was heard. A pill that is already up keeps its word.
     function thinking({ transcript = '' } = {}) {
       clearTimeout(fadeTimer);
       const wasUp = cur?.kind === 'thinking';
-      if (!wasUp) { hideBubble(); hideBottom(); cur = { kind: 'thinking' }; wordKey = ''; clearTimeout(wordTimer); paintWord(); ui.pill.hidden = false; }
+      if (!wasUp) { hideBubble(); hideBottom(); cur = { kind: 'thinking' }; wordKey = ''; clearTimeout(wordTimer); paintWord(); ui.pill.hidden = false; onBar?.(); }
       if (transcript || !wasUp) ui.transcript.textContent = transcript ? `\u201c${transcript}\u201d` : '';
       ui.transcript.hidden = !ui.transcript.textContent;
       if (wordPending && !wasUp) { const k = wordPending; wordPending = null; applyWord(k); }
     }
-    // The pill's centre: where the buddy starts its flight. Without a pill, the bottom centre of the viewport.
+    // The pill's centre: where the buddy starts its flight. Without a pill, the middle of the top bar's spot (8 px margin + half of the 38 px bar).
     function origin() {
       const r = ui.pill.hidden ? null : ui.pill.getBoundingClientRect();
-      return r ? { x: r.left + 40, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight - 52 };
+      return r ? { x: r.left + 40, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: 27 };
     }
     // The pill leaves in 150 ms as the buddy does.
     function releasePill() {
       if (cur?.kind !== 'thinking') return;
       cur = null; clearTimeout(wordTimer); wordPending = null; wordKey = '';
       ui.pill.classList.add('fadeout');
-      setTimeout(() => { if (!cur) hideBottom(); }, buddy.reduced() ? 0 : 150);
+      setTimeout(() => { if (!cur) { hideBottom(); onBar?.(); } }, buddy.reduced() ? 0 : 150);
     }
 
     // ---------- the bubble ----------
@@ -110,10 +112,11 @@
         for (const x of s.buttons) { const btn = mk('button', t(l, x.label), 'btn' + (x.primary ? ' primary' : '')); btn.type = 'button'; btn.onclick = x.onClick; b.append(btn); }
         el.append(b);
       }
+      if (s.foot) el.append(s.foot); // the source line (S12), last in the bubble
     }
     function hideBubble() { clearTimeout(fadeTimer); el.hidden = true; el.classList.remove('fading', 'pop', 'centre'); el.removeAttribute('data-side'); el.replaceChildren(); bubbleSpec = null; rel = null; }
 
-    // spec: { kind: 'reply' | 'error', text, small?, sub?, buttons?, speak? }; place: { box, blockers } to sit beside the marks, none for bottom-centre.
+    // spec: { kind: 'reply' | 'error', text, small?, sub?, buttons?, speak?, foot? (a DOM node at the bottom) }; place: { box, blockers } to sit beside the marks, none for bottom-centre.
     function bubble(spec, place) {
       const wasHidden = el.hidden || el.classList.contains('fading');
       clearTimeout(fadeTimer);
@@ -182,7 +185,7 @@
       fadeTimer = setTimeout(() => { if (bubbleSpec === mine) { hideBubble(); if (cur?.kind === mine.kind) cur = null; } }, buddy.reduced() ? 130 : 410);
     }
 
-    function hide() { clearTimeout(wordTimer); wordPending = null; wordKey = ''; cur = null; hideBottom(); hideBubble(); }
+    function hide() { clearTimeout(wordTimer); wordPending = null; wordKey = ''; cur = null; hideBottom(); hideBubble(); onBar?.(); }
 
     // The offscreen recorder reports RMS about every 50 ms. Below the speech threshold the bars stay flat.
     function level(rms) { target = rms < 0.008 ? 0 : Math.min(1, Math.sqrt(rms) * 2.2); buddy.kick(); }

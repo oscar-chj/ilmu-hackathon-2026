@@ -14,6 +14,7 @@
       wordHearing: 'hearing you…',
       wordReading: 'reading the page…',
       wordChecking: 'checking official pages…',
+      wordThinking: 'thinking…',
       wordAnswering: 'answering…',
       wordNewPage: 'new page, finding the next step…',
       // dock and radial menu (S01-S04)
@@ -140,6 +141,7 @@
       wordHearing: 'memahami suara anda…',
       wordReading: 'membaca halaman…',
       wordChecking: 'menyemak laman rasmi…',
+      wordThinking: 'sedang berfikir…',
       wordAnswering: 'sedang menjawab…',
       wordNewPage: 'halaman baharu, mencari langkah seterusnya…',
       dockSpeak: 'Cakap',
