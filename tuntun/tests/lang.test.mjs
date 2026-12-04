@@ -48,7 +48,8 @@ try {
   check((await pop.locator('label').allInnerTexts()).join() === 'Voice,Reply language,Speak in' && await pop.inputValue('#voice') === 'on' && await pop.inputValue('#replyLang') === 'en', 'popup: English by default (Voice on, Reply language English)');
   check((await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Press Alt + T: Talk|Hold Alt + T: More options', 'popup: the shortcut lines read "Press Alt + T: Talk" and "Hold Alt + T: More options"');
   check(await pop.evaluate(() => document.documentElement.lang) === 'en', 'popup <html lang> is en');
-  check(await text(op, 'h1') === 'Settings' && /^Language/.test(await text(op, 'label[for=lang]')) && await op.inputValue('#lang') === 'en', 'options: English, Language select on English');
+  check(await text(op, 'h1') === 'Settings' && /^Menu language/.test(await text(op, 'label[for=lang]')) && await op.inputValue('#lang') === 'en', 'options: English, Menu language select on English');
+  check((await op.locator('#lang option').evaluateAll((o) => o.map((x) => x.value).join())) === 'en,ms', 'options: Menu language lists English and Bahasa Melayu, no Chinese');
   check(await text(op, '#save') === 'Save' && /^Warning:/.test(await op.locator('.warn').textContent()), 'options: Save and the warning (inside Advanced) in English');
   check(await text(op, 'label[for=accessCode]') === 'Access code' && await text(op, '.hint') === 'From the hackathon submission form.', 'options: the Access code label and hint in English');
   check(await text(sp, 'h1') === 'Let Tuntun hear you' && await text(sp, '#allow') === 'Allow microphone', 'setup page: English');
