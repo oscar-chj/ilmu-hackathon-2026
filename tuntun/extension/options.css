@@ -1,0 +1,37 @@
+/* Settings page. Every colour, font, size and radius is a token from tokens.css (docs/ux-spec.md section 2); nothing below 16 px. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { max-width: 560px; margin: 0 auto; padding: var(--tt-space-6) var(--tt-space-4); font: var(--tt-weight-regular) var(--tt-text-md)/var(--tt-lh-text) var(--tt-font-body); color: var(--tt-ink); background: var(--tt-cream); }
+h1 { margin: 0 0 var(--tt-space-5); font: var(--tt-weight-semibold) 32px/1.2 var(--tt-font-head); }
+button { font: inherit; cursor: pointer; }
+label { display: block; font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); }
+input, select { display: block; width: 100%; min-height: 48px; margin-top: var(--tt-space-2); padding: 0 var(--tt-space-3); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); color: var(--tt-ink); font: inherit; }
+.field { margin-bottom: var(--tt-space-4); }
+.hint { margin: var(--tt-space-1) 0 0; color: var(--tt-muted); }
+.need { margin: var(--tt-space-2) 0 0; color: var(--tt-muted); }
+.row { display: flex; flex-wrap: wrap; gap: var(--tt-space-2); margin-top: var(--tt-space-4); }
+.primary, .secondary { min-height: 48px; padding: 0 var(--tt-space-4); border-radius: var(--tt-radius-button); font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); }
+.primary { border: 0; background: var(--tt-ink); color: var(--tt-cream); }
+.secondary { border: 1px solid var(--tt-ink); background: var(--tt-cream); color: var(--tt-ink); }
+button:disabled { opacity: 0.6; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--tt-accent-strong); outline-offset: 2px; }
+
+/* The access code block is the first thing on the page: a card with the field, the buttons and the status line. */
+.access { margin-bottom: var(--tt-space-6); padding: var(--tt-space-5); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-card); background: var(--tt-white); box-shadow: var(--tt-shadow-card); }
+.access input { min-height: 48px; font-size: var(--tt-text-md); }
+.conn { min-height: 1.45em; margin: var(--tt-space-3) 0 0; color: var(--tt-muted); }
+
+.prefs { margin-bottom: var(--tt-space-6); }
+.prefs .field { margin-bottom: var(--tt-space-4); }
+
+/* Advanced: closed by default; the developer fields and buttons live inside. */
+details { padding-top: var(--tt-space-4); border-top: 1px solid var(--tt-gray-300); }
+summary { min-height: var(--tt-hit); padding: var(--tt-space-2) 0; font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); cursor: pointer; }
+.adv { padding-top: var(--tt-space-3); font-size: var(--tt-text-sm); }
+.adv label { font-size: var(--tt-text-sm); }
+.adv input, .adv select { min-height: 44px; font-size: var(--tt-text-sm); }
+.adv .row .secondary { min-height: 44px; font-size: var(--tt-text-sm); }
+.warn { margin: 0 0 var(--tt-space-4); padding: 10px var(--tt-space-3); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); }
+#models { margin: var(--tt-space-3) 0 0; padding-left: var(--tt-space-5); }
+#models li { cursor: pointer; }
+#models li:hover { text-decoration: underline; }

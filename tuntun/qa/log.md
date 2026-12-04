@@ -45,3 +45,26 @@
 - 2026-12-03 14:05 | tuntun-ux | review 3: CHANGES, no blockers; S17 explain-selection dropped without [SRC:page] | tuntun/qa/ux-review-3.md
 - 2026-12-03 14:05 | orchestrator | checkpoint B presented | tuntun/qa/checkpoint-b.md
 - 2026-12-03 14:34 | owner | checkpoint B: real task works well; 6 UX change ideas (hide buddy until asked, card/button redesign, thinking dots + stage words, ILMU colours + camera-frame brackets, card UX, Wispr-style speaking bar); exploring before changes | -
+- 2026-12-03 14:45 | orchestrator | CR-03 written from owner feedback (hidden until asked, radial Alt+T hold, speaking bar, lowercase stage words, corner marks, Claude palette via tokens, Apple-style checklist cards, left dock); journeys design-only | tuntun/prompts/cr-03-quiet-companion.md
+- 2026-12-03 14:45 | orchestrator | created tuntun-brand agent for the owner to run in another session | .kiro/agents/tuntun-brand.json
+- 2026-12-03 14:54 | tuntun-ux | CR-03 spec, tokens.css, journeys.md, mocks m1-m5 | tuntun/docs/ux-spec.md
+- 2026-12-03 14:54 | orchestrator | rendered CR-03 mocks (fallback fonts); found m4 bubble over a neighbour field, m5 card over nav/sidebar; sent to builder | tuntun/docs/mocks/cr03/out/
+- 2026-12-03 14:54 | orchestrator | started CR-03 build round 1 | tuntun/prompts/build-cr03-r1.md
+- 2026-12-03 16:06 | tuntun-builder | CR-03 r1 done: tokens+fonts, dock, bar/pill, corner marks, checklist card, radial menu, S17 fix; 32 EN + 32 MS PNGs | tuntun/prompts/build-cr03-r1.md
+- 2026-12-03 16:06 | orchestrator | reran npm test: 16 PASS exit 0 | tuntun/package.json
+- 2026-12-03 16:13 | tuntun-qa | CR-03 r1: 16 PASS, 2 FAIL (A5 budget, A13 card shadow), 2 BLOCKED | tuntun/qa/round-cr03-1.md
+- 2026-12-03 16:13 | tuntun-ux | CR-03 review 1: CHANGES, 1 blocker (card in chatbot corner), 5 major | tuntun/qa/ux-review-cr03-1.md
+- 2026-12-03 16:13 | orchestrator | started CR-03 build round 2 | tuntun/prompts/build-cr03-r2.md
+- 2026-12-03 17:04 | tuntun-builder | CR-03 r2 done: card top-right below header, A5 17-22 ms, A13 exemption removed, marks 12-16 px | tuntun/prompts/build-cr03-r2.md
+- 2026-12-03 17:04 | orchestrator | reran npm test: 16 PASS exit 0 | tuntun/package.json
+- 2026-12-03 17:04 | tuntun-ux | CR-03 review 2: CHANGES, 2 major (MS steps card cut off, subtitle names portal); none block owner test | tuntun/qa/ux-review-cr03-2.md
+- 2026-12-03 17:04 | orchestrator | started CR-03 build round 3 (last) | tuntun/prompts/build-cr03-r3.md
+- 2026-12-03 17:34 | tuntun-builder | CR-03 r3 done: N1 card fits, N2 [FOR:] tag parsed, m2, m3 | tuntun/prompts/build-cr03-r3.md
+- 2026-12-03 17:34 | orchestrator | reran npm test: 16 PASS exit 0 | tuntun/package.json
+- 2026-12-03 17:34 | tuntun-guide-eval | [FOR:] prompt line tried and reverted (srcMisattributed 0->2) | tuntun/eval/results-r3.md
+- 2026-12-03 17:34 | tuntun-latency | after CR-03: transcript 782/940, reply 1106/1296, audio 1731/2414, ring 2382/3052; proxy transcribe upstream 748 vs 543 | tuntun/qa/latency.md
+- 2026-12-03 17:34 | orchestrator | CR-03 checkpoint presented | tuntun/qa/checkpoint-cr03.md
+- 2026-12-03 20:55 | owner | CR-03 checkpoint: Alt+T press/hold works in branded Chrome; a 'where is X' answer opened a useless title-only card; asked for automatic per-call logs with model | -
+- 2026-12-03 20:55 | orchestrator | fix: a card needs at least one fact line (llm.js parseReply), test in parse.test.mjs | tuntun/extension/llm.js
+- 2026-12-03 20:55 | orchestrator | proxy logs model/voice/format/language/first_byte_ms; the dev script tees every call to qa/calls.jsonl; calls script reports per route+model; verified with 1 real chat call on test port 8788 | tuntun/proxy/dev-log.mjs, tuntun/tests/calls-report.mjs
+- 2026-12-03 20:55 | orchestrator | tests: parse, proxy, motion, menu, card, ui, screens PASS; stream.test PCM duration fails 4/4 (2.12-2.23 s vs <2.1 s), also with the card change reverted; voice.test S05 fails 1 of 2 | -

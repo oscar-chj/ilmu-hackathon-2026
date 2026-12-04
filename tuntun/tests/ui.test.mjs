@@ -1,4 +1,4 @@
-// UI test (C5): manifest without a side panel, install tab, toolbar popup, unsupported pages, floating button,
+// UI test (C5): manifest without a side panel, install tab, toolbar popup, unsupported pages, the dock,
 // and "Explain with Tuntun" on selected text. Mock ILMU. Run from tuntun/: node tests/ui.test.mjs
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -47,13 +47,13 @@ try {
   check((await pop.locator('#voice').isChecked()) && !(await pop.locator('#captions').isChecked()) && (await pop.locator('#buddy').isChecked()) && (await pop.getAttribute('#lang-en', 'aria-pressed')) === 'true', 'S18: defaults are English, voice on, captions off, buddy on');
   const smallText = await pop.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((f) => f < 16));
   check(smallText.length === 0, 'S18: no popup text is smaller than 16 px');
-  const buddyOpacity = async () => (await overlay(portal)).buddy.opacity;
-  check((await buddyOpacity()) > 0.9, 'the buddy is on the page');
+  const dockShown = async () => (await overlay(portal)).dock.shown;
+  check(await dockShown(), 'the dock is on the page');
   await pop.click('.toggle:has(#buddy)');
-  check((await local('buddyOn')).buddyOn === false && await pop.locator('#buddy-state').innerText() === 'Off', 'S18: the Buddy switch is stored (buddyOn=false) and reads "Off"');
-  check(!!(await until(async () => (await buddyOpacity()) < 0.02, 2500)), 'buddy off applies to the open page at once, with no reload');
+  check((await local('buddyOn')).buddyOn === false && await pop.locator('#buddy-state').innerText() === 'Off', 'S18: the Side button switch is stored (buddyOn=false) and reads "Off"');
+  check(!!(await until(async () => !(await dockShown()), 2500)), 'side button off hides the dock on the open page at once, with no reload');
   await pop.click('.toggle:has(#buddy)');
-  check(!!(await until(async () => (await buddyOpacity()) > 0.9, 2500)), 'buddy on brings it back');
+  check(!!(await until(async () => dockShown(), 2500)), 'side button on brings it back');
   await pop.click('.toggle:has(#voice)');
   await pop.click('.toggle:has(#captions)');
   const st = await local(['voiceOn', 'captionsOn']);
@@ -78,7 +78,7 @@ try {
   await portal.bringToFront();
   await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')));
   await sleep(700);
-  check((await overlay(portal)).buddy.opacity < 0.02, 'S18: after a page reload the idle buddy is still off');
+  check(!(await overlay(portal)).dock.shown, 'S18: after a page reload the dock is still off');
   await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: ['[SHOW:Short line.] The longer spoken sentence.'] });
   await askTyped(portal, sw, origin, 'persist?');
   const o1 = await waitOverlay(portal, (x) => x.bubble?.kind === 'text', 8000);
@@ -89,7 +89,7 @@ try {
   await pop3.click('.toggle:has(#buddy)');
   await pop3.close();
   const back = await local(['voiceOn', 'captionsOn', 'buddyOn']);
-  check(back.voiceOn === true && back.captionsOn === false && back.buddyOn === true, 'S18: the switches go back to the defaults (voice on, captions off, buddy on)');
+  check(back.voiceOn === true && back.captionsOn === false && back.buddyOn === true, 'S18: the switches go back to the defaults (voice on, captions off, side button on)');
 
   // ---- S19: a page the extension does not cover ----
   const pop2 = await context.newPage();
@@ -108,20 +108,24 @@ try {
   await other.close();
   await portal.bringToFront();
 
-  // ---- S16: floating button ----
-  await portal.hover('.fab');
-  const tip = await portal.evaluate(() => { const t = document.getElementById('__tt_overlay').shadowRoot.querySelector('.tip'); return { shown: getComputedStyle(t).display !== 'none', text: t.textContent, size: parseFloat(getComputedStyle(t).fontSize) }; });
-  check(tip.shown && tip.text === 'Ask Tuntun (Alt + T)' && tip.size >= 16, `S16: hovering the button shows the tooltip "${tip.text}"`);
-  const buddyOp = async () => (await overlay(portal)).buddy.opacity;
-  check(!!(await until(async () => ((await buddyOp()) < 0.02 ? true : null), 600)), 'S16: while the pointer is on the floating button the buddy fades out (so two arrowheads never overlap)');
+  // ---- S01, S02: the dock ----
   await portal.mouse.move(700, 300);
-  check(!!(await until(async () => ((await buddyOp()) > 0.98 ? true : null), 1200)), 'S16: and it fades back in when the pointer leaves');
-  await portal.hover('.fab');
-  await portal.locator('.fab').click();
-  let o = await waitOverlay(portal, (x) => x.bubble?.kind === 'listening', 3000);
-  check(!!o, 'S16: clicking the button is the same as Alt+T: the buddy starts listening');
+  let o = await overlay(portal);
+  check(o.dock.label === 'Ask Tuntun (Alt + T)' && o.visible.join() === 'dockzone', `S01: the dock is labelled "${o.dock.label}" and is the only thing on the page`);
+  await portal.hover('.dock');
+  o = await waitOverlay(portal, (x) => x.dock.open, 1500);
+  check(!!o && o.dock.opts.map((x) => x.text).join() === 'Speak,Type', 'S02: hovering the dock shows Speak and Type, with labels');
+  await portal.locator('.dock').click();
+  o = await waitOverlay(portal, (x) => x.bubble?.kind === 'listening', 3000);
+  check(!!o, 'S02: clicking the dock is Speak: the speaking bar opens');
   await portal.keyboard.press('Escape');
   check((await overlay(portal)).bubble === null, 'Esc stops it');
+  await portal.mouse.move(700, 300);
+  await portal.locator('.dockopt.type').dispatchEvent('click');
+  o = await waitOverlay(portal, (x) => x.bubble?.kind === 'input', 2000);
+  check(!!o, 'S02: the Type circle opens the type bar');
+  await portal.keyboard.press('Escape');
+  await sleep(200);
 
   // ---- S17: right-click, "Explain with Tuntun" ----
   const dup = await sw.evaluate(() => new Promise((res) => chrome.contextMenus.create({ id: 'tt-explain', title: 'x', contexts: ['selection'] }, () => res(chrome.runtime.lastError?.message || 'created'))));
@@ -132,17 +136,26 @@ try {
   await portal.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('contact')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
   const tabId = await sw.evaluate(async (o2) => (await chrome.tabs.query({})).find((t) => t.url?.startsWith(o2))?.id, origin);
   await sw.evaluate((id) => chrome.tabs.sendMessage(id, { type: 'tt:explain' }, { frameId: 0 }), tabId); // what the menu click sends
-  o = await waitOverlay(portal, (x) => x.bubble?.kind === 'looking', 3000);
-  check(!!o && /Looking at the page/.test(o.bubble.all), 'S17: the buddy goes to the selection and shows "Looking at the page"');
-  o = await waitOverlay(portal, (x) => x.ring && x.bubble?.text === 'The contact person.', 8000);
-  await sleep(450); // the ring scales in for 300 ms
+  o = await waitOverlay(portal, (x) => x.bubble?.kind === 'thinking', 3000);
+  check(!!o, 'S17: the thinking pill shows at the bottom centre while the selection is explained');
+  o = await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'The contact person.', 8000);
+  await sleep(450); // the marks close in for 250 ms
   o = await overlay(portal);
   const sel = await portal.evaluate(() => { const r = getSelection().getRangeAt(0).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
-  check(!!o && Math.abs(o.ring.l - (sel.l - 6)) <= 2 && Math.abs(o.ring.r - (sel.r + 6)) <= 2 && Math.abs(o.ring.t - (sel.t - 6)) <= 2 && Math.abs(o.ring.b - (sel.b + 6)) <= 2, 'S17: the ring wraps the selection (+6 px)');
+  check(!!o && Math.abs(o.marks.l - (sel.l - 6)) <= 2 && Math.abs(o.marks.r - (sel.r + 6)) <= 2 && Math.abs(o.marks.t - (sel.t - 6)) <= 2 && Math.abs(o.marks.b - (sel.b + 6)) <= 2, 'S17: the corner marks frame the selection (+6 px)');
   check(o && !hit(o.bubble, { l: sel.l - 8, t: sel.t - 8, r: sel.r + 8, b: sel.b + 8 }), 'S17: the bubble stays off the selection');
   const asked = JSON.stringify((await local('mockChatLog')).mockChatLog[0]?.at(-1));
   check(/Explain this text/.test(asked) && /Pegawai bertugas: Ahmad bin Ali/.test(asked) && asked.includes('[redacted]') && !/900101|345 6789|ahmad@example/.test(asked), 'S17: the selected text is redacted before it is sent (the IC, phone and email are gone)');
   info(`explain question sent: ${asked.slice(0, 200)}`);
+  // CR-03 S17: a reply that states a fact but leaves out [SRC:page] still counts as this page when the number is in the selected text.
+  await sw.evaluate((id) => chrome.tabs.sendMessage(id, { type: 'tt:clear', all: true }, { frameId: 0 }), tabId);
+  await sw.evaluate(() => chrome.storage.session.clear());
+  await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: ['[SHOW:Daily limit.] Individuals can pay up to RM5,000 a day.'] });
+  await portal.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('limit')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  await sw.evaluate((id) => chrome.tabs.sendMessage(id, { type: 'tt:explain' }, { frameId: 0 }), tabId);
+  o = await waitOverlay(portal, (x) => x.marks && x.bubble?.kind === 'text', 8000);
+  check(o?.bubble?.text === 'Daily limit.' && !/couldn't find/.test(o.bubble.all), `S17: an explain reply with a fact and no source tag is shown, not "couldn't find" (${o?.bubble?.all})`);
+  await portal.keyboard.press('Escape');
 
   // ---- S20 and S21: "Alt + T" is drawn as keys, like in the S01 hint, in both languages ----
   const keysIn = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(`${s} kbd`)].map((k) => k.textContent).join('+'), sel);
@@ -163,7 +176,10 @@ try {
   check((await keysIn(setup, '#body')) === 'Alt+T', `S21: the setup text draws the keys as <kbd> (${await keysIn(setup, '#body')})`);
   if (await setup.locator('#allow').isVisible()) await setup.click('#allow'); // already granted when the fake-ui flag allowed it before
   await setup.locator('#ready').waitFor({ state: 'visible', timeout: 8000 });
-  check((await keysIn(setup, '#ready')) === 'Alt+T' && /press Alt \+ T\.$/.test(await setup.locator('#ready').innerText()), `S21: the ready line draws the keys as <kbd> (${await keysIn(setup, '#ready')})`);
+  check((await keysIn(setup, '#ready')) === 'Alt+T' && /press Alt \+ T, or use the Tuntun tab on the left edge\.$/.test(await setup.locator('#ready').innerText()), `S21: the ready line draws the keys as <kbd> (${await keysIn(setup, '#ready')})`);
+  check(/Lora/.test(await setup.locator('#ready').evaluate((e) => getComputedStyle(e).fontFamily)), 'm7: the ready line is in the body font (Lora)');
+  const denied = await setup.evaluate(() => { const p = document.querySelector('[data-i18n=setupDeniedSteps]'); return { icon: !!p.querySelector('svg'), text: p.textContent }; });
+  check(denied.icon && !/[\u{1F512}\u{1F6E1}]|\[tune\]/u.test(denied.text), `M5: the denied steps show the tune icon as an SVG, no padlock emoji and no raw marker (${denied.text.slice(0, 40)})`);
   await setLocal({ lang: 'ms' });
   await sleep(300);
   check((await keysIn(setup, '#ready')) === 'Alt+T' && /Sudah sedia/.test(await setup.locator('#ready').innerText()), 'S21 (Malay): the ready line is Malay and still draws <kbd>');

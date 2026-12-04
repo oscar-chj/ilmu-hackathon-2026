@@ -169,3 +169,99 @@ Command: `node tests/latency.mjs --n 10 --label after round 3 + prompt tuning`
 
 Failures: none
 
+## 2026-12-03 07:39 smoke-cr03
+
+Command: `node tests/latency.mjs --n 2 --label smoke-cr03`
+2 of 2 turns logged, 2 complete. Proxy http://127.0.0.1:8787. Page tests/fixtures/index.html. Questions spoken by Windows SAPI (tests/fixtures/audio). Times are ms from the end of the question (Space released after Alt+T).
+
+| stage (ms) | median | p90 | n |
+|---|---|---|---|
+| release to transcript | 578 | 619 | 2 |
+| release to first reply text | 876 | 929 | 2 |
+| release to whole reply | 1170 | 1279 | 2 |
+| release to TTS request sent | 1091 | 1174 | 2 |
+| release to first audio | 1421 | 1617 | 2 |
+| release to ring | 2056 | 2226 | 2 |
+| proxy upstream: transcribe | 538 | 576 | 2 |
+| proxy upstream: chat | 93 | 240 | 2 |
+| proxy upstream: speech | 230 | 515 | 2 |
+
+Failures: none
+
+## 2026-12-03 08:49 smoke-cr03-r2
+
+Command: `node tests/latency.mjs --n 2 --label smoke-cr03-r2`
+2 of 2 turns logged, 2 complete. Proxy http://127.0.0.1:8787. Page tests/fixtures/index.html. Questions spoken by Windows SAPI (tests/fixtures/audio). Times are ms from the end of the question (Space released after Alt+T).
+
+| stage (ms) | median | p90 | n |
+|---|---|---|---|
+| release to transcript | 588 | 591 | 2 |
+| release to first reply text | 817 | 1002 | 2 |
+| release to whole reply | 1083 | 1866 | 2 |
+| release to TTS request sent | 1088 | 1747 | 2 |
+| release to first audio | 1329 | 2763 | 2 |
+| release to ring | 1934 | 3385 | 2 |
+| proxy upstream: transcribe | 559 | 567 | 2 |
+| proxy upstream: chat | 133 | 135 | 2 |
+| proxy upstream: speech | 232 | 995 | 2 |
+
+Failures: none
+
+## 2026-12-03 08:59 smoke-cr03-r2
+
+Command: `node tests/latency.mjs --n 2 --label smoke-cr03-r2`
+2 of 2 turns logged, 2 complete. Proxy http://127.0.0.1:8787. Page tests/fixtures/index.html. Questions spoken by Windows SAPI (tests/fixtures/audio). Times are ms from the end of the question (Space released after Alt+T).
+
+| stage (ms) | median | p90 | n |
+|---|---|---|---|
+| release to transcript | 551 | 575 | 2 |
+| release to first reply text | 834 | 856 | 2 |
+| release to whole reply | 1056 | 1069 | 2 |
+| release to TTS request sent | 1017 | 1034 | 2 |
+| release to first audio | 1232 | 1353 | 2 |
+| release to ring | 1848 | 1979 | 2 |
+| proxy upstream: transcribe | 518 | 540 | 2 |
+| proxy upstream: chat | 157 | 177 | 2 |
+| proxy upstream: speech | 189 | 328 | 2 |
+
+Failures: none
+
+## 2026-12-03 09:26 smoke-cr03-r3
+
+Command: `node tests/latency.mjs --n 2 --label smoke-cr03-r3`
+2 of 2 turns logged, 2 complete. Proxy http://127.0.0.1:8787. Page tests/fixtures/index.html. Questions spoken by Windows SAPI (tests/fixtures/audio). Times are ms from the end of the question (Space released after Alt+T).
+
+| stage (ms) | median | p90 | n |
+|---|---|---|---|
+| release to transcript | 621 | 638 | 2 |
+| release to first reply text | 886 | 973 | 2 |
+| release to whole reply | 1127 | 2012 | 2 |
+| release to TTS request sent | 1104 | 1850 | 2 |
+| release to first audio | 1329 | 2874 | 2 |
+| release to ring | 1963 | 3493 | 2 |
+| proxy upstream: transcribe | 590 | 607 | 2 |
+| proxy upstream: chat | 145 | 157 | 2 |
+| proxy upstream: speech | 205 | 1003 | 2 |
+
+Failures: none
+
+## 2026-12-03 09:33 after CR-03
+
+Command: `node tests/latency.mjs --n 10 --label after CR-03`
+10 of 10 turns logged, 10 complete. Proxy http://127.0.0.1:8787. Page tests/fixtures/index.html. Questions spoken by Windows SAPI (tests/fixtures/audio). Times are ms from the end of the question (Space released after Alt+T).
+
+| stage (ms) | median | p90 | n |
+|---|---|---|---|
+| release to transcript | 782 | 940 | 10 |
+| release to first reply text | 1106 | 1296 | 10 |
+| release to whole reply | 1218 | 1598 | 10 |
+| release to TTS request sent | 1222 | 1516 | 10 |
+| release to first audio | 1731 | 2414 | 10 |
+| release to ring | 2382 | 3052 | 9 |
+| proxy upstream: transcribe | 748 | 918 | 10 |
+| proxy upstream: chat | 163 | 247 | 10 |
+| proxy upstream: speech | 171 | 313 | 10 |
+
+Failures: 
+- q3 rep 2: the reply had nothing to point at (no ring)
+

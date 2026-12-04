@@ -14,7 +14,7 @@
     }
   },
   "content_scripts": [
-    { "matches": ["http://127.0.0.1/*", "https://*.gov.my/*"], "js": ["i18n.js", "redact.js", "overlay.js", "buddy.js", "bubble.js", "content.js", "ask.js"], "run_at": "document_idle" }
+    { "matches": ["http://127.0.0.1/*", "https://*.gov.my/*"], "js": ["i18n.js", "redact.js", "overlay.js", "buddy.js", "bubble.js", "menu.js", "content.js", "ask.js"], "run_at": "document_idle" }
   ],
   "options_page": "options.html"
 }

@@ -3,34 +3,74 @@
 <head>
   <meta charset="utf-8">
   <title data-i18n="optTitle">Tuntun - Settings</title>
-  <style>
-    body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 560px; }
-    label { display: block; margin-top: 10px; font-weight: 600; }
-    input, select { width: 100%; padding: 6px; font: inherit; box-sizing: border-box; }
-    .warn { background: #fff4e5; border: 1px solid #f0b46c; padding: 8px 12px; border-radius: 8px; }
-    #models li { cursor: pointer; } #models li:hover { text-decoration: underline; }
-    button { margin-top: 14px; padding: 8px 14px; font: inherit; }
-  </style>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <h1 data-i18n="optTitle">Tuntun - Settings</h1>
-  <label><span data-i18n="optLanguage">Language</span>
-    <select id="lang"><option value="en">English</option><option value="ms">Bahasa Melayu</option></select></label>
-  <p class="warn" data-i18n="optWarn">Warning: an API key is stored as plain text in this extension's storage. Use a test key only. A real build needs a proxy (server) that holds the key.</p>
-  <label><span data-i18n="optProvider">Provider</span>
-    <select id="provider"><option value="mock" data-i18n="optProviderMock">mock (test, no network)</option><option value="openai-compatible" data-i18n="optProviderIlmu">openai-compatible (ILMU)</option></select></label>
-  <label><span data-i18n="optBase">Base URL</span> <input id="baseUrl"></label>
-  <label><span data-i18n="optKey">API key</span> <input id="apiKey" type="password" autocomplete="off"></label>
-  <label><span data-i18n="optChat">Chat model</span> <input id="chatModel" list="ids"></label>
-  <label><span data-i18n="optStt">STT model (/audio/transcriptions)</span> <input id="sttModel" list="ids"></label>
-  <label><span data-i18n="optTts">TTS model (/audio/speech)</span> <input id="ttsModel" list="ids"></label>
-  <label><span data-i18n="optVoice">TTS voice</span> <input id="voice"></label>
-  <datalist id="ids"></datalist>
-  <button id="save" data-i18n="save">Save</button>
-  <button id="proxy" data-i18n="useProxy">Use local proxy (127.0.0.1:8787)</button>
-  <button id="list" data-i18n="listModels">List models</button>
-  <p id="msg"></p>
-  <ul id="models"></ul>
+  <main>
+    <h1 data-i18n="optHeading">Settings</h1>
+
+    <section class="access" aria-label="Access code">
+      <label for="accessCode" data-i18n="optAccess">Access code</label>
+      <p class="hint" data-i18n="optAccessHint">From the hackathon submission form.</p>
+      <input id="accessCode" autocomplete="off" spellcheck="false">
+      <p id="needCode" class="need" data-i18n="optNeedCode" hidden>Add your access code to start.</p>
+      <div class="row">
+        <button type="button" id="save" class="primary" data-i18n="save">Save</button>
+        <button type="button" id="check" class="secondary" data-i18n="connCheck">Check connection</button>
+      </div>
+      <p id="conn" class="conn" role="status"></p>
+    </section>
+
+    <section class="prefs">
+      <div class="field">
+        <label for="lang" data-i18n="optLanguage">Language</label>
+        <select id="lang"><option value="en">English</option><option value="ms">Bahasa Melayu</option></select>
+      </div>
+    </section>
+
+    <details id="advanced">
+      <summary data-i18n="optAdvanced">Advanced (developers)</summary>
+      <div class="adv">
+        <p class="warn" data-i18n="optWarn">Warning: an API key is stored as plain text in this extension's storage. Use a test key only. A real build needs a proxy (server) that holds the key.</p>
+        <div class="field">
+          <label for="provider" data-i18n="optProvider">Provider</label>
+          <select id="provider"><option value="mock" data-i18n="optProviderMock">mock (test, no network)</option><option value="openai-compatible" data-i18n="optProviderIlmu">openai-compatible (ILMU)</option></select>
+        </div>
+        <div class="field">
+          <label for="baseUrl" data-i18n="optBase">Base URL</label>
+          <input id="baseUrl">
+        </div>
+        <div class="field">
+          <label for="apiKey" data-i18n="optKey">API key</label>
+          <input id="apiKey" type="password" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="chatModel" data-i18n="optChat">Chat model</label>
+          <input id="chatModel" list="ids">
+        </div>
+        <div class="field">
+          <label for="sttModel" data-i18n="optStt">STT model (/audio/transcriptions)</label>
+          <input id="sttModel" list="ids">
+        </div>
+        <div class="field">
+          <label for="ttsModel" data-i18n="optTts">TTS model (/audio/speech)</label>
+          <input id="ttsModel" list="ids">
+        </div>
+        <div class="field">
+          <label for="voice" data-i18n="optVoice">TTS voice</label>
+          <input id="voice">
+        </div>
+        <datalist id="ids"></datalist>
+        <div class="row">
+          <button type="button" id="proxy" class="secondary" data-i18n="useProxy">Use local proxy (127.0.0.1:8787)</button>
+          <button type="button" id="list" class="secondary" data-i18n="listModels">List models</button>
+        </div>
+        <p id="msg" class="conn" role="status"></p>
+        <ul id="models"></ul>
+      </div>
+    </details>
+  </main>
   <script type="module" src="options.js"></script>
 </body>
 </html>

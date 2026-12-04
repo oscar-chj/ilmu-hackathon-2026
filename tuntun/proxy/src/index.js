@@ -9,7 +9,7 @@
 //   GET  /v1/models
 //   GET  /v1/pack?host=<hostname>  the knowledge pack (src/pack.json) entries for that agency's site, no upstream call
 //
-// env: ILMU_API_KEY (secret), ILMU_BASE_URL, CHAT_MODEL, STT_MODEL, TTS_MODEL, TTS_VOICE, MAX_BODY_BYTES (vars),
+// env: ILMU_API_KEY and JUDGE_CODES (secrets), ILMU_BASE_URL, CHAT_MODEL, STT_MODEL, TTS_MODEL, TTS_VOICE, MAX_BODY_BYTES (vars),
 //      INSTALL_LIMITER and GLOBAL_LIMITER (rate-limit bindings, optional).
 //
 // Logging: one JSON line per request, after the response body is done (see withTiming). It holds the route, status,
@@ -44,20 +44,28 @@ function withTiming(res, request, ctx) {
   const path = new URL(request.url).pathname;
   const route = Object.keys(ROUTES).some((r) => r.endsWith(` ${path}`)) ? path : '(other)';
   const upstreamMs = ctx.upstreamAt ? ctx.upstreamAt - ctx.start : null;
-  let resBytes = 0, logged = false;
+  let resBytes = 0, firstAt = null, logged = false;
   const log = () => {
     if (logged) return;
     logged = true;
     console.log(JSON.stringify({
       t: new Date().toISOString(), route, status: res.status, upstream_ms: upstreamMs, total_ms: Date.now() - ctx.start,
+      first_byte_ms: firstAt ? firstAt - ctx.start : null,
       req_bytes: Number(request.headers.get('content-length') || 0), res_bytes: resBytes, stream: ctx.stream,
+      model: ctx.model ?? null, voice: ctx.voice ?? null, format: ctx.format ?? null, language: ctx.language ?? null,
     }));
   };
   const headers = new Headers(res.headers);
   if (upstreamMs != null) headers.set('server-timing', `upstream;dur=${upstreamMs}`);
+  // Only the extension may read these responses: its chrome-extension origin is echoed, and a web page gets no Allow-Origin.
+  const origin = request.headers.get('origin') || '';
+  if (origin.startsWith('chrome-extension://')) {
+    headers.set('access-control-allow-origin', origin);
+    headers.set('access-control-expose-headers', 'Server-Timing');
+  }
   if (!res.body) { log(); return new Response(null, { status: res.status, headers }); }
   const count = new TransformStream({
-    transform(chunk, out) { resBytes += chunk.byteLength; out.enqueue(chunk); },
+    transform(chunk, out) { if (firstAt == null) firstAt = Date.now(); resBytes += chunk.byteLength; out.enqueue(chunk); },
     flush: log,
     cancel: log, // client went away mid-body (ignored by runtimes without transformer cancel)
   });
@@ -66,10 +74,25 @@ function withTiming(res, request, ctx) {
 
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
+  const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
+  // CORS preflight, sent by Chrome before the extension's POST. It is answered before the code and install checks and the
+  // rate limits, so it needs neither and counts nowhere. withTiming adds Allow-Origin.
+  if (request.method === 'OPTIONS') {
+    return known
+      ? new Response(null, { status: 204, headers: {
+        'access-control-allow-methods': 'GET, POST, OPTIONS',
+        'access-control-allow-headers': 'content-type, x-tuntun-install, x-tuntun-code',
+        'access-control-max-age': '86400',
+      } })
+      : fail(404, 'Not found');
+  }
   const handler = ROUTES[`${request.method} ${url.pathname}`];
-  if (!handler) {
-    const known = Object.keys(ROUTES).some((r) => r.endsWith(` ${url.pathname}`));
-    return known ? fail(405, 'Method not allowed') : fail(404, 'Not found');
+  if (!handler) return known ? fail(405, 'Method not allowed') : fail(404, 'Not found');
+  // Judge access code (JUDGE_CODES, comma-separated). Unset or empty means no check, so local `wrangler dev` works.
+  // Checked before anything else, so a caller without the code learns nothing about the config. OPTIONS never reaches here.
+  const codes = (env.JUDGE_CODES || '').split(',').map((c) => c.trim()).filter(Boolean);
+  if (codes.length && !(await sameCode(request.headers.get('x-tuntun-code') || '', codes))) {
+    return fail(401, "Access code missing or wrong. Add it in Tuntun's options.");
   }
   if (!env.ILMU_API_KEY) return fail(500, 'Proxy is missing ILMU_API_KEY');
 
@@ -96,6 +119,21 @@ async function handle(request, env, ctx) {
   }
 }
 
+// Constant-time match: both sides are hashed first, so the time does not depend on how much of a code matches or on its length.
+// Every code is compared, with no early exit.
+async function sameCode(given, codes) {
+  const digest = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const g = await digest(given);
+  let found = false;
+  for (const code of codes) {
+    const c = await digest(code);
+    let diff = 0;
+    for (let i = 0; i < g.length; i++) diff |= g[i] ^ c[i];
+    if (diff === 0) found = true;
+  }
+  return found;
+}
+
 const upstream = (env, path) => `${(env.ILMU_BASE_URL || 'https://api.ilmu.ai/v1').replace(/\/+$/, '')}${path}`;
 const auth = (env) => ({ authorization: `Bearer ${env.ILMU_API_KEY}` });
 
@@ -119,6 +157,7 @@ async function chat(request, env, max, ctx) {
   const body = await readJson(request, max);
   if (env.CHAT_MODEL) body.model = env.CHAT_MODEL;
   ctx.stream = body.stream === true;
+  ctx.model = body.model ?? null;
   return relay(await fetch(upstream(env, '/chat/completions'), {
     method: 'POST', headers: { ...auth(env), 'content-type': 'application/json' }, body: JSON.stringify(body),
   }), ctx);
@@ -129,6 +168,7 @@ async function speech(request, env, max, ctx) {
   if (env.TTS_MODEL) body.model = env.TTS_MODEL;
   if (env.TTS_VOICE) body.voice = env.TTS_VOICE;
   ctx.stream = body.stream === true;
+  Object.assign(ctx, { model: body.model ?? null, voice: body.voice ?? null, format: body.response_format ?? null });
   return relay(await fetch(upstream(env, '/audio/speech'), {
     method: 'POST', headers: { ...auth(env), 'content-type': 'application/json' }, body: JSON.stringify(body),
   }), ctx);
@@ -140,6 +180,7 @@ async function transcriptions(request, env, max, ctx) {
   if (!file || typeof file === 'string') throw Object.assign(new Error('Missing audio file'), { status: 400 });
   if (file.size > max) throw Object.assign(new Error(`Audio over ${max} bytes`), { status: 413 });
   if (env.STT_MODEL) form.set('model', env.STT_MODEL);
+  Object.assign(ctx, { model: form.get('model') || null, language: form.get('language') || null });
   // fetch() writes a fresh multipart boundary for the FormData body.
   return relay(await fetch(upstream(env, '/audio/transcriptions'), { method: 'POST', headers: auth(env), body: form }), ctx);
 }
