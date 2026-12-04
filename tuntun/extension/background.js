@@ -407,7 +407,7 @@ async function runTurn({ question, tabId, turnId, sel = false }, obs) {
   if (p.done) s.done = true;
   await setS(s);
   // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card. With no card, src is the source line the bubble ends with.
-  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, src: p.card ? null : shownSrc };
+  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, ...(p.submenu && { submenu: p.submenu }), src: p.card ? null : shownSrc };
   let pointed = null;
   if (!sel && p.point) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };

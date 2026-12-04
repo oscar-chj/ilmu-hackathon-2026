@@ -138,4 +138,11 @@ const vAmt = parseReply('[SRC:page][VIEW:highlight][SHOW:Daily limit.] Individua
 check(vAmt.viewTag === 'highlight' && vAmt.view === 'card' && vAmt.backstops === 1 && vAmt.backstopKinds.join() === 'amount' && !!vAmt.card?.items.some((x) => /RM5,?000/.test(x)), `VIEW backstop: a highlight with an amount becomes a card (view ${vAmt.view}, kinds ${vAmt.backstopKinds})`);
 const vDoc = parseReply('[SRC:page][VIEW:highlight][SHOW:Bring these][SHOW:Your MyKad] Bring your MyKad. [POINT:none]');
 check(vDoc.view === 'card' && vDoc.backstopKinds.includes('document'), 'VIEW backstop: a document word in SHOW forces the card too');
+// ---- SUBMENU: [SUBMENU:<child>] is parsed, stripped from SPEAK/history, and passes groundCheck ----
+const vSub = parseReply('[VIEW:label][SHOW:Hover Pusat Media, then click Borang] Hover over Pusat Media, then click Borang. [SUBMENU:Borang] [POINT:1]');
+check(vSub.submenu === 'Borang' && vSub.point?.id === '1' && !/SUBMENU/.test(vSub.speak), 'SUBMENU tag is parsed and stripped from SPEAK');
+check(!/SUBMENU/.test(replyForHistory(vSub)), 'SUBMENU tag is stripped from replyForHistory');
+check(groundCheck(vSub, []).ok, 'SUBMENU pointing reply passes groundCheck');
+const vSubCut = parseReply('[VIEW:label][SHOW:Hover Pusat Media] Hover over Pusat Media. [SUBMENU:Bor');
+check(vSubCut.submenu === null && !/SUBMENU|Bor$/.test(vSubCut.speak), 'cut-off SUBMENU tag at stream end is dropped');
 done();

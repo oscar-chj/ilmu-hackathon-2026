@@ -14,6 +14,10 @@
   const CONTROL_TAG = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
   const CHROME_SEL = 'nav,footer,header,[role="navigation"],[role="contentinfo"],[role="banner"]';
   const NAV_FOOTER_SEL = 'nav,footer,[role="navigation"],[role="contentinfo"]';
+  const MENU_SCOPE_SEL = 'nav,header,[role="navigation"],[role="menu"]';
+  const MENU_PARENT_SEL = 'li,[aria-haspopup],[role="menuitem"]';
+  const MENU_CHILD_SEL = 'a[href],button,[role="menuitem"]';
+  const SUBMENU_CAP = 25;
   const HIDDEN_SEL = '[aria-hidden="true"],[inert]';
   const SKIP = new Set(['SELECT', 'OPTION', 'TEXTAREA', 'INPUT', 'SCRIPT', 'STYLE', 'NOSCRIPT']);
   const HOST_ID = '__tt_overlay';
@@ -212,6 +216,28 @@
     return blocks; // document order
   }
 
+  function isVisibleEl(el) {
+    if (!el?.isConnected || el.closest(HIDDEN_SEL)) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && el.ownerDocument.defaultView.getComputedStyle(el).visibility !== 'hidden';
+  }
+
+  function hiddenSubmenuOf(el) {
+    if (!el.closest(MENU_SCOPE_SEL)) return null;
+    const container = el.parentElement?.closest(MENU_PARENT_SEL) || el.parentElement;
+    if (!container || container.matches(MENU_SCOPE_SEL)) return null;
+    const items = [], seen = new Set();
+    for (const c of container.querySelectorAll(MENU_CHILD_SEL)) {
+      if (c === el || c.id === HOST_ID || c.closest('[inert]') || isVisibleEl(c)) continue;
+      const label = clean(redact(nameOf(c)), 40).replace(/"/g, "'");
+      if (!label || seen.has(label)) continue;
+      seen.add(label);
+      items.push(label);
+      if (items.length >= SUBMENU_CAP) break;
+    }
+    return items.length ? { items, container } : null;
+  }
+
   function buildMap() {
     const items = [];
     collect(document, [], items);
@@ -228,9 +254,11 @@
       const name = nameOf(el), hint = redact(hintOf(el, name)).replace(/"/g, "'");
       if (!CONTROL_TAG.has(el.tagName) && !name && !hint) continue; // skip nameless links/buttons/headings (e.g. icon links)
       const id = String(++n);
+      const sub = hiddenSubmenuOf(el);
+      if (sub) it.menuContainer = sub.container;
       registry.set(id, it);
       const flags = [stateOf(el), el.required && 'required', el.disabled && 'disabled', it.where].filter(Boolean).join(' ');
-      lines.push(`${id} ${roleOf(el)} "${redact(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''} ${pos}`);
+      lines.push(`${id} ${roleOf(el)} "${redact(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''}${sub ? ` submenu:"${sub.items.join('; ')}"` : ''} ${pos}`);
     }
     const header = `viewport ${innerWidth}x${innerHeight} scroll ${Math.round(scrollX)},${Math.round(scrollY)}\n`;
 
@@ -468,7 +496,8 @@
     if (!text) { bub.hide(); return; }
     const box = !quiet && a.marksUp ? markBox() : null;
     const foot = a.msg.src ? sourceLine(a.msg.src, { link: true }) : null; // S12: a grounded answer with no card names its source here
-    bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, foot },
+    const buttons = a.submenuWatch && !a.submenuWatch.done ? [{ label: 'submenuNext', onClick: () => advanceSubmenu() }] : null;
+    bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, buttons, foot },
       box ? { box, blockers: pageRects(box), follow: markBox } : null);
     layoutCard(); // the card keeps off the bubble
   }
@@ -602,8 +631,62 @@
   // The reply arrives (arm). When the audio starts playing, or after 1.2 s, the buddy flies out of the pill (go). When it lands, the corner
   // marks and the bubble appear. The bubble fades 4 s after the speech ends; the marks stay 20 s.
   // keepBubble: the thinking pill stays. dropCard: also end the user's checklist (a full reset only).
+  function stopSubmenuWatch(a) {
+    const w = a?.submenuWatch;
+    if (!w) return;
+    w.obs?.disconnect();
+    if (w.raf) cancelAnimationFrame(w.raf);
+    for (const ev of ['mouseenter', 'focusin', 'transitionend']) w.container?.removeEventListener(ev, w.onPoke, true);
+    w.obs = null;
+  }
+
+  function findSubmenuStep(container, targetName, currentEl) {
+    const norm = (s) => clean(s, 80).toLowerCase();
+    const want = norm(targetName).split('>').pop().trim();
+    if (!want || !container?.isConnected) return null;
+    const all = [...container.querySelectorAll(MENU_CHILD_SEL)].filter((c) => c.id !== HOST_ID);
+    const match = (exact) => all.filter((c) => { const n = norm(nameOf(c)); return n && (exact ? n === want : n.includes(want) || (n.length >= 4 && want.includes(n))); });
+    const hits = [...match(true), ...match(false)];
+    for (const c of hits) if (c !== currentEl && isVisibleEl(c)) return { el: c, final: true, label: nameOf(c) };
+    // Multi-level: if the final target is still hidden, step to the deepest newly-visible ancestor trigger.
+    for (const c of hits) {
+      let best = null;
+      for (let p = c.parentElement; p && p !== container; p = p.parentElement) {
+        const trig = p.matches(MENU_CHILD_SEL) ? p : p.querySelector(':scope > a[href], :scope > button, :scope > [role="menuitem"]');
+        if (trig && trig !== currentEl && !trig.contains(currentEl) && isVisibleEl(trig)) best = trig;
+      }
+      if (best) return { el: best, final: false, label: nameOf(best) };
+    }
+    return null;
+  }
+
+  function advanceSubmenu() {
+    const a = answer, w = a?.submenuWatch;
+    if (!w || w.done) return false;
+    const step = findSubmenuStep(w.container, w.targetName, w.currentEl);
+    if (!step) return false;
+    w.currentEl = step.el;
+    if (step.final) { w.done = true; stopSubmenuWatch(a); }
+    const entry = { el: step.el, frames: w.frames };
+    target = { kind: 'el', entry };
+    const r = liveRect(entry);
+    if (r.top < 0 || r.top + r.height > innerHeight || r.left < 0 || r.left + r.width > innerWidth) {
+      step.el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
+    const label = clean(step.label, 40);
+    const msgText = t(lang, step.final ? 'submenuClick' : 'submenuOpen', { name: label });
+    a.msg = { ...a.msg, view: 'label', showText: msgText, speak: msgText };
+    clearTimeout(a.marksTimer);
+    a.marksTimer = setTimeout(() => { if (answer === a) clearMarks(); }, MARKS_MS);
+    a.marksUp = true;
+    showMarks();
+    paintBubble();
+    layoutCard();
+    return true;
+  }
+
   function clearAnswer({ keepBubble = false, dropCard = false } = {}) {
-    if (answer) { clearTimeout(answer.armTimer); clearTimeout(answer.fadeTimer); clearTimeout(answer.marksTimer); }
+    if (answer) { stopSubmenuWatch(answer); clearTimeout(answer.armTimer); clearTimeout(answer.fadeTimer); clearTimeout(answer.marksTimer); }
     clearMarks();
     buddy?.cancel();
     answer = null; target = null;
@@ -616,6 +699,17 @@
     clearAnswer({ keepBubble: true }); // the thinking pill stays until the answer is ready to show
     target = tgt;
     answer = { turnId: msg.turnId, voice: msg.voice !== false, msg, target: tgt, went: false, audioFailed: false, audioStarted: false, bubbleUp: false, marksUp: false, fadeMs: null };
+    if (msg.submenu && tgt?.kind === 'el' && tgt.entry.el?.isConnected) {
+      const container = tgt.entry.menuContainer || tgt.entry.el.parentElement?.closest(MENU_PARENT_SEL) || tgt.entry.el.parentElement;
+      if (container) {
+        const w = { targetName: msg.submenu, container, currentEl: tgt.entry.el, frames: tgt.entry.frames || [], done: false, raf: 0 };
+        w.onPoke = () => { if (!w.raf && !w.done) w.raf = requestAnimationFrame(() => { w.raf = 0; advanceSubmenu(); }); };
+        w.obs = new MutationObserver(w.onPoke);
+        w.obs.observe(container, { attributes: true, childList: true, subtree: true });
+        for (const ev of ['mouseenter', 'focusin', 'transitionend']) container.addEventListener(ev, w.onPoke, true);
+        answer.submenuWatch = w;
+      }
+    }
     core.state = 'idle';
     if (!answer.voice) go('no voice');
     else answer.armTimer = setTimeout(() => go('late'), ARM_MS);
@@ -748,15 +842,27 @@
     return { ok: true, at: Date.now() };
   }
 
-  // Esc ends what is on screen, except the user's checklist; so does a click on the target, or focusing it.
+  // Esc ends what is on screen, except the user's checklist; ArrowRight advances a submenu step; clicking the target clears marks unless waiting on a submenu.
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && (answer || marksShown)) clearAnswer();
+    else if (e.key === 'ArrowRight' && answer?.submenuWatch && !answer.submenuWatch.done && !e.target?.closest?.('input,textarea,select,[contenteditable]')) {
+      e.preventDefault();
+      advanceSubmenu();
+    }
   }, true);
   addEventListener('click', (e) => {
     if (!marksShown || e.target === ui?.host) return;
-    if (target.kind === 'el' ? e.composedPath().includes(target.entry.el) : true) clearMarks();
+    if (target?.kind === 'el' && e.composedPath().includes(target.entry.el)) {
+      if (answer?.submenuWatch && !answer.submenuWatch.done) requestAnimationFrame(() => advanceSubmenu());
+      else clearMarks();
+    } else if (target?.kind !== 'el') clearMarks();
   }, true);
-  addEventListener('focusin', (e) => { if (marksShown && target?.kind === 'el' && e.composedPath().includes(target.entry.el)) clearMarks(); }, true);
+  addEventListener('focusin', (e) => {
+    if (marksShown && target?.kind === 'el' && e.composedPath().includes(target.entry.el)) {
+      if (answer?.submenuWatch && !answer.submenuWatch.done) requestAnimationFrame(() => advanceSubmenu());
+      else clearMarks();
+    }
+  }, true);
 
   // A link on this page that reaches the agency's help or contact page, as a map id. Help words first, then FAQ.
   const HELP_LINK = [/help|bantuan|contact|hubungi|aduan|complaint|enquir|pertanyaan/i, /faq|soalan lazim/i];
