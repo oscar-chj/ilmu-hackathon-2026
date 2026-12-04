@@ -97,15 +97,15 @@ try {
   check(o?.card?.src === 'Sumber: Passport · 20 Nov 2025' && o.card.closeLabel === 'Tutup' && o.card.shrinkLabel === 'Kecilkan' && o.card.goLabel === 'Buka laman rasmi', `Malay mode: source line, button and icon labels in Malay, and the date is the source's own, not the model's 5 Okt (${o?.card?.src})`);
   await setLocal({ lang: 'en' });
 
-  o = await ask(`[SHOW:Limit][SHOW:RM5,000 a day][SRC:page] It is on this page. [POINT:${efiling}]`);
+  o = await ask(`[SHOW:Limit][SHOW:RM5,000 a day][SHOW:Per day][SRC:page] It is on this page. [POINT:${efiling}]`);
   check(/^Source: This page · \d{1,2} \w{3} \d{4}$/.test(o?.card?.src) && o.card.href === '', `a page source reads "This page" with today's date and no official-page button (${o?.card?.src})`);
-  o = await ask(`[SRC:https://evil.example.com/x|2025-01-01][SHOW:Where to ask][SHOW:The agency desk] Ask there. [POINT:${efiling}]`);
+  o = await ask(`[SRC:https://evil.example.com/x|2025-01-01][SHOW:Where to ask][SHOW:The agency desk][SHOW:Ask there] Ask there. [POINT:${efiling}]`);
   check(o?.card?.title !== 'Where to ask' && !/evil/.test(o?.card?.href || '') && /^I couldn't find that on the official pages\./.test(o?.bubble?.text), `a source the worker never gave the model is not shown: Tuntun says it couldn't find it (${o?.bubble?.text}); the kept card is still the earlier one (${o?.card?.title})`);
-  o = await ask(`[SHOW:Where to ask][SHOW:The agency desk][SRC:page] Ask there. [POINT:${efiling}]`);
+  o = await ask(`[SHOW:Where to ask][SHOW:The agency desk][SHOW:Ask there][SRC:page] Ask there. [POINT:${efiling}]`);
   check(o?.card?.title === 'Where to ask', 'a new card replaces the kept one');
   await portal.locator('.card .ghost[aria-label="Close"]').click();
   check((await overlay(portal)).card === null, 'the close button hides the card');
-  o = await ask(`[SHOW:What to bring][SHOW:Your MyKad][SRC:page] Bring it. [POINT:${efiling}]`);
+  o = await ask(`[SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:page] Bring it. [POINT:${efiling}]`);
   await portal.keyboard.press('Escape');
   await sleep(300);
   o = await overlay(portal);
@@ -123,7 +123,7 @@ try {
 
   // ---- no pointer: words alone, card still shown ----
   o = await ask('[SHOW:Steps][SHOW:Open the menu][SHOW:Pick a form][SRC:page] Here are the steps.', { pointed: false });
-  check(!o?.marks && o?.card?.items.length === 2 && o.bubble.text === 'Steps' && o.bubble.centre, 'a reply with no pointer shows the bubble at the bottom centre and the card, no marks');
+  check(!o?.marks && o?.card?.items.length === 2 && o.bubble.text === 'Steps' && o.bubble.centre, 'a reply with no pointer shows the bubble at the top centre, where the pill was, and the card, no marks');
 
   // ---- L1: latency log of full turns (typed, then spoken) ----
   const QTEXT = 'latency question zxq-' + Date.now();

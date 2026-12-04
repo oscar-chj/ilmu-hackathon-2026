@@ -84,26 +84,34 @@ try {
   const dA = await ringOn(portal, '#efiling');
   check(dA != null && dA <= 4, `(a)+(g) typed question with a focused ${focused} window: marks on "Perkhidmatan e-Filing" (diff ${dA} px)`);
 
-  // (b) follow the link -> auto-continue without a new question
+  // (b) follow the link -> no automatic turn: the page changes and nothing is asked
   await portal.click('#efiling');
   await portal.waitForURL(/efiling\.html$/);
   await portal.bringToFront();
+  await sleep(2500); // a page load must not start a chat call by itself
+  const calls1 = (await local('mockIndex')).mockIndex;
+  check(calls1 === 1 && (await ringDiff(portal, '#borangbe')) == null, `(b) navigation makes no chat call and no marks (calls=${calls1})`);
+  await askTyped(portal, sw, origin, Q1); // the user asks again on the new page
   await until(async () => (await local('mockIndex')).mockIndex >= 2);
   const dB = await ringOn(portal, '#borangbe');
-  check(dB != null && dB <= 4, `(b) auto-continue on efiling.html: marks on "Isi Borang BE" (diff ${dB} px)`);
+  check(dB != null && dB <= 4, `(b) asked on efiling.html: marks on "Isi Borang BE" (diff ${dB} px)`);
   const req2 = (await local('mockChatLog')).mockChatLog[1] || [];
   const last2 = req2.at(-1)?.content || '';
   check(req2.some((m) => m.role === 'user' && m.content === Q1) && req2.some((m) => m.role === 'assistant' && m.content === '[SRC:page][SHOW:Menu e-Filing] Mula dengan menu e-Filing.'),
     '(b) request 2 history has turn 1 (question and reply)');
-  check(/The user is now on the page: Perkhidmatan e-Filing/.test(last2) && / link "Isi Borang BE"/.test(last2), '(b) request 2 carries the new page map and the auto prompt');
+  check(/PAGE: Perkhidmatan e-Filing/.test(last2) && / link "Isi Borang BE"/.test(last2) && !/The user is now on the page/.test(last2), '(b) request 2 carries the new page map, and no automatic prompt');
 
-  // (c) third page, then DONE stops auto-continue
+  // (c) third page: still no automatic turn, the next question gets the next step
   await portal.click('#borangbe');
   await portal.waitForURL(/borang\.html$/);
   await portal.bringToFront();
+  await sleep(2500);
+  const calls2 = (await local('mockIndex')).mockIndex;
+  check(calls2 === 2 && (await ringDiff(portal, '#pendapatan')) == null, `(c) navigation makes no chat call and no marks (calls=${calls2})`);
+  await askTyped(portal, sw, origin, Q4);
   await until(async () => (await local('mockIndex')).mockIndex >= 3);
   const dC = await ringOn(portal, '#pendapatan');
-  check(dC != null && dC <= 4, `(c) auto-continue on borang.html: marks on "Pendapatan Bercukai" (diff ${dC} px)`);
+  check(dC != null && dC <= 4, `(c) asked on borang.html: marks on "Pendapatan Bercukai" (diff ${dC} px)`);
 
   // (d) type a fake IC, then ask; the reply is [DONE]
   await portal.fill('#ic', FAKE_IC);
@@ -113,7 +121,7 @@ try {
   check(dD != null && dD <= 4, `(c) DONE reply points at "Hantar" (diff ${dD} px) and sets done=${(await session()).guide?.done}`);
   check(await portal.evaluate(() => document.getElementById('sent').textContent === ''), '(c) nothing was submitted for the user');
   await portal.goto(origin + '/index.html');
-  await sleep(2500); // longer than the onUpdated fallback (1.5 s)
+  await sleep(2500); // a page load after DONE must not ask anything
   const afterDone = (await local('mockIndex')).mockIndex;
   check(afterDone === 4, `(c) no chat call after DONE + new page load (calls=${afterDone})`);
 

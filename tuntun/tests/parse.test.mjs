@@ -24,8 +24,12 @@ check(t.point?.id === '61' && t.pointTag === 'ref' && t.step?.n === 1 && t.point
 // repeated the label. A card needs at least one fact to keep; a title alone is never a card.
 const where = parseReply('[SRC:page][SHOW:Corporate information] This menu has the corporate information. [POINT:12]');
 check(where.card === null && where.showText === 'Corporate information', `a pointing reply with a source but only a SHOW title has no card (${JSON.stringify(where.card)})`);
-const facts = parseReply('[SRC:page][SHOW:What to bring][SHOW:Your MyKad] Bring your MyKad. [POINT:12]');
-check(facts.card?.items.length === 1, 'a reply with a fact to keep still gets a card');
+const oneFact = parseReply('[SRC:page][SHOW:What to bring][SHOW:Your MyKad] Bring your MyKad. [POINT:12]');
+check(oneFact.card === null && oneFact.showText === 'What to bring', 'a title and one item make no card (the bubble shows the one fact)');
+const facts = parseReply('[SRC:page][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] Bring your MyKad and passport. [POINT:12]');
+check(facts.card?.items.length === 2, 'a title and 2 items get a card');
+const withStep = parseReply('[SRC:page][SHOW:Your steps][SHOW:Open the menu] Start here. [STEP:1/2:Open the menu] [POINT:12]');
+check(withStep.card?.items.length === 1, 'a STEP tag gets a card, even with one item');
 const e = parseReply('Here. [DONE] [POINT:7]');
 check(e.point?.id === '7' && e.done === true, 'POINT and DONE parsed');
 const none = parseReply('It is not on this page. [POINT:none]');
@@ -77,9 +81,9 @@ p = parseReply('This box is for your income. [POINT:12]');
 check(p.show.length === 0 && p.showText === 'This box is for your income.' && p.speak === p.showText, 'C8 no SHOW tag: the bubble falls back to SPEAK');
 p = parseReply('[SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. [POINT:12]');
 check(p.showText === 'Isi di sini.' && p.speak === 'Kotak ini untuk pendapatan bulanan anda.', 'C8 Malay reply');
-p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad][FOR:passport  collection] Bring these. [POINT:none]');
+p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport][FOR:passport  collection] Bring these. [POINT:none]');
 check(p.card.task === 'passport collection' && p.speak === 'Bring these.', 'N2 [FOR:task] names the card task and is never spoken');
-p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad] Bring these. [POINT:none]');
+p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport] Bring these. [POINT:none]');
 check(p.card.task === undefined, 'N2 no [FOR:] tag: the card has no task, so no line is shown');
 p = parseReply('[SHOW:Almost there!] Press the button. [SHOW:Fill th');
 check(p.show.join('|') === 'Almost there!|Fill th', 'C8 a SHOW tag cut off mid-reply still counts');
@@ -88,7 +92,7 @@ check(p.speak === 'Only a title' && p.showText === 'Only a title', 'C8 no spoken
 p = parseReply('[SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:https://www.imi.gov.my/passport|2025-11-20] You need two documents, and I put them on screen.');
 check(p.card && p.card.title === 'What to bring' && p.card.items.join('|') === 'Your MyKad|Your old passport' && p.card.src.url === 'https://www.imi.gov.my/passport' && p.card.src.date === '2025-11-20' && p.card.src.page === false, 'C8 several SHOW tags + SRC url|date make a card with its source');
 check(p.speak === 'You need two documents, and I put them on screen.' && !/\[|\]/.test(p.speak), 'C8 the card lines are not repeated in SPEAK and no tag text is left');
-p = parseReply('[SHOW:Limit][SHOW:RM5,000 a day][SRC:page] It is on this page. [POINT:4]');
+p = parseReply('[SHOW:Limit][SHOW:RM5,000 a day][SHOW:Per day][SRC:page] It is on this page. [POINT:4]');
 check(p.card?.src?.page === true && p.card.src.url === '' && p.point?.id === '4', 'C8 SRC:page marks the current page as the source');
 p = parseReply('Just words. [POINT:1]');
 check(p.card === null && p.src === null, 'C8 no SHOW and no SRC: no card');

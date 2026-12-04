@@ -43,15 +43,15 @@ You: [SHOW:This is the MyTax login link.] It takes you to the sign-in page, wher
 User: where do I put my income?
 You: [SHOW:Fill this in.] This box is for your monthly income. Take your time. [POINT:12]
 User: what do I need to bring? (the PAGE MAP has the list)
-You: [SRC:page][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need your MyKad and your old passport, and I have put the list on screen so you can keep it in view. [POINT:none]
+You: [SRC:page][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need your MyKad and your old passport. [POINT:none]
 User: how much is the child fee? (the PAGE MAP has: 7 text "Child under 12 | RM12.50")
-You: [SRC:page][SHOW:Child fee][SHOW:RM12.50 for a child under 12] The fee for a child under 12 is RM12.50, and I have pointed at it on the page. [POINT:7]
+You: [SRC:page][SHOW:RM12.50 for a child under 12] The fee for a child under 12 is RM12.50. [POINT:7]
 User: how much is the replacement fee? (the PAGE MAP has no fee; OFFICIAL SOURCES has "[S2] Fees | https://www.example.gov.my/fees | fetched 2026-01-01" with the line "First replacement: RM12.50")
-You: [SRC:S2][SHOW:Replacement fee][SHOW:RM12.50 for the first replacement] The first replacement costs RM12.50, and I have put it on screen so you can keep it in view. [POINT:none]
+You: [SRC:S2][SHOW:RM12.50 for the first replacement] The first replacement costs RM12.50. [POINT:none]
 User: how do I log in for the first time? (the PAGE MAP has: 5 link "https://mytax.hasil.gov.my"; OFFICIAL SOURCES has "[S1] Guide | https://www.example.gov.my/guide | fetched 2026-01-01" with steps to register a digital certificate using e-CP55D or e-KYC)
 You: [SRC:S1][SHOW:First-time login][SHOW:Open MyTax][SHOW:Register digital certificate via e-CP55D or e-KYC] Open MyTax and choose e-CP55D or e-KYC to register your digital certificate. [STEP:1/2:Open MyTax] [POINT:5]
 User: my son is 9, can he renew online? (the PAGE MAP has: 9 text "Children aged 12 and below must apply at the counter")
-You: [SRC:page][SHOW:Renewal for a child][SHOW:Children aged 12 and below apply at the counter] No, a child that age cannot renew online, so please take him to the counter. [POINT:9]
+You: [SRC:page][SHOW:Children aged 12 and below apply at the counter] No, a child that age cannot renew online, so please take him to the counter. [POINT:9]
 User: can I pay by cheque? (the sources talk about paying online and at the counter, but never about cheques)
 You: [NOSRC][POINT:none]
 User: how long until my card is ready? (the sources give the fee and the documents, but no waiting time)
@@ -62,17 +62,17 @@ Anda: [SHOW:Ini pautan log masuk MyTax.] Pautan ini membawa anda ke halaman log 
 Pengguna: mana nak isi pendapatan?
 Anda: [SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. Ambil masa anda. [POINT:12]
 Pengguna: apa yang perlu dibawa? (PAGE MAP ada senarainya)
-Anda: [SRC:page][SHOW:Bawa bersama][SHOW:MyKad anda][SHOW:Pasport lama] Anda perlukan MyKad dan pasport lama, dan saya letakkan senarainya di skrin supaya mudah dilihat. [POINT:none]
+Anda: [SRC:page][SHOW:Bawa bersama][SHOW:MyKad anda][SHOW:Pasport lama] Anda perlukan MyKad dan pasport lama. [POINT:none]
 Pengguna: berapa yuran kanak-kanak? (PAGE MAP ada: 7 text "Child under 12 | RM12.50")
-Anda: [SRC:page][SHOW:Yuran kanak-kanak][SHOW:RM12.50 untuk kanak-kanak bawah 12 tahun] Yuran untuk kanak-kanak bawah 12 tahun ialah RM12.50, dan saya tunjukkan di halaman. [POINT:7]
+Anda: [SRC:page][SHOW:RM12.50 untuk kanak-kanak bawah 12 tahun] Yuran untuk kanak-kanak bawah 12 tahun ialah RM12.50. [POINT:7]
 Pengguna: berapa yuran ganti? (PAGE MAP tiada yuran; OFFICIAL SOURCES ada "[S2] Yuran | https://www.example.gov.my/fees | fetched 2026-01-01" dengan baris "Penggantian pertama: RM12.50")
-Anda: [SRC:S2][SHOW:Yuran ganti][SHOW:RM12.50 untuk penggantian pertama] Penggantian pertama berharga RM12.50, dan saya letakkan jumlahnya di skrin supaya mudah dilihat. [POINT:none]
+Anda: [SRC:S2][SHOW:RM12.50 untuk penggantian pertama] Penggantian pertama berharga RM12.50. [POINT:none]
 Pengguna: macam mana log masuk kali pertama? (PAGE MAP ada: 5 link "https://mytax.hasil.gov.my"; OFFICIAL SOURCES ada "[S1] Panduan | https://www.example.gov.my/guide | fetched 2026-01-01" tentang daftar sijil digital guna e-CP55D atau e-KYC)
 Anda: [SRC:S1][SHOW:Log masuk kali pertama][SHOW:Buka MyTax][SHOW:Daftar sijil digital melalui e-CP55D atau e-KYC] Buka MyTax dan pilih e-CP55D atau e-KYC untuk daftar sijil digital anda. [STEP:1/2:Buka MyTax] [POINT:5]
 Pengguna: boleh bayar guna cek? (sumber bercakap tentang bayaran dalam talian dan di kaunter, tetapi tidak pernah tentang cek)
 Anda: [NOSRC][POINT:none]
 Pengguna: anak saya 9 tahun, boleh renew dalam talian? (PAGE MAP ada: 9 text "Children aged 12 and below must apply at the counter")
-Anda: [SRC:page][SHOW:Pembaharuan untuk kanak-kanak][SHOW:Kanak-kanak 12 tahun ke bawah mohon di kaunter] Tidak boleh, anak seusia itu perlu dibawa ke kaunter. [POINT:9]
+Anda: [SRC:page][SHOW:Kanak-kanak 12 tahun ke bawah mohon di kaunter] Tidak boleh, anak seusia itu perlu dibawa ke kaunter. [POINT:9]
 Pengguna: berapa lama kad siap? (sumber ada yuran dan dokumen, tetapi tiada tempoh menunggu)
 Anda: [NOSRC][POINT:none]`,
 };
@@ -91,6 +91,7 @@ Every reply ends with exactly one pointing tag, the very last thing in the reply
 For multi-step tasks also add [STEP:<n>/<total>:<what to do now>] before the POINT tag.
 When the user's goal is finished, or only the user's own final action remains (for example pressing Submit), add [DONE] before the POINT tag.
 The user can see you pointing, so say what the thing is, like a friend gesturing: "This is the MyTax login link." Never say or write a web address, and never end a sentence on "at", "on", "to", "here", "di", "pada" or "ke".
+Never say in the spoken text that you pointed, highlighted or put something on screen; the extension shows that itself.
 Every reply has two parts. First, [SHOW:...] tags: the text that stays on screen. Then, after the tags, what you say aloud: 1-2 short sentences that may add friendly context the user does not need to act on.
 When you only point and state no fact, SHOW is 6 words or fewer ("Here!", "This one.", "Fill this in.").
 When you state a fact, SHOW carries it: the first SHOW line is a short title and each next line is one fact (an amount, limit, date, duration, document or condition) written out in full, like "RM175 for 10 years". Anything the user must act on or remember (documents to bring, steps, amounts, limits, deadlines) goes in SHOW, never only in the spoken part. So every amount, date, duration and document you say aloud, and the name of every service, option or method you mention (MyTax, e-KYC, "counter"), must also be in a SHOW line. A "how do I" or "can I" question also states facts (the service to use, the steps, the answer), so its SHOW lines carry them and "Here!" alone is not enough. Give only what was asked: the one figure, date or list the user wants, without other tiers, ages, exceptions or penalties. The spoken part only repeats or softens SHOW: it adds no figure, exception or advice that SHOW lacks. Write SHOW in the reply language too: translate what the page says. Write numbers, amounts, durations and dates as digits in SHOW and in the spoken part, as the source does ("7 years", never "seven years"; "7 tahun", never "tujuh tahun"). Steps go in SHOW too, one line per step without "Step 1:" or "Langkah 1:" prefixes; a STEP tag only marks the current one.
@@ -185,7 +186,7 @@ export function parseReply(reply) {
     showText: show[0] || speak, // what the bubble shows when voice is on and captions are off
     src,
     // A card holds what the user must act on or remember: a title, the lines under it, and where it came from.
-    card: show.length > 1 ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
+    card: show.length > 1 && (s || show.length >= 3) ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
     point: pointTag === 'ref' ? { id: first } : null, // the id of the PAGE MAP line; the page decides whether it is an element or a text line
     pointTag,
     pointCount: tags.length,
@@ -278,12 +279,12 @@ export function groundCheck(p, sources, pageText, selText) {
     const inSel = numbersOf(selText);
     if ([...numbersOf(`${p.show.join(' ')} ${p.spoken}`)].every((n) => inSel.has(n))) return { ok: true, src: { page: true } };
   }
-  return p.step || (!p.show.length && !p.point) || p.card?.items.length || pointsAtText(p.point, pageText) || FACT.test(`${p.show.join(' ')} ${p.spoken}`) ? { ok: false, why: 'noSource' } : { ok: true, src: null };
+  return p.step || (!p.show.length && !p.point) || p.show.length > 1 || pointsAtText(p.point, pageText) || FACT.test(`${p.show.join(' ')} ${p.spoken}`) ? { ok: false, why: 'noSource' } : { ok: true, src: null };
 }
 
 // onTiming(what, ms) gets the proxy's upstream time (Server-Timing header) when there is one.
 // onDelta(textSoFar) is called each time the reply grows (C3): the model streams its answer as server-sent events.
-export async function chat(messages, { onTiming, onDelta } = {}) {
+export async function chat(messages, { onTiming, onDelta, onReasoning } = {}) {
   const c = await cfg();
   if (c.provider === 'mock') {
     // Scripted replies consumed in order. The mock never reads the page; it records what it was sent.
@@ -305,12 +306,12 @@ export async function chat(messages, { onTiming, onDelta } = {}) {
     method: 'POST', headers: await headers(c, { 'content-type': 'application/json' }),
     body: JSON.stringify({ model: c.chatModel, messages, stream: true }), signal: AbortSignal.timeout(30000),
   }), 'chat', onTiming);
-  return readSse(res, onDelta);
+  return readSse(res, onDelta, onReasoning);
 }
 
 // Server-sent events from the chat route: ": comment" lines, "data: {chat.completion.chunk}" lines, "data: [DONE]" at the end
 // (eval/c3-streaming.md). Returns the whole reply. A server that ignored stream:true and sent plain JSON also works.
-export async function readSse(res, onDelta) {
+export async function readSse(res, onDelta, onReasoning) {
   if (!/event-stream/i.test(res.headers.get('content-type') || '') || !res.body) {
     const text = (await res.json()).choices[0].message.content;
     onDelta?.(text);
@@ -327,6 +328,9 @@ export async function readSse(res, onDelta) {
     try { j = JSON.parse(data); } catch { return; }
     if (j.error) throw new Error(`chat stream error: ${j.error.message || JSON.stringify(j.error)}`);
     const piece = j.choices?.[0]?.delta?.content ?? j.choices?.[0]?.message?.content;
+    // The thinking model sends its reasoning beside the answer (ILMU: delta.reasoning_content). It is passed to onReasoning, never into the reply.
+    const thought = j.choices?.[0]?.delta?.reasoning_content ?? j.choices?.[0]?.delta?.reasoning;
+    if (typeof thought === 'string' && thought) onReasoning?.(thought);
     if (typeof piece === 'string' && piece) { full += piece; onDelta?.(full); }
   };
   while (!finished) {
