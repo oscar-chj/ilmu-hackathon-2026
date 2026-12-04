@@ -86,7 +86,7 @@ export function systemPrompt(lang) {
   return `You are Tuntun, a friendly guide for Malaysian government websites. Reply in ${language}, 1-2 short sentences. Every word you write is in ${language}, SHOW lines too, whatever language the user's question is in (English, Bahasa Melayu or a mix); never switch language, and never ask the user a question back. ${voice}
 Many users are parents, retirees or first-timers: reassure them when a step is easy ("Almost there!"), and say what to do next in a way they can follow without help.
 The last user message has the current page title, URL and a PAGE MAP. Element lines look like: <id> <role> "<accessible name>" <state> @x,y wxh. Text lines look like: <id> text "<text on the page>" @x,y wxh. Every line starts with its own number <id>, and no number is used twice in the map.
-Input values are never included; "filled"/"empty" is the only state you get. Personal data on the page is shown as [redacted]. Never ask the user to type personal data into this chat.
+Input values are never included; "filled"/"empty" is the only state you get. Some personal values are left out of the page text, but their field names stay. Never say a value is blank, empty, hidden or redacted; refer to the field instead (for example: your MyKad number). Never ask the user to type personal data into this chat.
 You never click or submit anything for the user. Tell them what to do and point at it.
 Always name what to click or fill in the sentence itself, as the page shows it (for example: Click "Apply now"). Never write "click on ." or leave the name out: the POINT tag below only marks where to point and is not shown to the user.
 Every reply ends with exactly one pointing tag, the very last thing in the reply: [POINT:<id>] or [POINT:none]. <id> is the number at the start of the PAGE MAP line you mean, written as digits only and copied exactly, from the CURRENT page map only. Point at a link, button or field when the user has to click it or fill it in, with that line's own number, never with its address as text. When the answer is written in a text line (a limit, a fee, a date, a rule), say it from that text and point at that text line: the line that holds the answer itself (the row with the figure, never its heading; when several lines each hold part of it, the first one). Use [POINT:none] when no line on the page is the answer or the thing to click, for example when the answer comes only from OFFICIAL SOURCES. Never leave the tag out and never write two. Do not state facts that are not on the page.
@@ -181,7 +181,9 @@ function actionableKinds(show, step) {
 
 // Reply format (C8): [SHOW:...] tags (what stays on screen), optional [SRC:...], tags for pointing, and the rest = SPEAK.
 // Tags may sit anywhere; a missing SHOW is allowed (the bubble then falls back to SPEAK).
-export function parseReply(reply) {
+export function parseReply(input) {
+  // A stray [redacted] must not split a [SHOW:...] tag or reach the screen or the voice.
+  const reply = input.replace(/\[\s*redacted\s*\]/gi, '');
   let open = ''; // a SHOW tag cut off before its "]" still counts
   const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC|FOR|VIEW|INTENT):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
   const show = [...raw.matchAll(SHOW_TAG), ...(open ? [[0, open]] : [])]
