@@ -44,10 +44,9 @@ try {
   const op = await context.newPage(); await op.goto(url('options.html'));
   const sp = await context.newPage(); await sp.goto(url('setup.html'));
   await pop.evaluate(() => (window.__marker = 'same page'));
-  await until(async () => (await text(pop, '#lang-en')) === 'English');
-  check(await text(pop, '.label') === 'Language' && await text(pop, '#voice-state') === 'On' && /^Press Alt \+ T to talk\. Hold Alt \+ T for more\./.test(await text(pop, '.tip')), 'popup: English by default (Language, On, shortcut tip)');
-  check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Voice,Captions,Side button', 'popup: Voice, Captions, Side button');
-  check((await pop.getAttribute('#lang-en', 'aria-pressed')) === 'true' && (await pop.getAttribute('#lang-ms', 'aria-pressed')) === 'false', 'popup: English segment is pressed');
+  await until(async () => (await text(pop, 'label[for=voice]')) === 'Voice');
+  check((await pop.locator('label').allInnerTexts()).join() === 'Voice,Reply language,Speak in' && await pop.inputValue('#voice') === 'on' && await pop.inputValue('#replyLang') === 'en', 'popup: English by default (Voice on, Reply language English)');
+  check((await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Press Alt + T: Talk|Hold Alt + T: More options', 'popup: the shortcut lines read "Press Alt + T: Talk" and "Hold Alt + T: More options"');
   check(await pop.evaluate(() => document.documentElement.lang) === 'en', 'popup <html lang> is en');
   check(await text(op, 'h1') === 'Settings' && /^Language/.test(await text(op, 'label[for=lang]')) && await op.inputValue('#lang') === 'en', 'options: English, Language select on English');
   check(await text(op, '#save') === 'Save' && /^Warning:/.test(await op.locator('.warn').textContent()), 'options: Save and the warning (inside Advanced) in English');
@@ -78,11 +77,11 @@ try {
   check((await local('mockLastStt')).mockLastStt.language === 'en', 'STT language is "en" by default');
 
   // ---- switch to Malay from the popup: open pages follow without reload ----
-  await pop.click('#lang-ms');
-  check((await local('lang')).lang === 'ms', 'the popup language control stores lang=ms in chrome.storage.local');
-  await until(async () => (await text(pop, '.toggle .label')) === 'Suara');
-  check((await pop.locator('.toggle .label').allInnerTexts()).join() === 'Suara,Sari kata,Butang tepi' && await text(pop, '#voice-state') === 'Hidup' && /^Tekan Alt \+ T untuk bercakap/.test(await text(pop, '.tip')), 'popup switches to Malay without a reload');
-  check((await pop.evaluate(() => window.__marker)) === 'same page' && (await pop.getAttribute('#lang-ms', 'aria-pressed')) === 'true', 'it was the same page (no reload) and Bahasa Melayu is pressed');
+  await op.selectOption('#lang', 'ms');
+  check((await local('lang')).lang === 'ms', 'the options Menu language stores lang=ms in chrome.storage.local');
+  await until(async () => (await text(pop, 'label[for=voice]')) === 'Suara');
+  check((await pop.locator('label').allInnerTexts()).join() === 'Suara,Bahasa jawapan,Cakap dalam' && (await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Tekan Alt + T: Cakap|Tahan Alt + T: Pilihan lain', 'popup switches to Malay without a reload');
+  check((await pop.evaluate(() => window.__marker)) === 'same page', 'it was the same page (no reload)');
   await until(async () => (await text(op, 'h1')) === 'Tuntun - Tetapan');
   check(await text(op, 'h1') === 'Tetapan' && await op.inputValue('#lang') === 'ms' && await text(op, '#save') === 'Simpan', 'open options page switches to Malay');
   check(await text(op, 'label[for=accessCode]') === 'Kod akses' && await text(op, '.hint') === 'Ada dalam borang hantaran hackathon.', 'options: the access code label and hint in Malay');
@@ -109,8 +108,8 @@ try {
 
   // ---- options Language select switches back; the other pages follow ----
   await op.selectOption('#lang', 'en');
-  await until(async () => (await local('lang')).lang === 'en' && (await text(pop, '.toggle .label')) === 'Voice');
-  check((await local('lang')).lang === 'en' && await text(pop, '.toggle .label') === 'Voice' && (await pop.getAttribute('#lang-en', 'aria-pressed')) === 'true', 'options Language select changes the popup back to English');
+  await until(async () => (await local('lang')).lang === 'en' && (await text(pop, 'label[for=voice]')) === 'Voice');
+  check((await local('lang')).lang === 'en' && await text(pop, 'label[for=voice]') === 'Voice', 'options Language select changes the popup back to English');
   await until(async () => (await text(sp, 'h1')) === 'Let Tuntun hear you');
   check(await text(sp, 'h1') === 'Let Tuntun hear you', 'and the setup page');
 } catch (e) {

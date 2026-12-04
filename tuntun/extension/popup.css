@@ -1,29 +1,11 @@
-/* Toolbar popup (S18, S19). Every colour, font, size and radius is a token from tokens.css (docs/ux-spec.md section 2); nothing below 16 px. */
-* { box-sizing: border-box; }
-body { width: 320px; margin: 0; padding: var(--tt-space-4); font: var(--tt-weight-regular) var(--tt-text-sm)/var(--tt-lh-text) var(--tt-font-body); color: var(--tt-ink); background: var(--tt-cream); }
-.note { margin: 0 0 var(--tt-space-3); padding: 10px var(--tt-space-3); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); }
-.note[hidden] { display: none; }
-.field { margin-bottom: var(--tt-space-3); }
-.label { font-family: var(--tt-font-head); font-weight: var(--tt-weight-medium); }
-.seg { display: flex; margin-top: 6px; border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); overflow: hidden; }
-.seg button { flex: 1; min-height: var(--tt-hit); padding: 0 var(--tt-space-2); border: 0; background: var(--tt-white); color: var(--tt-ink); font: var(--tt-weight-regular) var(--tt-text-sm) var(--tt-font-head); cursor: pointer; }
-.seg button + button { border-left: 1px solid var(--tt-gray-500); }
-.seg button[aria-pressed="true"] { background: var(--tt-ink); color: var(--tt-cream); font-weight: var(--tt-weight-medium); }
-.toggle { position: relative; display: flex; align-items: center; gap: var(--tt-space-2); min-height: 48px; border-top: 1px solid var(--tt-gray-300); cursor: pointer; }
-.toggle .label { flex: 1; }
-.toggle .state { min-width: 56px; text-align: right; color: var(--tt-muted); }
-.toggle input { position: absolute; right: 0; width: var(--tt-hit); height: 24px; margin: 0; opacity: 0; cursor: pointer; }
-.track { position: relative; flex: none; width: var(--tt-hit); height: 24px; border-radius: 12px; background: var(--tt-cream); border: 1.5px solid var(--tt-muted); transition: background var(--tt-dur-fast); }
-.track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--tt-muted); transition: transform var(--tt-dur-fast), background var(--tt-dur-fast); }
-.toggle input:checked ~ .track { background: var(--tt-ink); border-color: var(--tt-ink); }
-.toggle input:checked ~ .track::after { background: var(--tt-cream); }
-.toggle input:checked ~ .track::after { transform: translateX(21px); }
-.toggle input:focus-visible ~ .track, .seg button:focus-visible { outline: 3px solid var(--tt-accent-strong); outline-offset: 2px; }
-.tip { margin: var(--tt-space-3) 0 0; padding-top: var(--tt-space-3); border-top: 1px solid var(--tt-gray-300); color: var(--tt-muted); }
-.tip2 { margin: var(--tt-space-1) 0 0; color: var(--tt-muted); }
-#connCheck { min-height: var(--tt-hit); padding: 0 var(--tt-space-3); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-button); background: var(--tt-white); color: var(--tt-ink); font: var(--tt-weight-regular) var(--tt-text-sm) var(--tt-font-head); cursor: pointer; }
-#connCheck:disabled { opacity: 0.6; cursor: default; }
-#conn { margin: var(--tt-space-2) 0 0; color: var(--tt-muted); }
-#conn a { color: var(--tt-ink); }
-kbd { font: var(--tt-weight-medium) var(--tt-text-sm)/1.4 var(--tt-font-head); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-kbd); padding: 0 6px; background: var(--tt-white); color: var(--tt-ink); }
-@media (prefers-reduced-motion: reduce) { .track, .track::after { transition: none; } }
+/* Toolbar popup. Fonts, colours, radii, spacing and buttons come from tokens.css and options.css, so it looks like the settings page.
+   Only the popup's width, header and shortcut list are set here. */
+body { width: 320px; max-width: none; margin: 0; padding: var(--tt-space-4); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--tt-space-2); margin-bottom: var(--tt-space-4); }
+.head h1 { margin: 0; font-size: var(--tt-text-lg); }
+.gear { width: var(--tt-hit); height: var(--tt-hit); min-height: var(--tt-hit); padding: 0; display: grid; place-items: center; }
+.keys { margin-top: var(--tt-space-4); padding-top: var(--tt-space-3); border-top: 1px solid var(--tt-gray-300); font-size: var(--tt-text-sm); }
+.keys ul { margin: 0; padding: 0; list-style: none; }
+.keys li { margin-bottom: var(--tt-space-2); }
+.keys .hint { margin-top: var(--tt-space-2); font-size: var(--tt-text-sm); }
+kbd { font: var(--tt-weight-medium) var(--tt-text-sm)/1.4 var(--tt-font-head); padding: 0 6px; border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-kbd); background: var(--tt-white); color: var(--tt-ink); }
