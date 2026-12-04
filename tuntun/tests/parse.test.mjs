@@ -48,6 +48,7 @@ check(!/\[|\]/.test(parseReply('Hi [POINT:1] there [STEP:2/3:y] [DONE]').text), 
 
 check(/Reply in English/.test(systemPrompt('en')) && !/Reply in Bahasa/.test(systemPrompt('en')), 'prompt en: English');
 check(/Reply in Bahasa Melayu/.test(systemPrompt('ms')) && /mesra/.test(systemPrompt('ms')), 'prompt ms: Bahasa Melayu, friendly tone');
+check(/Reply in Simplified Chinese \(Mandarin\)/.test(systemPrompt('zh')) && /never switch language/.test(systemPrompt('zh')), 'prompt zh: Simplified Chinese (Mandarin), and the reply stays in that language');
 check(/warm and encouraging/.test(systemPrompt('en')) && /Never write "click on \."/.test(systemPrompt('en')), 'prompt asks for a friendly tone and for names to stay in the sentence');
 // ---- C1: wording. A spoken web address or a sentence ending on a preposition is cleaned up ----
 const c1 = [

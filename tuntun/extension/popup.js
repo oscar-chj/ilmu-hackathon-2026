@@ -12,6 +12,7 @@ function paint(prefs) {
   apply(document, lang);
   $('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
   $('lang-ms').setAttribute('aria-pressed', String(lang === 'ms'));
+$('lang-zh').setAttribute('aria-pressed', String(lang === 'zh'));
   for (const k of Object.keys(KEYS)) {
     $(k).checked = prefs[k];
     $(`${k}-state`).textContent = t(lang, prefs[k] ? 'on' : 'off');
@@ -21,6 +22,7 @@ const refresh = async () => paint(await getPrefs());
 
 $('lang-en').onclick = () => chrome.storage.local.set({ lang: 'en' });
 $('lang-ms').onclick = () => chrome.storage.local.set({ lang: 'ms' });
+$('lang-zh').onclick = () => chrome.storage.local.set({ lang: 'zh' });
 for (const [id, key] of Object.entries(KEYS)) $(id).onchange = () => chrome.storage.local.set({ [key]: $(id).checked });
 onLang((l) => { lang = l; refresh(); });
 chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && Object.values(KEYS).some((k) => k in ch)) refresh(); });

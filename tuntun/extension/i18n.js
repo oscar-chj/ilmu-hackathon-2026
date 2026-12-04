@@ -80,6 +80,7 @@
       langLabel: 'Language',
       langEn: 'English',
       langMs: 'Bahasa Melayu',
+      langZh: 'Mandarin',
       shortcutTip: 'Press Alt + T to talk. Hold Alt + T for more.',
       shortcutChange: 'Change it in chrome://extensions/shortcuts',
       unsupported: 'Tuntun works on Malaysian government websites (.gov.my).',
@@ -260,10 +261,15 @@
       connOkModel: 'Dah sambung ke ILMU, model chat {model} ({ms} ms).',
       connOpenOptions: 'Buka tetapan',
     },
+    // Only the Chinese label and the TTS fallback voice are set here. Every other string falls back to English (t() below).
+    zh: {
+      langZh: '中文',
+      ttsLang: 'zh-CN',
+    },
   };
 
   const DEFAULT_LANG = 'en';
-  const norm = (l) => (l === 'ms' ? 'ms' : 'en');
+  const norm = (l) => (l === 'ms' || l === 'zh' ? l : 'en');
   const t = (lang, key, vars = {}) =>
     String(STR[norm(lang)][key] ?? STR.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
   const getLang = async () => norm((await chrome.storage.local.get({ lang: DEFAULT_LANG })).lang);
