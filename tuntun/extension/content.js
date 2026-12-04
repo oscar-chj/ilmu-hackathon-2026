@@ -657,15 +657,9 @@
   core.clearAnswer = clearAnswer;
 
   function begin(msg, tgt) {
-<<<<<<< HEAD
-    clearAnswer({ keepBubble: true }); // the status bubble (thinking) stays until the answer is ready to show
-    target = tgt;
-    answer = { turnId: msg.turnId, voice: msg.voice !== false, msg, target: tgt, went: false, audioFailed: false, audioStarted: false, bubbleGone: false };
-=======
     clearAnswer({ keepBubble: true }); // the thinking pill stays until the answer is ready to show
     target = tgt;
     answer = { turnId: msg.turnId, voice: msg.voice !== false, msg, target: tgt, went: false, audioFailed: false, audioStarted: false, bubbleUp: false, marksUp: false, fadeMs: null };
->>>>>>> main
     core.state = 'idle';
     if (!answer.voice) go('no voice');
     else answer.armTimer = setTimeout(() => go('late'), ARM_MS);
