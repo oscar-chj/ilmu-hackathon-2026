@@ -2,7 +2,7 @@
 
 Same 23 cases x `en` and `ms` = 46 chat calls per run, same scorer (`eval/score-grounded.mjs`), proxy `127.0.0.1:8787`, model id seen in the stream: `ilmu-v3.1`. Prompt, parser and gate are imported from `extension/llm.js`.
 This resumed run used 92 real calls: iteration 3 (46) and the final run (46). Earlier cancelled run: iteration 1 and 2 (92 calls, not counted here).
-Raw data: `eval/results/grounded-2026-12-03T05-30-11-681Z.json` (iter 3), `eval/results/grounded-2026-12-03T05-34-32-575Z.json` (final). Scorer output: `eval/results/final-scorer.md` (live, code as run), `eval/results/final-rescored.md` (same replies, shipped `llm.js`, no new calls). `llm.js` snapshots: `eval/results/llm.iter3.js`, `eval/results/llm.final.js`.
+Raw data: `eval/results/grounded-2026-12-03T05-30-11-681Z.json` (iter 3), `eval/results/grounded-2026-12-03T05-34-32-575Z.json` (final). Scorer output: `eval/results/final-scorer.md` (live, code as run), `eval/results/final-rescored.md` (same replies, shipped `llm.js`, no new calls). `llm.js` snapshots: `llm.js snapshot removed from the tree; see commit 708dc69:tuntun/eval/results/llm.iter3.js`, `llm.js snapshot removed from the tree; see commit 708dc69:tuntun/eval/results/llm.final.js`.
 
 ## Before and after
 
