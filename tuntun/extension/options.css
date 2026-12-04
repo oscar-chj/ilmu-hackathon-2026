@@ -25,6 +25,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .prefs { margin-bottom: var(--tt-space-6); }
 .prefs .field { margin-bottom: var(--tt-space-4); }
 
+/* Diagnostics: three controls that act at once. The checkbox keeps its own size; the label beside it is the text. */
+.diag { margin-bottom: var(--tt-space-6); }
+.diag h2 { margin: 0 0 var(--tt-space-2); font: var(--tt-weight-semibold) 22px/1.2 var(--tt-font-head); }
+.check { display: flex; align-items: center; gap: var(--tt-space-2); margin-top: var(--tt-space-3); font: var(--tt-weight-regular) var(--tt-text-md)/var(--tt-lh-text) var(--tt-font-body); }
+.check input { display: inline-block; width: 24px; min-height: 24px; height: 24px; margin: 0; padding: 0; }
+
 /* Advanced: closed by default; the developer fields and buttons live inside. */
 details { padding-top: var(--tt-space-4); border-top: 1px solid var(--tt-gray-300); }
 summary { min-height: var(--tt-hit); padding: var(--tt-space-2) 0; font: var(--tt-weight-medium) var(--tt-text-md) var(--tt-font-head); cursor: pointer; }

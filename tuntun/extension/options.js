@@ -1,4 +1,5 @@
 import { DEFAULTS, listModels, checkConnection } from './llm.js';
+import { isEnabled, setEnabled, exportJson, clearLog } from './observe.js';
 import './i18n.js';
 
 const { t, getLang, onLang, apply } = globalThis.TT_I18N;
@@ -65,6 +66,28 @@ const saveAndCheck = async () => {
 };
 $('save').onclick = saveAndCheck;
 $('check').onclick = saveAndCheck;
+
+// Diagnostics (observe.js): three controls that act at once, with no Save. Each shows "Saved." for 2 seconds.
+let diagTimer = null;
+const diagFlash = () => {
+  clearTimeout(diagTimer);
+  $('diagMsg').textContent = t(lang, 'saved');
+  diagTimer = setTimeout(() => { $('diagMsg').textContent = ''; }, 2000);
+};
+isEnabled().then((on) => { $('observeOn').checked = on; });
+$('observeOn').onchange = async () => { await setEnabled($('observeOn').checked); diagFlash(); };
+// The file is named by the local date, tuntun-log-2026-12-04.json.
+$('exportLog').onclick = async () => {
+  const url = URL.createObjectURL(new Blob([await exportJson()], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: url, download: `tuntun-log-${new Date().toLocaleDateString('en-CA')}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  diagFlash();
+};
+$('clearLog').onclick = async () => {
+  if (!confirm(t(lang, 'diagClearConfirm'))) return;
+  await clearLog();
+  diagFlash();
+};
 
 // Advanced: point at the local Tuntun proxy (tuntun/proxy, `npm run dev`). The proxy holds the key. The fields wait for Save.
 $('proxy').onclick = () => {
