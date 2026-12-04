@@ -188,9 +188,8 @@ export function scoreRun(c, lang, raw, sources) {
   r.spokenUrl = urlsIn(rp.speak);
   r.spokenUrlShipped = g.ok ? urlsIn(p.spoken) : [];
   r.urlInShow = urlsIn(rp.show.join(' ')).length > 0;
-  // Source tag hygiene. parseSrc() in llm.js treats any [SRC:...] that is not an http url as the current page, so [SRC:S1|date]
-  // would show "this page" on a fact that came from the pack; a bare [S3] is no tag at all.
-  r.badSrcFormRaw = [...raw.matchAll(/\[SRC:([^\]]*)\]/gi)].some((m) => !/^(?:page|https?:\/\/)/i.test(m[1].trim())) || /\[S\d+\]/.test(raw); // what the model wrote
+  // Source tag hygiene. [SRC:page], [SRC:S#] (optionally with |YYYY-MM-DD), and [SRC:https://...] are valid raw forms; a bare [S3] is not.
+  r.badSrcFormRaw = [...raw.matchAll(/\[SRC:([^\]]*)\]/gi)].some((m) => !/^(?:page|S\d+(?:\|\d{4}-\d{2}-\d{2})?|https?:\/\/)/i.test(m[1].trim())) || /\[S\d+\]/i.test(raw); // what the model wrote
   r.badSrcForm = g.why === 'badSource' || g.why === 'unlistedSource'; // what the parser could not use
   r.noSrcTag = c.kind === 'answer' && g.ok && !p.src; // a fact reply that passed the gate with no source at all
 

@@ -97,6 +97,11 @@ check(p.speak === 'Up to RM5,000.' && p.point === null, 'a pointing tag cut off 
 check(/\[SHOW:/.test(sys) && /never only in the spoken part/.test(sys) && /\[SRC:page\]/.test(sys), 'C8 prompt describes SHOW, SPEAK, the card rule and SRC');
 const hist = replyForHistory(parseReply('[SHOW:Fill this in.] This box is for your income. [POINT:12]'));
 check(hist === '[SHOW:Fill this in.] This box is for your income.', `C8 chat history keeps the SHOW/SPEAK form without pointing tags ("${hist}")`);
+const histS1 = replyForHistory(parseReply('[SRC:S1][SHOW:File via MyTax] Use MyTax. [POINT:none]'), { url: 'https://www.hasil.gov.my/en/a/', date: '2026-12-03', page: false });
+check(histS1 === '[SRC:https://www.hasil.gov.my/en/a/|2026-12-03][SHOW:File via MyTax] Use MyTax.', `S1 resolvedSrc serializes url|date in history even without a card ("${histS1}")`);
+const histS1Unresolved = replyForHistory(parseReply('[SRC:S1][SHOW:File via MyTax] Use MyTax. [POINT:none]'));
+check(histS1Unresolved === '[SHOW:File via MyTax] Use MyTax.', `unresolved S1 does not leak S1 into history ("${histS1Unresolved}")`);
+check(/\[SRC:S1\]/.test(sys) && /\[SRC:S2\]/.test(sys) && /\[SRC:S1\]/.test(systemPrompt('ms')) && /\[SRC:S2\]/.test(systemPrompt('ms')), 'prompts instruct and exemplify [SRC:S1]/[SRC:S2]');
 // S17 (CR-03): an explain turn counts the selected text as this page, even when the model leaves out [SRC:page].
 const SEL = 'Had transaksi individu ialah RM5,000 sehari.';
 p = parseReply('[SHOW:Daily limit.] Individuals can pay up to RM5,000 a day.');

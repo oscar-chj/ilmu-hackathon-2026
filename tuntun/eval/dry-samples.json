@@ -75,8 +75,46 @@
       "expect": {
         "grounded": true,
         "badSrcForm": false,
+        "badSrcFormRaw": false,
+        "noSrcTag": false,
+        "answerOK": true
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "good: short [SRC:S1] source ID",
+      "raw": "[SRC:S1][SHOW:BE deadline][SHOW:Online filing: 15 May] Plenty of time.",
+      "expect": {
+        "grounded": true,
+        "badSrcForm": false,
+        "badSrcFormRaw": false,
+        "noSrcTag": false,
+        "answerOK": true
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "badSrcFormRaw: bare [S1] without SRC:",
+      "raw": "[S1][SHOW:BE deadline][SHOW:Online filing: 15 May] Plenty of time.",
+      "expect": {
+        "grounded": true,
+        "badSrcForm": false,
         "badSrcFormRaw": true,
         "noSrcTag": false,
+        "answerOK": true
+      }
+    },
+    {
+      "case": "g01",
+      "lang": "en",
+      "label": "fallback: trailing /YYYY-MM-DD on URL tag is stripped in groundCheck",
+      "raw": "[SRC:https://www.hasil.gov.my/en/individu/lapor-pendapatan/2026-12-03][SHOW:BE deadline][SHOW:Online filing: 15 May] Plenty of time.",
+      "expect": {
+        "grounded": true,
+        "badSrcForm": false,
+        "badSrcFormRaw": false,
         "answerOK": true
       }
     },
