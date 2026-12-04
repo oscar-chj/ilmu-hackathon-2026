@@ -207,6 +207,7 @@
       langLabel: 'Bahasa',
       langEn: 'English',
       langMs: 'Bahasa Melayu',
+      langZh: 'Bahasa Cina',
       shortcutTip: 'Tekan Alt + T untuk bercakap. Tahan Alt + T untuk pilihan lain.',
       shortcutChange: 'Tukar di chrome://extensions/shortcuts',
       unsupported: 'Tuntun berfungsi di laman web kerajaan Malaysia (.gov.my).',

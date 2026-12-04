@@ -350,6 +350,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
     const used = grounded.src.url ? sources.find((x) => x.url === grounded.src.url) : null;
     shownSrc = used?.title ? { ...grounded.src, title: shortTitle(used.title) } : grounded.src;
   }
+  if (p.backstops) console.info('[tuntun] view backstop: highlight forced to card (' + p.backstopKinds.join(', ') + ')');
   if (p.card && shownSrc) p.card.src = shownSrc;
 
   // Voice leads (C2): the voice is already on its way (it starts with the first sentence); this sends the rest of the reply.
@@ -362,7 +363,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
   if (p.done) s.done = true;
   await setS(s);
   // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card. With no card, src is the source line the bubble ends with.
-  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, step: p.step, src: p.card ? null : shownSrc };
+  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, src: p.card ? null : shownSrc };
   let pointed = null;
   if (!sel && p.point) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
@@ -380,7 +381,7 @@ function livePartial(tabId, turnId, prefs, selText = null) {
   let last = '', at = 0;
   return (soFar, sources) => {
     const p = parseReply(soFar.replace(/\[[^\]]*$/, ''));
-    if (!p.spoken || p.spoken === last || Date.now() - at < 80 || !groundCheck(p, sources, undefined, selText).ok) return;
+    if (!p.spoken || p.spoken === last || p.view !== 'label' || Date.now() - at < 80 || !groundCheck(p, sources, undefined, selText).ok) return;
     last = p.spoken; at = Date.now();
     partialQ = partialQ.then(() => toTab(tabId, 'tt:partial', { turnId, text: p.spoken }));
   };
@@ -406,7 +407,7 @@ async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel
   if (!s) return { reset: true };
   s.turns.push({ role: 'assistant', text: spoken, raw: spoken, turnId, url, title, ts: Date.now() });
   await setS(s);
-  const present = { turnId, voice: prefs.voice, showText: spoken, speak: spoken, step: null,
+  const present = { turnId, voice: prefs.voice, view: 'label', showText: spoken, speak: spoken, step: null,
     card: !help && hp ? { title: tr(lang, 'cardHelpTitle', { agency: hp.agency }), items: [], src: { page: false, title: hp.agency, date: '' }, link: { label: hp.label, url: hp.url } } : null };
   let pointed = null;
   if (help && !sel) {
