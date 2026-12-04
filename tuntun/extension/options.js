@@ -10,7 +10,7 @@ let msg = null;  // last Advanced status as [key, vars], so it re-translates whe
 let conn = null; // last access-code status line as [key, vars], same idea
 const say = (key, vars) => { msg = [key, vars]; $('msg').textContent = t(lang, key, vars); };
 const showConn = (key, vars) => { conn = [key, vars]; $('conn').textContent = t(lang, key, vars); };
-const paint = () => { apply(document, lang); $('lang').value = lang; if (msg) say(...msg); if (conn) showConn(...conn); };
+const paint = () => { apply(document, lang); $('lang').value = lang === 'ms' ? 'ms' : 'en'; if (msg) say(...msg); if (conn) showConn(...conn); };
 
 // The access code block shows the gentle prompt only while no code is saved.
 const needCode = (code) => { $('needCode').hidden = !!code; };
