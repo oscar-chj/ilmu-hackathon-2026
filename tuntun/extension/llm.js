@@ -7,7 +7,7 @@ const { getLang } = globalThis.TT_I18N;
 // The default is the deployed Tuntun proxy, so a fresh install needs only the judge's access code (options page).
 export const DEFAULTS = {
   provider: 'openai-compatible', baseUrl: 'https://tuntun-proxy.229285.workers.dev/v1', apiKey: '', accessCode: '',
-  chatModel: '', sttModel: '', ttsModel: '', voice: '',
+  chatModel: '', sttModel: '', ttsModel: '', voice: '', voiceSpeed: 'fast',
 };
 const cfg = () => chrome.storage.local.get(DEFAULTS);
 const base = (c) => c.baseUrl.trim().replace(/\/+$/, '');
