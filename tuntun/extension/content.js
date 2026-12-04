@@ -1,6 +1,6 @@
 // Tuntun content script, adapted from p3-dom-grounded-guide/extension/content.js: (1) page map from the DOM (elements and text blocks, redacted),
-// (2) the answer: a ring on a mapped element or a spotlight on words in a text block, a bubble and a card.
-// Loaded after i18n.js, redact.js, overlay.js, buddy.js and bubble.js; ask.js (listening, keys) loads after it.
+// (2) the answer: four corner marks on a mapped element or the words of a text block, a bubble and the checklist card.
+// Loaded after i18n.js, redact.js, overlay.js, buddy.js, bubble.js and menu.js; ask.js (listening, keys) loads after it.
 (() => {
   if (window.__ttLoaded) return;
   window.__ttLoaded = true;
@@ -28,7 +28,6 @@
       if (out.length > max * 2) return;
       if (n.nodeType === 3) { out += n.nodeValue + ' '; return; }
       if (n.nodeType !== 1 || SKIP.has(n.tagName)) return;
-      if (n.tagName === 'IMG') { const alt = n.getAttribute('alt'); if (alt) out += alt + ' '; return; }
       for (const c of n.childNodes) walk(c);
     };
     walk(node);
@@ -260,70 +259,60 @@
     return { text, count: n, textCount: textLines.length, crossOriginFrames: f, title: redact(document.title), url: location.href, doc: DOC, links: collectLinks() };
   }
 
+
   // ---------- overlay ----------
-  // The DOM and CSS are in overlay.js, the buddy's motion in buddy.js, the bubble in bubble.js. This file owns the answer:
-  // what the ring is on, when it appears, how long it stays. ask.js owns listening and the keyboard. They share TT_CORE.
+  // The DOM and CSS are in overlay.js, the flight in buddy.js, the bottom-centre pills and the bubble in bubble.js. This file owns the answer:
+  // what the corner marks are on, when they appear, how long they stay, and the checklist card. ask.js owns the dock, the keys and the
+  // radial menu. They share TT_CORE. At rest nothing but the dock is on the page (docs/ux-spec.md S01, decision 1).
   let ui = null, buddy = null, bub = null;
   let lang = 'en', prefs = { voice: true, captions: false, buddy: true };
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const core = (globalThis.TT_CORE = { state: 'idle', selection: null, prefsListeners: [] }); // state: idle | listening | busy
 
-  const ARM_MS = 1200, RING_MS = 20000, FADE_AFTER_MS = 4000;
-  let target = null; // what the ring is on: { kind: 'el', entry } | { kind: 'text', ranges, id } | { kind: 'sel', range }
-  let answer = null; // the answer being shown: { turnId, voice, msg, target, went, audioFailed, timers... }
-  let ringShown = false;
+  const ARM_MS = 1200, MARKS_MS = 20000, FADE_AFTER_MS = 4000, PAD = 6, SETTLE_PAD = 8, SETTLE_MS = 250;
+  let target = null; // what the marks are on: { kind: 'el', entry } | { kind: 'text', ranges, id } | { kind: 'sel', range }
+  let answer = null; // the answer being shown: { turnId, voice, msg, target, went, audioFailed, bubbleUp, marksUp, timers... }
+  let marksShown = false, settleAt = 0, marksSig = '';
+  let cardState = null; // the checklist the user keeps: { id, card, step, ticks: Set<number>, shrunk }. Outlives answers; ends with x, a new card, or Esc never.
 
   const ready = (async () => {
-    const [c, l, p] = await Promise.all([chrome.storage.local.get({ ttTest: false }), getLang(), getPrefs()]);
+    const [c, l, p, assets] = await Promise.all([chrome.storage.local.get({ ttTest: false }), getLang(), getPrefs(), chrome.runtime.sendMessage({ type: 'tt:assets' }).catch(() => null)]);
     lang = l; prefs = p;
-    ui = globalThis.TT_OVERLAY.build(c.ttTest === true); // ttTest: tests ask for an open shadow root; real users never set it
+    ui = globalThis.TT_OVERLAY.build(c.ttTest === true, assets || {}); // ttTest: tests ask for an open shadow root; real users never set it
     buddy = globalThis.TT_BUDDY.create(ui);
-    bub = globalThis.TT_BUBBLE.create(ui, { lang: () => lang, buddy });
-    bub.setAvoid(() => (answer?.went && ringShown ? ringRect() : null));
-    buddy.tick(() => { if (ringShown) { place(); return true; } return false; }); // the ring follows layout shifts that fire no event
-    buddy.onReturn(() => syncBuddy());
-    addEventListener('mousemove', (e) => buddy.mouseMove(e.clientX, e.clientY), { capture: true, passive: true });
-    addEventListener('scroll', place, { capture: true, passive: true });
-    addEventListener('resize', () => { place(); layoutCard(); buddy.kick(); }, { passive: true });
+    bub = globalThis.TT_BUBBLE.create(ui, { lang: () => lang, buddy, report: (m) => chrome.runtime.sendMessage({ type: 'tt:word', ...m }).catch(() => {}) });
+    buddy.tick(() => { if (marksShown) { placeMarks(); return true; } return false; }); // the marks follow layout shifts that fire no event
+    addEventListener('resize', () => { placeMarks(); layoutCard(); buddy.kick(); }, { passive: true });
     Object.assign(core, { ui, buddy, bub });
-    syncBuddy(); // S01: the buddy fades in at the bottom-right until the pointer moves
+    syncDock();
+    chrome.runtime.sendMessage({ type: 'tt:card-load' }).then((r) => { if (r?.state && !cardState) restoreCard(r.state); }).catch(() => {}); // a kept card follows the tab (S11)
   })();
   core.ready = ready;
   Object.assign(core, { lang: () => lang, prefs: () => prefs, reducedMotion });
 
-  // The buddy is shown when the toggle is on, or while Tuntun is asking or answering (then it leaves, if the toggle is off).
-  function syncBuddy() {
-    if (!buddy) return;
-    const active = core.state !== 'idle' || (answer && !answer.bubbleGone);
-    if (prefs.buddy || active) buddy.show({ jump: true }); else buddy.hide();
-  }
-  core.syncBuddy = syncBuddy;
+  // The dock is the only thing at rest. The popup switch "Side button" hides it (Alt+T still works).
+  function syncDock() { if (ui) ui.dockzone.hidden = !prefs.buddy; }
+  core.syncDock = syncDock;
 
   const loadPrefs = () => getPrefs().then((p) => {
     prefs = p;
-    if (answer?.went) { paintBubble(); layoutCard(); }
-    syncBuddy();
+    if (answer?.bubbleUp) paintBubble();
+    layoutCard();
+    syncDock();
     for (const fn of core.prefsListeners) fn(p);
   });
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.voiceOn || ch.captionsOn || ch.buddyOn)) loadPrefs(); });
-  onLang((l) => { lang = l; if (!bub) return; bub.relang(); if (answer?.went) paintCard(); ui.tip.textContent = t(lang, 'fabLabel'); });
+  onLang((l) => { lang = l; if (!bub) return; bub.relang(); paintCard(); });
 
   // ---------- targets ----------
-  // Client rects of the quoted text, merged per line and padded by 4 px (the cutout). Viewport coordinates.
-  function spotRects(ranges) {
-    const raw = [];
-    for (const rg of ranges) for (const r of rg.getClientRects()) if (r.width > 0.5 && r.height > 0.5) raw.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-    raw.sort((a, b) => a.t - b.t || a.l - b.l);
-    const out = [];
-    for (const c of raw) {
-      const m = out.find((o) => Math.min(o.b, c.b) - Math.max(o.t, c.t) > 0.5 * Math.min(o.b - o.t, c.b - c.t) && c.l <= o.r + 6 && c.r >= o.l - 6);
-      if (m) { m.l = Math.min(m.l, c.l); m.t = Math.min(m.t, c.t); m.r = Math.max(m.r, c.r); m.b = Math.max(m.b, c.b); }
-      else out.push({ ...c });
-    }
-    return out.slice(0, 12).map((o) => ({ l: o.l - 4, t: o.t - 4, r: o.r + 4, b: o.b + 4 }));
+  // The target's box in viewport coordinates, or null when it is gone.
+  function unionOfRanges(ranges) {
+    const rs = [];
+    for (const rg of ranges) for (const r of rg.getClientRects()) if (r.width > 0.5 && r.height > 0.5) rs.push(r);
+    return unionRect(rs);
   }
 
-  // A field's ring also takes in its label (label[for], a wrapping label, aria-labelledby): the label tells the user what to type (S09).
+  // A field's marks also take in its label (label[for], a wrapping label, aria-labelledby): the label tells the user what to type.
   // A label taller than 120 px is skipped: it wraps a whole form, not just this field. Only the label's text counts, not its box.
   function labelBox(entry) {
     const el = entry.el;
@@ -333,7 +322,7 @@
     const wrap = el.closest('label'); if (wrap) labels.push(wrap);
     for (const id of (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)) { const n = root.getElementById?.(id); if (n) labels.push(n); }
     const o = framesOffset(entry.frames);
-    // The label's text rects, not its box: a block label is as wide as the page, and the ring would be too (R2-M1).
+    // The label's text rects, not its box: a block label is as wide as the page, and the marks would be too.
     const rects = [];
     for (const n of labels) {
       if (n.getBoundingClientRect().height > 120) continue;
@@ -344,210 +333,339 @@
     return u && { l: u.l, t: u.t, r: u.r, b: u.b };
   }
 
-  // The target's box in viewport coordinates, or null when it is gone.
   function targetRect() {
     if (!target) return null;
     if (target.kind === 'el') {
       const r = liveRect(target.entry), box = { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }, lb = labelBox(target.entry);
       return lb ? { l: Math.min(box.l, lb.l), t: Math.min(box.t, lb.t), r: Math.max(box.r, lb.r), b: Math.max(box.b, lb.b) } : box;
     }
-    if (target.kind === 'text') {
-      const u = unionRect(spotRects(target.ranges).map((r) => ({ left: r.l, top: r.t, right: r.r, bottom: r.b })));
-      return u && { l: u.l, t: u.t, r: u.r, b: u.b };
-    }
+    if (target.kind === 'text') { const u = unionOfRanges(target.ranges); return u && { l: u.l, t: u.t, r: u.r, b: u.b }; }
     const r = target.range.getBoundingClientRect();
     return { l: r.left, t: r.top, r: r.right, b: r.bottom };
   }
-  // What the user sees around the target (S09): the element or selection plus 6 px; the spotlight already has its own padding.
-  function ringRect() {
+  // What the user sees around the target (S09): the element, text or selection plus 6 px.
+  function markBox() {
     const r = targetRect();
-    if (!r) return null;
-    const pad = target.kind === 'text' ? 0 : 6;
-    return { l: r.l - pad, t: r.t - pad, r: r.r + pad, b: r.b + pad };
+    return r && { l: r.l - PAD, t: r.t - PAD, r: r.r + PAD, b: r.b + PAD };
+  }
+  // The tip of the flying arrow lands on the top-left corner of the marks, turned toward their centre.
+  function landing() {
+    const b = markBox();
+    if (!b) return bub.origin();
+    return { x: b.l, y: b.t, angle: Math.atan2((b.r - b.l) / 2, -((b.b - b.t) / 2)) * 180 / Math.PI };
   }
 
-  // Where the buddy rests (S09): outside the ring's bottom-right corner with a 6 px gap, else bottom-left, top-right, top-left;
-  // the arrowhead turned toward the ring's centre.
-  function landing(rect = ringRect()) {
-    if (!rect) return buddy.home();
-    const G = 6, vw = innerWidth, vh = innerHeight;
-    const cands = [
-      { x: rect.r + G, y: rect.b + G, ok: (p) => p.x + 20 <= vw && p.y + 28 <= vh },
-      { x: rect.l - G, y: rect.b + G, ok: (p) => p.x - 20 >= 0 && p.y + 28 <= vh },
-      { x: rect.r + G, y: rect.t - G, ok: (p) => p.x + 20 <= vw && p.y - 28 >= 0 },
-      { x: rect.l - G, y: rect.t - G, ok: (p) => p.x - 20 >= 0 && p.y - 28 >= 0 },
-    ];
-    const p = cands.find((c) => c.ok(c)) || cands[0];
-    const cx = (rect.l + rect.r) / 2, cy = (rect.t + rect.b) / 2;
-    return { x: p.x, y: p.y, angle: Math.atan2(cx - p.x, -(cy - p.y)) * 180 / Math.PI };
-  }
-  core.landingFor = landing;
-
-  // ---------- ring and spotlight ----------
-  function drawSpots(rects, fresh) {
-    const sig = rects.map((r) => [r.l, r.t, r.r, r.b].map(Math.round).join(',')).join(';') + `|${innerWidth}x${innerHeight}`;
-    if (sig === ui.sig && !fresh) return;
-    ui.sig = sig;
-    while (ui.spots.children.length < rects.length) {
-      const d = document.createElement('div');
-      d.className = 'spot' + (reducedMotion() ? '' : ' pop'); // zoom-in pulse only when a spot first appears
-      ui.spots.append(d);
-    }
-    while (ui.spots.children.length > rects.length) ui.spots.lastChild.remove();
-    while (ui.holes.children.length < rects.length) ui.holes.append(document.createElementNS('http://www.w3.org/2000/svg', 'rect'));
-    while (ui.holes.children.length > rects.length) ui.holes.lastChild.remove();
-    rects.forEach((r, i) => {
-      Object.assign(ui.spots.children[i].style, { left: r.l + 'px', top: r.t + 'px', width: r.r - r.l + 'px', height: r.b - r.t + 'px' });
-      const h = ui.holes.children[i];
-      h.setAttribute('x', r.l - 2); h.setAttribute('y', r.t - 2); h.setAttribute('width', r.r - r.l + 4); h.setAttribute('height', r.b - r.t + 4); h.setAttribute('rx', 10);
-    });
-    for (const el of ui.dim.querySelectorAll('mask,.mfull,.shade')) {
-      el.setAttribute('width', innerWidth); el.setAttribute('height', innerHeight);
-    }
+  // ---------- corner marks ----------
+  // Four L-shaped corners around the box (3 px, accent-strong, over a cream outline). At landing they start 8 px wider and close in over 250 ms.
+  function placeMarks() {
+    if (!marksShown || !ui) return;
+    const b = markBox();
+    if (!b) return;
+    const k = settleAt ? Math.min(1, (performance.now() - settleAt) / SETTLE_MS) : 1;
+    const extra = reducedMotion() ? 0 : SETTLE_PAD * (1 - k) ** 3; // ease-out cubic
+    if (k >= 1) settleAt = 0;
+    const l = b.l - extra, tp = b.t - extra, w = b.r - b.l + 2 * extra, h = b.b - b.t + 2 * extra;
+    const sig = [l, tp, w, h].map((n) => n.toFixed(1)).join(',');
+    if (sig === marksSig) return;
+    marksSig = sig;
+    Object.assign(ui.marks.style, { left: l + 'px', top: tp + 'px', width: w + 'px', height: h + 'px' });
+    // Arm = clamp(12, 25% of the shorter side, 16) so the marks stay readable on a short link; never more than half a side, so they do not overlap.
+    const arm = Math.min(Math.max(12, 0.25 * Math.min(w, h)), 16, Math.min(w, h) / 2), s = arm * 20 / 16, o = -2 * s / 20;
+    const spots = [[o, o, 0], [w - s - o, o, 90], [w - s - o, h - s - o, 180], [o, h - s - o, 270]];
+    ui.corners.forEach((c, i) => Object.assign(c.style, { left: spots[i][0] + 'px', top: spots[i][1] + 'px', width: s + 'px', height: s + 'px', transform: `rotate(${spots[i][2]}deg)` }));
   }
 
-  function place() {
-    if (!target || !ringShown || !ui) return;
-    if (target.kind === 'text') { const rects = spotRects(target.ranges); if (rects.length) drawSpots(rects, false); return; }
-    const R = ringRect();
-    if (R) Object.assign(ui.ring.style, { left: R.l + 'px', top: R.t + 'px', width: R.r - R.l + 'px', height: R.b - R.t + 'px' });
-  }
-
-  let hlSheet = null;
-  function clearHighlight() {
-    try {
-      CSS.highlights?.delete('tuntun-spot');
-      if (hlSheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== hlSheet);
-    } catch { /* ignore */ }
-  }
-
-  function showRing() {
-    ringShown = true;
-    if (target.kind === 'text') {
-      ui.dim.style.display = ''; ui.spots.hidden = false;
-      ui.spots.replaceChildren(); ui.holes.replaceChildren(); ui.sig = '';
-      // Mark the exact words too, when the browser supports the CSS Custom Highlight API.
-      try {
-        if (globalThis.CSS?.highlights && typeof Highlight !== 'undefined') {
-          if (!hlSheet) { hlSheet = new CSSStyleSheet(); hlSheet.replaceSync('::highlight(tuntun-spot){background-color:rgba(255,214,10,.55);color:inherit}'); }
-          if (!document.adoptedStyleSheets.includes(hlSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, hlSheet];
-          CSS.highlights.set('tuntun-spot', new Highlight(...target.ranges));
-        }
-      } catch { /* highlight is a bonus; the spotlight still works */ }
-      const rects = spotRects(target.ranges);
-      if (rects.length) drawSpots(rects, true);
-    } else {
-      ui.ring.hidden = false;
-      ui.ring.classList.remove('enter');
-      if (!reducedMotion()) { void ui.ring.offsetWidth; ui.ring.classList.add('enter'); }
-    }
-    place();
+  function showMarks() {
+    marksShown = true; marksSig = '';
+    settleAt = reducedMotion() ? 0 : performance.now();
+    ui.marks.classList.toggle('fast', reducedMotion());
+    ui.marks.hidden = false;
+    placeMarks();
+    ui.marks.classList.add('on');
     buddy.kick();
   }
 
-  function clearRing() {
-    ringShown = false;
+  function clearMarks() {
+    marksShown = false; marksSig = '';
     if (!ui) return;
-    ui.ring.hidden = true; ui.dim.style.display = 'none'; ui.spots.hidden = true;
-    ui.spots.replaceChildren(); ui.holes.replaceChildren(); ui.sig = '';
-    clearHighlight();
-    if (answer) clearTimeout(answer.ringTimer);
-    syncBuddy();
+    ui.marks.classList.remove('on'); ui.marks.hidden = true;
+    if (answer) clearTimeout(answer.marksTimer);
   }
 
-  // ---------- bubble and card (C8) ----------
+  // ---------- bubble (C8) ----------
   // The bubble shows SHOW (short) when the voice is on and captions are off, otherwise SPEAK, so no information is lost.
-  // The card holds what the user must act on or remember, with its source. Both are drawn with textContent only.
+  // Beside the marks when there is a target (right, below, above, then left, clear of the page's controls and links), else at the bottom centre.
   const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const govUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)gov\.my$/i.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 
+  // Rects of what the bubble and the card should not cover (viewport coordinates): form controls, buttons, links, and the text of labels and
+  // headings. A wrapper that holds `box`, and anything over a quarter of the viewport, is not content. `soft` adds paragraph text.
+  const HARD = 'input:not([type=hidden]),select,textarea,button,a[href],[role=button],[role=link],[role=textbox],[role=combobox],[role=menuitem],summary';
+  const TEXTY = 'label,h1,h2,h3,h4,h5,h6,legend,th';
+  const SOFT = 'p,li,dd,dt,td,figcaption,blockquote';
+  function pageRects(box, soft = false) {
+    const out = [], vw = innerWidth, vh = innerHeight, range = document.createRange();
+    const keep = (r) => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh && r.width * r.height < 0.25 * vw * vh
+      && !(box && r.left <= box.l && r.right >= box.r && r.top <= box.t && r.bottom >= box.b);
+    const push = (r, hard) => out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, hard });
+    for (const el of document.querySelectorAll(`${HARD},${TEXTY}${soft ? ',' + SOFT : ''}`)) {
+      if (el.id === HOST_ID || el.closest(`#${HOST_ID}`)) continue;
+      const hard = el.matches(HARD) || el.matches(TEXTY);
+      if (el.matches(TEXTY) || (!hard && el.matches(SOFT))) {
+        if (el.getBoundingClientRect().height === 0) continue;
+        range.selectNodeContents(el);
+        for (const r of range.getClientRects()) if (keep(r)) push(r, hard);
+      } else {
+        const r = el.getBoundingClientRect();
+        if (keep(r)) push(r, true);
+      }
+    }
+    return out;
+  }
+  core.pageRects = pageRects;
+
+  // A card holds the facts, so the bubble beside the marks says what the marks are on and never repeats the card's big fact (m3 of the CR-03 review).
+  const targetName = () => (target?.kind === 'el' ? clean(redact(nameOf(target.entry.el)), 40).split(' ').slice(0, 6).join(' ') : '');
+
   function paintBubble() {
     if (!answer) return;
-    const full = !prefs.voice || prefs.captions || answer.audioFailed;
-    const text = (full ? answer.msg.speak : answer.msg.showText) || answer.msg.speak;
+    const a = answer;
+    const full = !prefs.voice || prefs.captions || a.audioFailed;
+    let text = (full ? a.msg.speak : a.msg.showText) || a.msg.speak;
+    if (!full && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;
     if (!text) { bub.hide(); return; }
-    bub.show({ kind: 'reply', text, small: answer.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '' });
+    const box = a.marksUp ? markBox() : null;
+    bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full },
+      box ? { box, blockers: pageRects(box), follow: markBox } : null);
+    layoutCard(); // the card keeps off the bubble
   }
 
-  function paintCard() {
-    const c = answer?.msg.card, step = answer?.msg.step;
-    ui.card.replaceChildren();
-    ui.card.style.display = c ? '' : 'none';
-    if (!c) return;
-    if (step) ui.card.append(mk('div', t(lang, 'stepOf', { n: step.n, total: step.total }), 'step'));
-    ui.card.append(mk('h2', c.title));
-    if (c.items.length) {
-      const ol = mk('ol');
-      const asSteps = step && c.items.length === step.total; // the card lists the steps: earlier ones done, this one in bold
+  // ---------- the checklist card (decision 8) ----------
+  const cardKey = (c, step) => JSON.stringify([c.title, c.items, step?.total || 0]);
+  const saveCard = () => chrome.runtime.sendMessage({ type: 'tt:card-save', state: cardState && { card: cardState.card, step: cardState.step, ticks: [...cardState.ticks], shrunk: cardState.shrunk } }).catch(() => {});
+
+  // The card kind for its eyebrow, from what the card says. The model sends no kind, so this reads the title first, then the lines.
+  const FEE = /\bRM\s?\d|\b(fee|fees|charge|price|cost|yuran|bayaran|fi|kos|harga)\b/i;
+  const LATE = /\b(deadline|due|before|until|tarikh akhir|sebelum|selewat-lewatnya)\b|\b\d{1,2}\s(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mac|mei|ogo|okt|dis)/i;
+  const DOCS = /\b(documents?|dokumen|bring|bawa|mykad|ic|passport|pasport|licen[cs]e|lesen|receipts?|resit|photos?|gambar|copy|copies|salinan|certificate|sijil|form|borang|card|kad)\b/i;
+  function kindKey(c, step) {
+    if (step) return 'cardSteps';
+    if (c.link && !c.items.length) return 'cardHelpKind';
+    for (const text of [c.title, c.items.join(' ')]) {
+      if (FEE.test(text)) return 'cardFee';
+      if (LATE.test(text)) return 'cardDeadline';
+      if (DOCS.test(text)) return 'cardBring';
+    }
+    return 'cardDetails';
+  }
+
+  function showCard(msg) {
+    const c = msg.card;
+    if (!c) return; // an answer without a card leaves the user's checklist where it is
+    const id = cardKey(c, msg.step);
+    const same = cardState?.id === id;
+    cardState = { id, card: c, step: msg.step || null, ticks: same ? cardState.ticks : new Set(), shrunk: same ? cardState.shrunk : false };
+    paintCard(true);
+    saveCard();
+  }
+  function restoreCard(s) {
+    cardState = { id: cardKey(s.card, s.step), card: s.card, step: s.step || null, ticks: new Set(s.ticks || []), shrunk: !!s.shrunk };
+    paintCard();
+  }
+
+  const doneSet = () => {
+    const s = cardState, done = new Set(s.ticks);
+    if (s.step && s.card.items.length === s.step.total) for (let i = 0; i < s.step.n - 1; i++) done.add(i); // the steps before this one are done
+    return done;
+  };
+  const factOf = () => (cardState.step ? t(lang, 'stepOf', { n: cardState.step.n, total: cardState.step.total }) : cardState.card.title);
+  const progress = (done, total) => `<svg class="ring-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--tt-gray-300)" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--tt-green)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(56.55 * (total ? done / total : 0)).toFixed(2)} 56.55" transform="rotate(-90 12 12)"/></svg>`;
+
+  function paintCard(fresh = false) {
+    if (!ui) return;
+    if (!cardState) { ui.card.hidden = true; ui.mini.hidden = true; return; }
+    const s = cardState, c = s.card, I = ui.icons, done = doneSet(), total = c.items.length;
+    if (s.shrunk) { // S13: a pill in the card's corner
+      ui.card.hidden = true;
+      ui.mini.replaceChildren();
+      ui.mini.insertAdjacentHTML('afterbegin', progress(done.size, total));
+      ui.mini.append(mk('span', factOf()));
+      if (total) ui.mini.append(mk('span', ` · ${t(lang, 'miniOf', { n: done.size, total })}`, 'muted'));
+      ui.mini.setAttribute('aria-label', t(lang, 'reopen'));
+      ui.mini.onclick = () => { s.shrunk = false; paintCard(); saveCard(); };
+      ui.mini.hidden = false;
+      layoutCard();
+      return;
+    }
+    ui.mini.hidden = true;
+    const el = ui.card;
+    el.style.animation = fresh ? '' : 'none';
+    el.replaceChildren();
+    const eyebrow = mk('div', null, 'eyebrow');
+    const label = mk('div', null, 'eb-text');
+    label.append(mk('span', t(lang, kindKey(c, s.step)), 'kind'));
+    if (total && done.size) label.append(mk('span', `· ${t(lang, 'doneOf', { n: done.size, total })}`, 'prog'));
+    const ghost = (icon, label, fn) => { const b = mk('button', null, 'ghost'); b.type = 'button'; b.innerHTML = I[icon]; b.setAttribute('aria-label', label); b.onclick = fn; return b; };
+    const btns = mk('div', null, 'eb-btns');
+    btns.append(ghost('minus', t(lang, 'shrink'), () => { s.shrunk = true; paintCard(); saveCard(); }), ghost('close', t(lang, 'close'), () => { cardState = null; paintCard(); saveCard(); }));
+    eyebrow.append(label, btns);
+    el.append(eyebrow);
+    const fact = factOf();
+    el.append(mk('div', fact, 'fact' + (fact.length > 26 ? ' long' : '')));
+    if (c.task && !c.link) el.append(mk('div', t(lang, 'cardFor', { task: c.task }), 'sub'));
+    if (total) {
+      const ul = mk('ul', null, 'list');
       const draw = (all) => {
-        ol.replaceChildren();
+        ul.replaceChildren();
         c.items.slice(0, all ? undefined : 6).forEach((text, i) => {
-          const li = mk('li', asSteps && i < step.n - 1 ? `✓ ${text}` : text);
-          if (asSteps) li.className = i < step.n - 1 ? 'done' : i === step.n - 1 ? 'now' : '';
-          ol.append(li);
+          const li = mk('li');
+          const row = mk('button', null, 'item' + (done.has(i) ? ' done' : '') + (s.step && c.items.length === s.step.total && i === s.step.n - 1 ? ' now' : ''));
+          row.type = 'button';
+          const check = mk('span', null, 'check'); check.innerHTML = I.tick;
+          row.append(check, mk('span', text));
+          row.setAttribute('aria-pressed', String(done.has(i)));
+          row.onclick = () => { if (s.ticks.has(i)) s.ticks.delete(i); else s.ticks.add(i); paintCard(); saveCard(); };
+          li.append(row); ul.append(li);
         });
       };
       draw(false);
-      ui.card.append(ol);
-      if (c.items.length > 6) {
-        const more = mk('button', t(lang, 'showAll', { n: c.items.length }), 'more'); more.type = 'button';
+      el.append(ul);
+      const hint = mk('div', t(lang, 'scrollMore'), 'scrollhint'); hint.hidden = true; // shown only when the list is taller than the card's room
+      const sync = () => { hint.hidden = true; hint.hidden = !(ul.scrollHeight > ul.clientHeight + 1 && ul.scrollTop + ul.clientHeight < ul.scrollHeight - 1); };
+      ul.onscroll = sync; core.syncHint = sync;
+      el.append(hint);
+      if (total > 6) {
+        const more = mk('button', t(lang, 'showAll', { n: total }), 'more'); more.type = 'button';
         more.onclick = () => { draw(true); more.remove(); layoutCard(); };
-        ui.card.append(more);
+        el.append(more);
       }
     }
-    if (c.link) { // S15: the agency's own help page, opened only by the user's click, and only on *.gov.my
-      const href = govUrl(c.link.url);
-      const line = mk('div', null, 'help');
-      if (href) { const a = mk('a', c.link.label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; line.append(a); } else line.append(c.link.label);
-      ui.card.append(line);
+    // The agency's own page, opened only by the user's click, and only on *.gov.my: from the pack or a link of this page, never the model's words.
+    const href = govUrl(c.link?.url) || (c.src && !c.src.page && c.src.url ? govUrl(c.src.url) : '');
+    if (href) {
+      const a = mk('a', null, 'go'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.append(mk('span', t(lang, 'openOfficial')));
+      a.insertAdjacentHTML('beforeend', I.open);
+      el.append(a);
     }
     if (c.src) {
-      const url = c.src.url && govUrl(c.src.url);
       // The source's own title (set by the worker), never a web address: spec section 5.
       const name = c.src.page ? t(lang, 'thisPage') : (c.src.title || (c.src.url ? new URL(c.src.url, 'https://x').hostname : ''));
       const date = c.src.page ? fmtDate(lang, new Date().toISOString().slice(0, 10)) : fmtDate(lang, c.src.date);
-      const line = mk('div', null, 'src');
+      const line = mk('div', null, 'source' + (href || total ? '' : ' first'));
       const [pre, rest] = t(lang, 'sourceLine', { name: '\u0001', date: '\u0002' }).split('\u0001');
       const [mid, post] = rest.split('\u0002');
-      line.append(pre);
-      if (url) { const a = mk('a', name); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; line.append(a); } else line.append(name);
+      line.append(pre, name);
       if (date) { line.append(mid, mk('span', date, 'nowrap'), post); } else line.append(mid.replace(/\s*·\s*$/, ''));
-      ui.card.append(line);
+      el.append(line);
     }
-    const x = mk('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', t(lang, 'close'));
-    x.onclick = () => { ui.card.style.display = 'none'; };
-    ui.card.append(x);
+    el.hidden = false;
     layoutCard();
   }
 
-  // The card sits in the viewport corner farthest from the ring (or from the buddy when nothing is pointed at).
-  function layoutCard() {
-    if (!ui || ui.card.style.display === 'none') return;
-    const vw = innerWidth, vh = innerHeight, w = ui.card.offsetWidth, h = ui.card.offsetHeight, M = 24;
-    const corners = [[vw - w - M, vh - h - 96], [M, vh - h - M], [vw - w - M, M], [M, M]]; // bottom-right clears the floating button
-    const R = ringRect();
-    // No ring: the card goes bottom-left, away from the page's heading and first lines at the top left (S15).
-    const far = (c) => { const ref = [(R.l + R.r) / 2, (R.t + R.b) / 2]; return Math.hypot(c[0] + w / 2 - ref[0], c[1] + h / 2 - ref[1]); };
-    const best = R ? corners.reduce((a, c) => (far(c) > far(a) ? c : a)) : corners[1];
-    Object.assign(ui.card.style, { left: Math.max(0, best[0]) + 'px', top: Math.max(0, best[1]) + 'px' });
+  // The page's header: the lowest bottom edge of a wide header or nav bar at the top of the viewport. The card sits below it, so the top nav stays reachable.
+  function headerBottom() {
+    let b = 0;
+    for (const el of document.querySelectorAll('header,[role=banner],nav,[role=navigation]')) {
+      if (el.closest(`#${HOST_ID}`)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width >= 0.5 * innerWidth && r.top <= 120 && r.bottom > 0 && r.bottom <= 0.4 * innerHeight) b = Math.max(b, r.bottom);
+    }
+    return b;
   }
 
+  // Where the card goes (S11). Never bottom-right: that is where agency chat widgets live (the 400 x 200 px corner is off limits).
+  //   1. Top-right, 16 px below the page header, when it covers no link, heading, label or form control, and not the marks or the bubble.
+  //   2. Otherwise the least-covering spot on the left side, clear of the dock and its two hover circles.
+  // The shrunk pill keeps the corner the card was in: same side, same top.
+  let cardSpot = null; // { side: 'right' | 'left', top, left } of the card as last placed
+  function layoutCard() { placeCard(); core.syncHint?.(); }
+  function placeCard() {
+    if (!ui || !cardState) return;
+    const shrunk = cardState.shrunk, el = shrunk ? ui.mini : ui.card;
+    if (el.hidden) return;
+    const vw = innerWidth, vh = innerHeight, M = 24;
+    const top0 = Math.max(M, Math.round(headerBottom()) + 16);
+    const CHAT = { l: vw - 400, t: vh - 200, r: vw, b: vh }; // the chat-widget corner
+    if (!shrunk) el.style.maxHeight = ''; // measure at the natural height first
+    let w = el.offsetWidth, h = el.offsetHeight;
+    const keepOut = [marksShown ? markBox() : null, ui.bubble.hidden ? null : ui.bubble.getBoundingClientRect()]
+      .filter(Boolean).map((r) => { const q = { l: r.l ?? r.left, t: r.t ?? r.top, r: r.r ?? r.right, b: r.b ?? r.bottom }; return { l: q.l - 8, t: q.t - 8, r: q.r + 8, b: q.b + 8 }; });
+    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const ov = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    const rects = pageRects(null, true);
+    const dockY = vh / 2, DOCK = { l: 0, t: dockY - 32 - 56, r: 260, b: dockY + 32 + 56 }; // the dock and where its hover circles open
+    const costOf = (c, { dock = false } = {}) => {
+      let cost = 0;
+      if (hit(c, CHAT)) cost += 1e12;
+      for (const k of keepOut) if (hit(c, k)) cost += 1e9;
+      if (dock && hit(c, DOCK)) cost += 1e6;
+      for (const r of rects) if (hit(c, r)) cost += r.hard ? 1e4 + ov(c, r) / 10 : ov(c, r) / 100;
+      return cost;
+    };
+    const rectAt = (l, t) => ({ l, t, r: l + w, b: t + h });
+    const place = (side, l, t) => { cardSpot = { side, left: l, top: t }; Object.assign(el.style, { left: l + 'px', top: t + 'px' }); };
+
+    if (shrunk) { // the pill: the card's corner, then down that column until it is clear of the marks and the bubble
+      const side = cardSpot?.side || 'right', t0 = cardSpot?.top ?? top0;
+      const l = side === 'right' ? vw - w - M : (cardSpot?.left ?? 64);
+      let t = t0;
+      while (t + h < vh - M && keepOut.some((k) => hit(rectAt(l, t), k))) t += 24;
+      Object.assign(el.style, { left: l + 'px', top: t + 'px' });
+      return;
+    }
+
+    // The card grows to fit the window (viewport height - top - 24 px) and scrolls only past that, so a list of 6 never loses a row (N1).
+    // On the right it must also stay out of the chat-widget corner; a card too tall for that goes to the left instead of shrinking.
+    const limit = Math.max(240, vh - top0 - M);
+    const capRight = Math.max(240, Math.min(limit, vh - 200 - top0)); // the right column's height when the left is worse
+    const right = { l: vw - w - M, t: top0, r: vw - M, b: top0 + Math.min(h, limit) };
+    const rightCost = costOf(right);
+    if (rightCost < 1e4) { el.style.maxHeight = limit + 'px'; place('right', right.l, right.t); return; }
+
+    // Left side: x 64 (beside the dock) or x 272 (past its hover circles), y from just below the header down; the cheapest spot wins.
+    el.style.maxHeight = limit + 'px';
+    h = el.offsetHeight;
+    let best = null;
+    const xs = [64, 272]; // plus the columns just left of the chat corner, so a tall card can sit beside the page's text, not on it
+    for (let x = vw - 400 - 16 - w; x > 272 + 40; x -= 60) xs.push(x);
+    for (const x of xs) {
+      for (let i = 0; i <= 8; i++) {
+        const t = Math.round(top0 + (Math.max(top0, vh - h - M) - top0) * (i / 8));
+        const c = rectAt(x, t);
+        const cost = costOf(c, { dock: true }) + (vw - x) / 1000 + i * 0.1;
+        if (!best || cost < best.cost) best = { cost, l: x, t };
+      }
+    }
+    if (best.cost < rightCost) place('left', best.l, best.t);
+    else { el.style.maxHeight = capRight + 'px'; place('right', right.l, right.t); }
+  }
+  core.layoutCard = layoutCard;
+
   // ---------- one answer, start to end (C2: voice leads, the cursor follows) ----------
-  // The reply arrives (arm). When the audio starts playing, or after 1.2 s, the bubble shows and the buddy flies (go).
-  // The ring appears when it lands and stays 20 s. The bubble fades 4 s after the speech ends.
-  function clearAnswer({ keepBubble = false, keepCard = false } = {}) {
-    if (answer) { clearTimeout(answer.armTimer); clearTimeout(answer.fadeTimer); clearTimeout(answer.ringTimer); }
-    clearRing();
+  // The reply arrives (arm). When the audio starts playing, or after 1.2 s, the buddy flies out of the pill (go). When it lands, the corner
+  // marks and the bubble appear. The bubble fades 4 s after the speech ends; the marks stay 20 s.
+  // keepBubble: the thinking pill stays. dropCard: also end the user's checklist (a full reset only).
+  function clearAnswer({ keepBubble = false, dropCard = false } = {}) {
+    if (answer) { clearTimeout(answer.armTimer); clearTimeout(answer.fadeTimer); clearTimeout(answer.marksTimer); }
+    clearMarks();
+    buddy?.cancel();
     answer = null; target = null;
-    if (ui && !keepCard) { ui.card.style.display = 'none'; ui.card.replaceChildren(); }
+    if (ui && dropCard) { cardState = null; paintCard(); saveCard(); }
     if (!keepBubble) bub?.hide();
   }
   core.clearAnswer = clearAnswer;
 
   function begin(msg, tgt) {
+<<<<<<< HEAD
     clearAnswer({ keepBubble: true }); // the status bubble (thinking) stays until the answer is ready to show
     target = tgt;
     answer = { turnId: msg.turnId, voice: msg.voice !== false, msg, target: tgt, went: false, audioFailed: false, audioStarted: false, bubbleGone: false };
+=======
+    clearAnswer({ keepBubble: true }); // the thinking pill stays until the answer is ready to show
+    target = tgt;
+    answer = { turnId: msg.turnId, voice: msg.voice !== false, msg, target: tgt, went: false, audioFailed: false, audioStarted: false, bubbleUp: false, marksUp: false, fadeMs: null };
+>>>>>>> main
     core.state = 'idle';
     if (!answer.voice) go('no voice');
     else answer.armTimer = setTimeout(() => go('late'), ARM_MS);
@@ -563,11 +681,15 @@
     const a = answer;
     if (!a) return;
     clearTimeout(a.fadeTimer);
-    a.fadeTimer = setTimeout(() => {
-      if (answer !== a) return;
-      bub.fadeOut();
-      setTimeout(() => { if (answer === a) { a.bubbleGone = true; syncBuddy(); } }, reducedMotion() ? 140 : 420);
-    }, ms);
+    if (!a.bubbleUp) { a.fadeMs = ms; return; } // the bubble is still on its way (the flight); it fades from the moment it shows
+    a.fadeMs = null;
+    a.fadeTimer = setTimeout(() => { if (answer === a) bub.fadeOut(); }, ms);
+  }
+
+  function showBubble(a) {
+    a.bubbleUp = true;
+    paintBubble();
+    if (a.fadeMs != null) scheduleFade(a.fadeMs);
   }
 
   function go(why) {
@@ -575,25 +697,21 @@
     if (!a || a.went) return;
     a.went = true; a.why = why;
     clearTimeout(a.armTimer);
-    syncBuddy();
-    paintBubble(); paintCard();
-    if (!a.voice || a.audioFailed) scheduleFade(FADE_AFTER_MS);
-    else if (why === 'late') { a.provisionalFade = true; scheduleFade(FADE_AFTER_MS); } // audio never started: cancelled if it does start
-    if (!a.target) return; // words only: the buddy stays where it is
-    // Late audio (spec section 3): the user has waited 1.2 s already, so the ring is at the target now and does not wait for the landing.
-    // The text stays in the bubble that flies with the buddy.
-    if (why === 'late') showRingFor(a);
-    buddy.flyTo(() => landing(), 'rest').then((ok) => {
+    showCard(a.msg);
+    if (!a.voice || a.audioFailed) a.fadeMs = FADE_AFTER_MS;
+    else if (why === 'late') { a.provisionalFade = true; a.fadeMs = FADE_AFTER_MS; } // audio never started: cancelled if it does start
+    if (!a.target) { showBubble(a); return; } // nothing to point at: the pill turns into the bubble in place (S10b)
+    const from = bub.origin();
+    bub.releasePill();
+    buddy.fly(from, landing).then((ok) => {
       if (!ok || answer !== a) return;
-      if (!a.ringUp) showRingFor(a);
+      a.marksUp = true;
+      showMarks();
+      a.marksTimer = setTimeout(() => { if (answer === a) clearMarks(); }, MARKS_MS);
+      showBubble(a);
+      layoutCard();
+      chrome.runtime.sendMessage({ type: 'tt:landed', turnId: a.turnId, at: Date.now() }).catch(() => {});
     });
-  }
-
-  function showRingFor(a) {
-    a.ringUp = true;
-    showRing();
-    a.ringTimer = setTimeout(() => { if (answer === a) clearRing(); }, RING_MS);
-    chrome.runtime.sendMessage({ type: 'tt:landed', turnId: a.turnId, at: Date.now() }).catch(() => {});
   }
 
   // From the service worker: the audio element fired 'playing' / 'ended', or the audio failed.
@@ -604,7 +722,7 @@
     if (!mine(m)) return rememberEarly(m, 'playing');
     answer.audioStarted = true;
     answer.provisionalFade = false;
-    clearTimeout(answer.fadeTimer);
+    clearTimeout(answer.fadeTimer); answer.fadeMs = null;
     if (!answer.went) go('playing');
     const a = answer;
     a.fadeTimer = setTimeout(() => scheduleFade(FADE_AFTER_MS), 45000); // safety: 'ended' never came
@@ -614,7 +732,7 @@
     if (!mine(m)) return rememberEarly(m, 'failed');
     answer.audioFailed = true;
     if (!answer.went) go('audio failed');
-    else { paintBubble(); scheduleFade(FADE_AFTER_MS); }
+    else { if (answer.bubbleUp) paintBubble(); scheduleFade(FADE_AFTER_MS); }
   }
 
   // ---------- point at an element ----------
@@ -632,7 +750,7 @@
     return { ok: true, rect: liveRect(entry), at: Date.now() };
   }
 
-  // ---------- point at text: spotlight ----------
+  // ---------- point at text ----------
   // The whole text line, as DOM Ranges (the model points at a line, not at words inside it).
   function rangesFor(block) {
     const { src } = block;
@@ -661,32 +779,31 @@
     if (!block || block.src.some((s) => s && (!s.node.isConnected || s.off >= s.node.nodeValue.length))) return { ok: false, error: t(lang, 'stale', { id }) };
     const ranges = rangesFor(block);
     // Scroll the words into view (smooth unless the user prefers reduced motion).
-    const rects = spotRects(ranges);
-    const u = unionRect(rects.map((r) => ({ left: r.l, top: r.t, right: r.r, bottom: r.b })));
+    const u = unionOfRanges(ranges);
     if (u && (u.t < 0 || u.b > innerHeight || u.l < 0 || u.r > innerWidth)) {
       ranges[0].startContainer.parentElement.scrollIntoView({ block: 'center', inline: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
     }
     begin(msg, { kind: 'text', ranges, id });
-    return { ok: true, at: Date.now(), spots: rects.length, rect: u && { left: u.l, top: u.t, width: u.r - u.l, height: u.b - u.t } };
+    return { ok: true, at: Date.now(), rect: u && { left: u.l, top: u.t, width: u.r - u.l, height: u.b - u.t } };
   }
 
-  // The answer has nothing to point at: words only. An explain turn (right-click on selected text) rings the selection.
+  // The answer has nothing to point at: words only. An explain turn (right-click on selected text) marks the selection.
   function say(msg) {
     begin(msg, msg.sel && core.selection ? { kind: 'sel', range: core.selection } : null);
     return { ok: true, at: Date.now() };
   }
 
-  // Esc ends what is on screen; so does a click on the target, or focusing it. The spotlight goes on any click.
+  // Esc ends what is on screen, except the user's checklist; so does a click on the target, or focusing it.
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (answer || ringShown || (ui && ui.card.style.display !== 'none'))) clearAnswer();
+    if (e.key === 'Escape' && (answer || marksShown)) clearAnswer();
   }, true);
   addEventListener('click', (e) => {
-    if (!ringShown || e.target === ui?.host) return;
-    if (target.kind === 'el' ? e.composedPath().includes(target.entry.el) : true) clearRing();
+    if (!marksShown || e.target === ui?.host) return;
+    if (target.kind === 'el' ? e.composedPath().includes(target.entry.el) : true) clearMarks();
   }, true);
-  addEventListener('focusin', (e) => { if (ringShown && target?.kind === 'el' && e.composedPath().includes(target.entry.el)) clearRing(); }, true);
+  addEventListener('focusin', (e) => { if (marksShown && target?.kind === 'el' && e.composedPath().includes(target.entry.el)) clearMarks(); }, true);
 
-  // S15: a link on this page that reaches the agency's help or contact page, as a map id. Help words first, then FAQ.
+  // A link on this page that reaches the agency's help or contact page, as a map id. Help words first, then FAQ.
   const HELP_LINK = [/help|bantuan|contact|hubungi|aduan|complaint|enquir|pertanyaan/i, /faq|soalan lazim/i];
   function findHelp() {
     for (const re of HELP_LINK) {
@@ -700,10 +817,10 @@
     return null;
   }
 
-  // The reply is still arriving and the user reads SPEAK (voice off or captions on): show it as it grows (S11).
+  // The reply is still arriving and the user reads SPEAK (voice off or captions on): show it as it grows (S10c).
   function partial(m) {
     if (!bub || answer || core.state === 'listening' || !m.text) return;
-    bub.show({ kind: 'reply', text: m.text });
+    bub.bubble({ kind: 'reply', text: m.text, speak: true }, null);
   }
 
   const HANDLERS = {
@@ -715,7 +832,7 @@
     'tt:go': async (m) => { await ready; audioPlaying(m); return { ok: true }; },
     'tt:speech-end': async (m) => { await ready; audioEnded(m); return { ok: true }; },
     'tt:audio-failed': async (m) => { await ready; audioFailed(m); return { ok: true }; },
-    'tt:clear': async () => { await ready; clearAnswer(); return { ok: true }; },
+    'tt:clear': async (m) => { await ready; clearAnswer({ dropCard: !!m.all }); return { ok: true }; },
   };
   chrome.runtime.onMessage.addListener((msg, _sender, send) => {
     const h = HANDLERS[msg?.type];

@@ -1,0 +1,20 @@
+﻿<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><title>Log Masuk (contoh)</title>
+<style>body{font:15px system-ui,sans-serif;margin:0} header{background:#13254a;color:#fff;padding:16px 24px}
+main{width:520px;margin:32px auto} label{display:block;margin-top:8px} input{padding:6px;width:300px;margin:2px 0}
+button{margin:8px 8px 0 0;padding:6px 14px} a{margin-right:12px}</style></head>
+<body>
+  <header><strong>Portal Log Masuk</strong></header>
+  <main>
+    <h1>Log masuk</h1>
+    <form onsubmit="event.preventDefault()">
+      <label for="u">ID Pengguna</label><input id="u" autocomplete="off">
+      <label for="p">Kata Laluan</label><input id="p" type="password" autocomplete="off">
+      <label for="c">Kod Pengesahan</label><input id="c" autocomplete="off">
+      <button type="submit" id="masuk">Log Masuk</button><button type="button">Batal</button>
+      <div><a href="#">Lupa kata laluan?</a><a href="#">Daftar baharu</a></div>
+    </form>
+  </main>
+</body>
+</html>

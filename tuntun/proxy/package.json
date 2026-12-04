@@ -1,1 +1,1 @@
-{"name":"tuntun-proxy","private":true,"type":"module","scripts":{"dev":"wrangler dev --ip 127.0.0.1 --port 8787","test":"node test.mjs"},"devDependencies":{"wrangler":"^4.170.0"}}
+{"name":"tuntun-proxy","private":true,"type":"module","scripts":{"dev":"node dev-log.mjs","test":"node test.mjs","dev:raw":"wrangler dev --ip 127.0.0.1 --port 8787"},"devDependencies":{"wrangler":"^4.170.0"}}

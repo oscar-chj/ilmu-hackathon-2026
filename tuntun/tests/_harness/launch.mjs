@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+// service worker -> browser context, so a helper that only holds the worker can still reach a page (onpage.mjs: the key-up of Alt+T).
+export const contexts = new WeakMap();
+
 export async function launchWithExtension(extDir, { headless = true, extraArgs = [] } = {}) {
   const abs = path.resolve(extDir);
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-ext-'));
@@ -16,6 +19,7 @@ export async function launchWithExtension(extDir, { headless = true, extraArgs =
   let [sw] = context.serviceWorkers();
   if (!sw) sw = await context.waitForEvent('serviceworker', { timeout: 15000 });
   const extensionId = new URL(sw.url()).host;
+  contexts.set(sw, context);
   return { context, sw, extensionId, userDataDir };
 }
 

@@ -5,19 +5,30 @@
 (() => {
   const STR = {
     en: {
-      // buddy bubble: states (S01, S04-S07, S14)
-      hint: 'Press {keys} to ask me',
-      listening: 'Listening',
-      listeningSub: 'Stops when you pause · Esc to cancel',
+      // speaking bar, type bar, thinking pill (S05-S07). The status words are lowercase and each comes from a real pipeline event.
+      listening: 'listening…',
+      stopSend: 'Stop and send',
+      send: 'Send',
       typeInstead: 'Type instead',
-      typePlaceholder: 'Type your question',
-      thinking: 'Thinking',
-      lookingPage: 'Looking at the page',
-      lookingSources: 'Checking official pages',
+      typePlaceholder: 'Ask about this page',
+      wordHearing: 'hearing you…',
+      wordReading: 'reading the page…',
+      wordChecking: 'checking official pages…',
+      wordAnswering: 'answering…',
+      wordNewPage: 'new page, finding the next step…',
+      // dock and radial menu (S01-S04)
+      dockSpeak: 'Speak',
+      dockType: 'Type',
+      menuSpeak: 'Speak',
+      menuType: 'Type',
+      menuNext: "What's next?",
+      menuExplain: 'Explain this page',
+      menuHint: 'Release to choose · Esc to cancel',
+      askNext: 'What is the next step on this page?',
+      askExplain: 'Explain this page simply.',
       notFound: "I couldn't find that on the official pages.",
       helpLink: 'This link reaches {agency} help.',
       cardHelp: 'Here is {agency} help.',
-      newPage: 'New page. Finding the next step',
       // answers (S09-S13)
       voiceUnavailable: '🔇 Voice unavailable',
       sourceLine: 'Source: {name} · {date}',
@@ -25,13 +36,27 @@
       close: 'Close',
       stepOf: 'Step {n} of {total}',
       showAll: 'Show all {n}',
+      scrollMore: 'Scroll for more',
+      cardBring: 'What to bring',
+      cardSteps: 'Steps',
+      cardFee: 'Fee',
+      cardDeadline: 'Deadline',
+      cardDetails: 'Details',
+      cardHelpKind: 'Help',
+      cardHelpTitle: '{agency} help',
+      cardFor: 'For your {task}',
+      doneOf: '{n} of {total} done',
+      miniOf: '{n} of {total}',
+      shrink: 'Shrink',
+      reopen: 'Open the checklist',
+      openOfficial: 'Open the official page',
       autoCap: 'We have done {max} steps together. Ask me a question whenever you want to keep going.',
       stale: 'That item has moved or is gone from the page ({id}).',
       autoPrompt: 'The user is now on the page: {title} {url}. Continue with the next step.',
       explainPrompt: 'Explain this text from the page in simple words: "{text}"',
       months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
       // entry points (S16, S17)
-      fabLabel: 'Ask Tuntun (Alt + T)',
+      dockLabel: 'Ask Tuntun (Alt + T)',
       explainMenu: 'Explain with Tuntun',
       // errors (S20, S23-S25)
       noSpeech: "I didn't hear anything. Press Alt + T and try again.",
@@ -39,34 +64,42 @@
       setupMic: 'Set up microphone',
       networkError: "Can't reach Tuntun right now. Check your internet and try again.",
       genericError: 'Something went wrong. Please try again.',
+      accessError: "Add your access code in Tuntun's options.",
       tryAgain: 'Try again',
-      rateLimited: 'Too many questions at once. Please wait a minute.',
+      rateLimited: 'Too many questions at once. Please wait a moment.',
       retryIn: 'Try again in {n} seconds',
       noTab: 'Please open a government website (*.gov.my) in your browser first, and I will guide you.',
       notLoaded: 'I cannot see this page yet. Please reload it and ask me again. ({msg})',
       // popup (S18, S19)
       popVoice: 'Voice',
       popCaptions: 'Captions',
-      popBuddy: 'Buddy',
+      popBuddy: 'Side button',
       on: 'On',
       off: 'Off',
       langLabel: 'Language',
       langEn: 'English',
       langMs: 'Bahasa Melayu',
-      shortcutTip: 'Shortcut: Alt + T. Change it in chrome://extensions/shortcuts',
+      shortcutTip: 'Press Alt + T to talk. Hold Alt + T for more.',
+      shortcutChange: 'Change it in chrome://extensions/shortcuts',
       unsupported: 'Tuntun works on Malaysian government websites (.gov.my).',
       // setup tab (S21, S22)
       setupTitle: 'Let Tuntun hear you',
       setupBody: 'Tuntun listens only after you press Alt + T. Nothing is recorded otherwise.',
       setupAllow: 'Allow microphone',
-      setupReady: '✓ Ready. Open a .gov.my page and press Alt + T.',
+      setupReady: 'Ready. On a .gov.my page, press Alt + T, or use the Tuntun tab on the left edge.',
       setupTest: 'Test voice',
+      setupCodeOpen: 'Add access code',
+      setupCodeDone: 'Access code added',
       setupTestLine: 'Hello, I am Tuntun. I can help you with this website.',
       setupDenied: 'The microphone is blocked. You can still type your questions.',
-      setupDeniedSteps: 'Click the 🔒 icon left of the address, set Microphone to Allow, then press Try again.',
+      setupDeniedSteps: 'Click the [tune] icon left of the address, set Microphone to Allow, then press Try again.',
       ttsLang: 'en-US',
       // options page (testing: provider, proxy, models)
       optTitle: 'Tuntun - Settings',
+      optHeading: 'Settings',
+      optAccessHint: 'From the hackathon submission form.',
+      optNeedCode: 'Add your access code to start.',
+      optAdvanced: 'Advanced (developers)',
       optLanguage: 'Language',
       optWarn: 'Warning: an API key is stored as plain text in this extension\'s storage. Use a test key only. A real build needs a proxy (server) that holds the key.',
       optProvider: 'Provider',
@@ -74,6 +107,7 @@
       optProviderIlmu: 'openai-compatible (ILMU)',
       optBase: 'Base URL',
       optKey: 'API key',
+      optAccess: 'Access code',
       optChat: 'Chat model',
       optStt: 'STT model (/audio/transcriptions)',
       optTts: 'TTS model (/audio/speech)',
@@ -87,63 +121,104 @@
       failed: 'Failed: {msg}',
       modelsCount: '{n} models. Click one for {field}, or type in the field.',
       modelSet: '{field} = {id} (press Save)',
+      connCheck: 'Check connection',
+      connChecking: 'Checking...',
+      connNetwork: "Can't reach the Tuntun proxy. Check your internet, then try again.",
+      connAuth: 'Access code missing or wrong.',
+      connBusy: 'Busy right now. Try again in a minute.',
+      connError: 'ILMU or the proxy has a problem (HTTP {status}). Try again later.',
+      connOk: 'Connected to ILMU ({ms} ms).',
+      connOkModel: 'Connected to ILMU, chat model {model} ({ms} ms).',
+      connOpenOptions: 'Open settings',
     },
     ms: {
-      hint: 'Tekan {keys} untuk bertanya',
-      listening: 'Mendengar',
-      listeningSub: 'Berhenti bila anda diam · Esc untuk batal',
+      listening: 'sedang mendengar…',
+      stopSend: 'Berhenti dan hantar',
+      send: 'Hantar',
       typeInstead: 'Taip saja',
-      typePlaceholder: 'Taip soalan anda',
-      thinking: 'Sedang berfikir',
-      lookingPage: 'Melihat halaman ini',
-      lookingSources: 'Menyemak laman rasmi',
+      typePlaceholder: 'Tanya tentang halaman ini',
+      wordHearing: 'memahami suara anda…',
+      wordReading: 'membaca halaman…',
+      wordChecking: 'menyemak laman rasmi…',
+      wordAnswering: 'sedang menjawab…',
+      wordNewPage: 'halaman baharu, mencari langkah seterusnya…',
+      dockSpeak: 'Cakap',
+      dockType: 'Taip',
+      menuSpeak: 'Cakap',
+      menuType: 'Taip',
+      menuNext: 'Apa seterusnya?',
+      menuExplain: 'Terangkan halaman ini',
+      menuHint: 'Lepaskan untuk pilih · Esc untuk batal',
+      askNext: 'Apakah langkah seterusnya di halaman ini?',
+      askExplain: 'Terangkan halaman ini dengan mudah.',
       notFound: 'Saya tidak jumpa maklumat itu di laman rasmi.',
       helpLink: 'Pautan ini untuk bantuan {agency}.',
       cardHelp: 'Ini bantuan {agency}.',
-      newPage: 'Halaman baharu. Mencari langkah seterusnya',
       voiceUnavailable: '🔇 Suara tidak tersedia',
       sourceLine: 'Sumber: {name} · {date}',
       thisPage: 'Halaman ini',
       close: 'Tutup',
       stepOf: 'Langkah {n} daripada {total}',
       showAll: 'Tunjuk semua {n}',
+      scrollMore: 'Tatal untuk lagi',
+      cardBring: 'Apa perlu dibawa',
+      cardSteps: 'Langkah-langkah',
+      cardFee: 'Bayaran',
+      cardDeadline: 'Tarikh akhir',
+      cardDetails: 'Butiran',
+      cardHelpKind: 'Bantuan',
+      cardHelpTitle: 'Bantuan {agency}',
+      cardFor: 'Untuk {task} anda',
+      doneOf: '{n} daripada {total} selesai',
+      miniOf: '{n} daripada {total}',
+      shrink: 'Kecilkan',
+      reopen: 'Buka senarai semak',
+      openOfficial: 'Buka laman rasmi',
       autoCap: 'Kita dah buat {max} langkah bersama. Tanya saya bila-bila masa untuk teruskan.',
       stale: 'Item itu sudah berubah atau tiada di halaman ({id}).',
       autoPrompt: 'Pengguna kini di halaman: {title} {url}. Teruskan langkah seterusnya.',
       explainPrompt: 'Terangkan teks daripada halaman ini dengan bahasa mudah: "{text}"',
       months: 'Jan Feb Mac Apr Mei Jun Jul Ogo Sep Okt Nov Dis',
-      fabLabel: 'Tanya Tuntun (Alt + T)',
+      dockLabel: 'Tanya Tuntun (Alt + T)',
       explainMenu: 'Terangkan dengan Tuntun',
       noSpeech: 'Saya tidak dengar apa-apa. Tekan Alt + T dan cuba lagi.',
       micDenied: 'Tuntun tidak dapat guna mikrofon.',
       setupMic: 'Sediakan mikrofon',
       networkError: 'Tuntun tidak dapat dihubungi sekarang. Semak sambungan internet anda dan cuba lagi.',
       genericError: 'Ada masalah. Sila cuba lagi.',
+      accessError: 'Masukkan kod akses anda dalam tetapan Tuntun.',
       tryAgain: 'Cuba lagi',
-      rateLimited: 'Terlalu banyak soalan serentak. Sila tunggu seminit.',
+      rateLimited: 'Terlalu banyak soalan serentak. Sila tunggu sebentar.',
       retryIn: 'Cuba lagi dalam {n} saat',
       noTab: 'Sila buka laman web kerajaan (*.gov.my) dahulu, kemudian saya akan bantu anda.',
       notLoaded: 'Saya belum nampak halaman ini. Sila muat semula dan tanya saya sekali lagi. ({msg})',
       popVoice: 'Suara',
       popCaptions: 'Sari kata',
-      popBuddy: 'Teman',
+      popBuddy: 'Butang tepi',
       on: 'Hidup',
       off: 'Mati',
       langLabel: 'Bahasa',
       langEn: 'English',
       langMs: 'Bahasa Melayu',
-      shortcutTip: 'Pintasan: Alt + T. Tukar di chrome://extensions/shortcuts',
+      shortcutTip: 'Tekan Alt + T untuk bercakap. Tahan Alt + T untuk pilihan lain.',
+      shortcutChange: 'Tukar di chrome://extensions/shortcuts',
       unsupported: 'Tuntun berfungsi di laman web kerajaan Malaysia (.gov.my).',
       setupTitle: 'Benarkan Tuntun mendengar',
       setupBody: 'Tuntun hanya mendengar selepas anda tekan Alt + T. Selain itu, tiada apa-apa yang dirakam.',
       setupAllow: 'Benarkan mikrofon',
-      setupReady: '✓ Sudah sedia. Buka laman .gov.my dan tekan Alt + T.',
+      setupReady: 'Sudah sedia. Di laman .gov.my, tekan Alt + T, atau guna tab Tuntun di tepi kiri.',
       setupTest: 'Uji suara',
+      setupCodeOpen: 'Masukkan kod akses',
+      setupCodeDone: 'Kod akses dah ada',
       setupTestLine: 'Helo, saya Tuntun. Saya boleh bantu anda dengan laman web ini.',
       setupDenied: 'Mikrofon disekat. Anda masih boleh menaip soalan.',
-      setupDeniedSteps: 'Klik ikon 🔒 di kiri alamat, tetapkan Mikrofon kepada Benarkan, kemudian tekan Cuba lagi.',
+      setupDeniedSteps: 'Klik ikon [tune] di kiri alamat, tetapkan Mikrofon kepada Benarkan, kemudian tekan Cuba lagi.',
       ttsLang: 'ms-MY',
       optTitle: 'Tuntun - Tetapan',
+      optHeading: 'Tetapan',
+      optAccessHint: 'Ada dalam borang hantaran hackathon.',
+      optNeedCode: 'Masukkan kod akses dulu.',
+      optAdvanced: 'Lanjutan (pembangun)',
       optLanguage: 'Bahasa',
       optWarn: 'Amaran: kunci API disimpan sebagai teks biasa dalam storan sambungan ini. Gunakan kunci ujian sahaja. Binaan sebenar perlu proksi (pelayan) yang memegang kunci.',
       optProvider: 'Penyedia (provider)',
@@ -151,6 +226,7 @@
       optProviderIlmu: 'openai-compatible (ILMU)',
       optBase: 'Base URL',
       optKey: 'Kunci API',
+      optAccess: 'Kod akses',
       optChat: 'Model sembang',
       optStt: 'Model STT (/audio/transcriptions)',
       optTts: 'Model TTS (/audio/speech)',
@@ -164,6 +240,15 @@
       failed: 'Gagal: {msg}',
       modelsCount: '{n} model. Klik satu untuk {field}, atau taip dalam medan.',
       modelSet: '{field} = {id} (tekan Simpan)',
+      connCheck: 'Semak sambungan',
+      connChecking: 'Tengah semak...',
+      connNetwork: 'Tak dapat sampai ke proksi Tuntun. Semak internet, lepas tu cuba lagi.',
+      connAuth: 'Kod akses hilang atau salah.',
+      connBusy: 'Sibuk sekarang. Cuba lagi dalam seminit.',
+      connError: 'ILMU atau proksi ada masalah (HTTP {status}). Cuba lagi nanti.',
+      connOk: 'Dah sambung ke ILMU ({ms} ms).',
+      connOkModel: 'Dah sambung ke ILMU, model chat {model} ({ms} ms).',
+      connOpenOptions: 'Buka tetapan',
     },
   };
 
@@ -186,6 +271,20 @@
   }
   // Calls cb(lang) whenever the setting changes, so open pages update without a reload.
   const onLang = (cb) => chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.lang) cb(norm(ch.lang.newValue)); });
+  // Text with "[tune]" drawn as Chrome's "tune" icon (two sliders) left of the address bar. It replaced the padlock in Chrome 117
+  // (https://blog.chromium.org/2023/05/an-update-on-lock-icon.html), so no padlock emoji.
+  function withTune(doc, text) {
+    const out = doc.createDocumentFragment(), parts = String(text).split('[tune]');
+    parts.forEach((p, i) => {
+      if (i) {
+        const s = doc.createElement('span'); s.className = 'tune'; s.setAttribute('aria-hidden', 'true');
+        s.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h8M17 8h4M3 16h4M13 16h8"/><circle cx="14" cy="8" r="2.5"/><circle cx="10" cy="16" r="2.5"/></svg>';
+        out.append(s);
+      }
+      if (p) out.append(p);
+    });
+    return out;
+  }
   // Text with every "Alt + T" drawn as keys (<kbd>Alt</kbd> + <kbd>T</kbd>), the way S01 teaches them. textContent stays the same.
   function withKeys(doc, text) {
     const out = doc.createDocumentFragment(), parts = String(text).split(/(Alt \+ T)/);
@@ -199,12 +298,17 @@
   // Fill every [data-i18n] (text), [data-i18n-ph] (placeholder), [data-i18n-title] (title) in a document.
   function apply(doc, lang) {
     doc.documentElement.lang = lang;
-    for (const el of doc.querySelectorAll('[data-i18n]')) { const s = t(lang, el.dataset.i18n); if (el.hasAttribute('data-i18n-keys')) el.replaceChildren(withKeys(doc, s)); else el.textContent = s; }
+    for (const el of doc.querySelectorAll('[data-i18n]')) {
+      const s = t(lang, el.dataset.i18n);
+      if (el.hasAttribute('data-i18n-keys')) el.replaceChildren(withKeys(doc, s));
+      else if (el.hasAttribute('data-i18n-tune')) el.replaceChildren(withTune(doc, s));
+      else el.textContent = s;
+    }
     for (const el of doc.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(lang, el.dataset.i18nPh);
     for (const el of doc.querySelectorAll('[data-i18n-title]')) el.title = t(lang, el.dataset.i18nTitle);
     for (const el of doc.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(lang, el.dataset.i18nAria));
     const ti = doc.querySelector('title[data-i18n]'); if (ti) doc.title = t(lang, ti.dataset.i18n);
   }
 
-  globalThis.TT_I18N = { STR, DEFAULT_LANG, norm, t, getLang, onLang, apply, getPrefs, fmtDate, withKeys };
+  globalThis.TT_I18N = { STR, DEFAULT_LANG, norm, t, getLang, onLang, apply, getPrefs, fmtDate, withKeys, withTune };
 })();

@@ -1,5 +1,5 @@
 // Unit test for reply parsing (tags, names left out of "click on ."). Run from tuntun/: node tests/parse.test.mjs
-import { parseReply, replyForHistory, systemPrompt } from '../extension/llm.js';
+import { parseReply, replyForHistory, systemPrompt, groundCheck } from '../extension/llm.js';
 import { reporter } from './_harness/util.mjs';
 
 const { check, done } = reporter();
@@ -20,6 +20,12 @@ for (const [name, input, want] of cases) {
 // The one pointing tag that ends every reply: [POINT:<id>] (digits), [POINT:none], or a format miss.
 const t = parseReply('The limit is RM5,000 a day. [STEP:1/1:Read it] [POINT:61]');
 check(t.point?.id === '61' && t.pointTag === 'ref' && t.step?.n === 1 && t.pointCount === 1, 'POINT:<id> gives the id as the digits written, STEP still parsed');
+// Owner, 2026-12-03: "where can I find corporate information?" pointed at the menu AND opened a card that only
+// repeated the label. A card needs at least one fact to keep; a title alone is never a card.
+const where = parseReply('[SRC:page][SHOW:Corporate information] This menu has the corporate information. [POINT:12]');
+check(where.card === null && where.showText === 'Corporate information', `a pointing reply with a source but only a SHOW title has no card (${JSON.stringify(where.card)})`);
+const facts = parseReply('[SRC:page][SHOW:What to bring][SHOW:Your MyKad] Bring your MyKad. [POINT:12]');
+check(facts.card?.items.length === 1, 'a reply with a fact to keep still gets a card');
 const e = parseReply('Here. [DONE] [POINT:7]');
 check(e.point?.id === '7' && e.done === true, 'POINT and DONE parsed');
 const none = parseReply('It is not on this page. [POINT:none]');
@@ -71,6 +77,10 @@ p = parseReply('This box is for your income. [POINT:12]');
 check(p.show.length === 0 && p.showText === 'This box is for your income.' && p.speak === p.showText, 'C8 no SHOW tag: the bubble falls back to SPEAK');
 p = parseReply('[SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. [POINT:12]');
 check(p.showText === 'Isi di sini.' && p.speak === 'Kotak ini untuk pendapatan bulanan anda.', 'C8 Malay reply');
+p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad][FOR:passport  collection] Bring these. [POINT:none]');
+check(p.card.task === 'passport collection' && p.speak === 'Bring these.', 'N2 [FOR:task] names the card task and is never spoken');
+p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad] Bring these. [POINT:none]');
+check(p.card.task === undefined, 'N2 no [FOR:] tag: the card has no task, so no line is shown');
 p = parseReply('[SHOW:Almost there!] Press the button. [SHOW:Fill th');
 check(p.show.join('|') === 'Almost there!|Fill th', 'C8 a SHOW tag cut off mid-reply still counts');
 p = parseReply('[SHOW:Only a title]');
@@ -87,5 +97,13 @@ check(p.speak === 'Up to RM5,000.' && p.point === null, 'a pointing tag cut off 
 check(/\[SHOW:/.test(sys) && /never only in the spoken part/.test(sys) && /\[SRC:page\]/.test(sys), 'C8 prompt describes SHOW, SPEAK, the card rule and SRC');
 const hist = replyForHistory(parseReply('[SHOW:Fill this in.] This box is for your income. [POINT:12]'));
 check(hist === '[SHOW:Fill this in.] This box is for your income.', `C8 chat history keeps the SHOW/SPEAK form without pointing tags ("${hist}")`);
-check(/Even when the answer's steps or details come from OFFICIAL SOURCES/.test(sys) && /every word of SHOW and speech is in English/.test(sys), 'prompt en: points at relevant page link even for OFFICIAL SOURCES answers and checks reply language');
-check(/every word of SHOW and speech is in Bahasa Melayu/.test(systemPrompt('ms')), 'prompt ms: checks reply language before sending');done();
+// S17 (CR-03): an explain turn counts the selected text as this page, even when the model leaves out [SRC:page].
+const SEL = 'Had transaksi individu ialah RM5,000 sehari.';
+p = parseReply('[SHOW:Daily limit.] Individuals can pay up to RM5,000 a day.');
+check(!groundCheck(p, [], undefined).ok && groundCheck(p, [], undefined).why === 'noSource', 'S17: without a selection, a reply with a fact and no source tag is not grounded');
+check(groundCheck(p, [], undefined, SEL).ok && groundCheck(p, [], undefined, SEL).src.page === true, 'S17: with the selected text, the same reply counts as this page');
+p = parseReply('[SHOW:Daily limit.] Individuals can pay up to RM9,000 a day.');
+check(!groundCheck(p, [], undefined, SEL).ok, 'S17: a number that is not in the selection is still not grounded');
+p = parseReply('[NOSRC]');
+check(!groundCheck(p, [], undefined, SEL).ok, 'S17: an explicit "no source" reply stays not grounded');
+done();

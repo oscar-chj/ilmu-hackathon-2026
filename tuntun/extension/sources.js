@@ -21,41 +21,14 @@ export function allowedFetch(href, pageUrl) {
 
 const STOP = new Set(('the and for you your how what when where which who with from that this are can does did not any have has will would about into over need want please tell show give get '
   + 'yang dan untuk dengan dari ini itu boleh nak macam mana apa bila bagaimana adakah saya anda kita tak tidak ada pada ke di satu').split(' '));
-const SHORT_OK = new Set(['ic', 'be', 'ea', 'ep']);
-const words = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').split(' ')
-  .filter((w) => (w.length >= 3 || SHORT_OK.has(w)) && !STOP.has(w));
+const words = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
 const SKIP_LINK = /\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|jpe?g|png|gif|svg|mp[34]|csv)(?:[?#]|$)|log-?(?:in|out)|sign-?(?:in|out)|logout|keluar|daftar-masuk/i;
-const SYN_GROUPS = [
-  ['fee', 'fees', 'bayaran', 'yuran', 'kadar', 'charge', 'cost', 'harga'],
-  ['deadline', 'deadlines', 'due', 'tarikh', 'akhir', 'tamat'],
-  ['late', 'lewat', 'lambat', 'penalty', 'penalties', 'penalti', 'denda', 'kenaikan'],
-  ['appeal', 'rayuan'],
-  ['hours', 'operating', 'waktu', 'operasi', 'masa'],
-  ['branch', 'branches', 'office', 'offices', 'cawangan', 'pejabat', 'lokasi', 'address', 'alamat'],
-  ['contact', 'hubungi', 'help', 'helpdesk', 'bantuan', 'meja', 'enquiry', 'enquiries', 'pertanyaan'],
-  ['faq', 'soalan', 'lazim'],
-  ['document', 'documents', 'dokumen', 'syarat'],
-  ['passport', 'pasport'],
-  ['lost', 'loss', 'hilang', 'kehilangan'],
-  ['replace', 'replacement', 'ganti', 'gantian', 'penggantian'],
-  ['tax', 'cukai', 'income', 'pendapatan', 'declaration', 'declare', 'lapor'],
-  ['relief', 'pelepasan', 'medical', 'perubatan'],
-  ['refund', 'balik', 'lebihan'],
-  ['register', 'registration', 'daftar', 'pendaftaran'],
-  ['counter', 'kaunter'],
-  ['child', 'children', 'kanak', 'anak'],
-  ['ic', 'mykad', 'identity', 'pengenalan'],
-  ['form', 'borang'],
-];
-const SYN = new Map();
-for (const g of SYN_GROUPS) for (const w of g) SYN.set(w, [...(SYN.get(w) || []), ...g.filter((x) => x !== w)]);
 
-// The links worth fetching for this question: same host, not the current page, scored by the question's words (and bilingual
-// EN/MS synonyms) found in the link text and path. Score 0 is dropped, so a question that matches no link fetches nothing.
+// The links worth fetching for this question: same host, not the current page, scored by the question's words found in the link text
+// and path. Score 0 is dropped, so a question that matches no link fetches nothing. Returns [{ url, text }].
 export function rankLinks(links, question, pageUrl, max = MAX_LINKED) {
   const q = new Set(words(question));
   if (!q.size) return [];
-  const qSyn = new Set([...q].flatMap((w) => SYN.get(w) || []));
   const here = (() => { try { const u = new URL(pageUrl); u.hash = ''; return u.href; } catch { return ''; } })();
   const seen = new Set(), scored = [];
   for (const l of Array.isArray(links) ? links.slice(0, 400) : []) {
@@ -67,9 +40,7 @@ export function rankLinks(links, question, pageUrl, max = MAX_LINKED) {
     if (redact(u.search) !== u.search) continue; // a query with personal data in it is never fetched
     seen.add(u.href);
     const hay = new Set(words(`${String(l.text || '').slice(0, 120)} ${decodeURIComponent(u.pathname)}`));
-    let score = 0;
-    for (const w of q) if (hay.has(w)) score += 2;
-    for (const w of qSyn) if (!q.has(w) && hay.has(w)) score += 1;
+    const score = [...q].filter((w) => hay.has(w)).length;
     if (score) scored.push({ url: u.href, text: String(l.text || '').slice(0, 80), score });
   }
   return scored.sort((a, b) => b.score - a.score).slice(0, max);
@@ -83,14 +54,13 @@ const decode = (s) => s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (m, d, 
 });
 
 // A service worker has no DOMParser, so this strips tags by pattern. Menus, footers, scripts and styles go; line breaks stay at
-// block boundaries and table cells keep " | ". Output: { title, lang, text } with the text redacted and capped.
+// block boundaries. Output: { title, lang, text } with the text redacted and capped.
 export function htmlToText(html, cap = PAGE_CHARS) {
   const src = String(html);
   const title = decode((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(src)?.[1] || '').replace(/\s+/g, ' ').trim()).slice(0, 120);
   const lang = (/<html[^>]*\blang=["']?([a-z]{2})/i.exec(src)?.[1] || '').toLowerCase();
   let body = src.replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style|noscript|template|svg|nav|footer|aside|select|textarea)\b[\s\S]*?<\/\1\s*>/gi, ' ')
-    .replace(/<\/(?:td|th)\s*>\s*<(?:td|th)\b[^>]*>/gi, ' | ')
+    .replace(/<(script|style|noscript|template|svg|nav|footer|select|textarea)\b[\s\S]*?<\/\1\s*>/gi, ' ')
     .replace(/<\/(?:p|div|li|tr|h[1-6]|section|article|table|ul|ol|dd|dt|blockquote|header)\s*>|<br\s*\/?>/gi, '\n')
     .replace(/<[^>]*>/g, ' ');
   body = decode(body);

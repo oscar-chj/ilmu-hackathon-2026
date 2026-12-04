@@ -70,6 +70,8 @@ try {
     await setLocal({ provider: 'mock', mockIndex: 0, mockChatLog: [], mockScript: replies, mockTtsLog: [], mockPackLog: [] });
     requests.length = 0;
     await sw.evaluate(() => chrome.storage.session.remove('guide'));
+    // The user's checklist stays on the page between answers; each ask here starts without one.
+    await portal.evaluate(() => document.getElementById('__tt_overlay')?.shadowRoot.querySelector('.card .ghost[aria-label="Close"]')?.click());
     await askTyped(portal, sw, origin, question);
     await until(async () => (await local('mockIndex')).mockIndex >= replies.length, 10000);
     return waitOverlay(portal, wait || ((o) => o.bubble?.kind === 'text' && o.bubble.text && (!pointed || o.ring)), 12000);
@@ -99,8 +101,8 @@ try {
   const reply2 = `[SRC:${DOC}|2001-01-01][SHOW:Documents][SHOW:MyKad][SHOW:Payslip][SHOW:EA form] You need three documents, and I put them on screen. [POINT:${panduan}]`;
   await setLocal({ mockPackDelayMs: 0 });
   const p = ask(['[NOSRC]', reply2], 'apakah dokumen borang BE');
-  o = await waitOverlay(portal, (x) => /Checking official pages/.test(x.bubble?.all || ''), 6000);
-  check(!!o, 'S07: "Checking official pages" shows while the linked page is fetched');
+  o = await waitOverlay(portal, (x) => /checking official pages…/.test(x.bubble?.all || ''), 6000);
+  check(!!o, 'S07: "checking official pages…" shows while the linked page is fetched');
   o = await p;
   calls = await chatLog();
   const fetched = requests.filter((r) => r.path === '/panduan-be.html');
@@ -126,7 +128,9 @@ try {
   check(calls.length === 1 && !requests.some((r) => r.path !== '/portal.html' && r.path !== '/favicon.ico' && r.path !== '/'), 'no link matches, so nothing is fetched and the model is asked once');
   check(o.bubble.text === `${NF} This link reaches LHDN (HASiL) help.` && !o.card, `S15: Tuntun says it couldn't find it and names the help link (${o.bubble?.text})`);
   const hl = await portal.evaluate(() => { const r = document.getElementById('help').getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
-  check(!!o.ring && Math.abs(o.ring.l - (hl.l - 6)) < 4 && Math.abs(o.ring.t - (hl.t - 6)) < 4 && Math.abs(o.ring.r - (hl.r + 6)) < 4, 'S15: the ring is on the page\'s own "Hubungi Kami" link');
+  await sleep(400); // the marks close in for 250 ms
+  const mk = (await overlay(portal)).marks;
+  check(!!mk && Math.abs(mk.l - (hl.l - 6)) < 4 && Math.abs(mk.t - (hl.t - 6)) < 4 && Math.abs(mk.r - (hl.r + 6)) < 4, 'S15: the corner marks are on the page\'s own "Hubungi Kami" link');
   check((await local('mockTtsLog')).mockTtsLog.at(-1) === `${NF} This link reaches LHDN (HASiL) help.`, 'S15: the same words are spoken');
 
   await setLocal({ lang: 'ms' });
@@ -143,12 +147,12 @@ try {
   // ---- S15 without a help link on the page: the agency's help page from the pack, as a link the user clicks ----
   tabId = await open('kosong.html');
   o = await ask(['[NOSRC]'], 'berapa denda lewat', { pointed: false, wait: (x) => x.bubble?.text && x.card });
-  check(o.bubble.text === `${NF} Here is LHDN (HASiL) help.` && o.card.title === 'LHDN (HASiL)' && o.card.items.length === 0, `S15: with no help link on the page the bubble says it and a card shows the agency (${o.card?.title})`);
-  await sleep(300); // the card slides in for 180 ms
-  const vh = await portal.evaluate(() => innerHeight), c2 = (await overlay(portal)).card;
-  check(Math.abs(c2.l - 24) <= 1 && Math.abs(c2.b - (vh - 24)) <= 1, `S15: with no ring the card docks bottom-left, 24 px from the edges (left ${Math.round(c2.l)}, bottom gap ${Math.round(vh - c2.b)})`);
-  const cardLink = await portal.evaluate(() => { const a = document.getElementById('__tt_overlay').shadowRoot.querySelector('.card .help a'); return { text: a?.textContent, href: a?.href }; });
-  check(cardLink.text === 'HASiL Helpdesk' && cardLink.href === PACK.tasks[0].helpUrl, `S15: the card links to the agency help page, opened only by a click (${cardLink.href})`);
+  check(o.bubble.text === `${NF} Here is LHDN (HASiL) help.` && o.card.title === 'LHDN (HASiL) help' && o.card.eyebrow === 'Help' && o.card.src === 'Source: LHDN (HASiL)' && o.card.items.length === 0, `S15: with no help link on the page the bubble says it and a card shows the agency help, its kind and its source (${o.card?.title}; ${o.card?.eyebrow}; ${o.card?.src})`);
+  await sleep(300); // the card slides in for 200 ms
+  const [vw, vh] = await portal.evaluate(() => [innerWidth, innerHeight]), c2 = (await overlay(portal)).card;
+  check(Math.abs(c2.r - (vw - 24)) <= 1 && c2.t >= 24 && c2.b <= vh - 200, `S15: with no marks the card docks top-right, out of the bottom-right chat corner (right gap ${Math.round(vw - c2.r)}, top ${Math.round(c2.t)}, bottom gap ${Math.round(vh - c2.b)})`);
+  const cardLink = await portal.evaluate(() => { const a = document.getElementById('__tt_overlay').shadowRoot.querySelector('.card a.go'); return { text: a?.textContent.trim(), href: a?.href, target: a?.target }; });
+  check(cardLink.text === 'Open the official page' && cardLink.href === PACK.tasks[0].helpUrl && cardLink.target === '_blank', `S15: the card has an "Open the official page" button to the agency help page, opened only by a click (${cardLink.href})`);
   await setLocal({ mockPack: null });
   o = await ask(['[NOSRC]'], 'berapa denda lewat', { pointed: false });
   check(o.bubble.text === NF && !o.card, 'S15: with no help link and no pack there is only the sentence, and no invented link');
@@ -156,8 +160,8 @@ try {
   // ---- S07 also while the pack loads ----
   await setLocal({ mockPack: PACK, mockPackDelayMs: 700 });
   const q = ask(['[SRC:page][SHOW:Hello] Hello there.'], 'hello', { pointed: false });
-  o = await waitOverlay(portal, (x) => /Checking official pages/.test(x.bubble?.all || ''), 6000);
-  check(!!o, 'S07: "Checking official pages" shows while the knowledge pack loads');
+  o = await waitOverlay(portal, (x) => /checking official pages…/.test(x.bubble?.all || ''), 6000);
+  check(!!o, 'S07: "checking official pages…" shows while the knowledge pack loads');
   await q;
   await setLocal({ mockPackDelayMs: 0 });
   info(`requests seen by the fixture server: ${requests.length}`);
