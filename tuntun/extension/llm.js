@@ -414,7 +414,7 @@ export async function listModels() {
 
 // Check connection (popup and options): one GET /models through the proxy, which tests the proxy, the access code, the key and ILMU
 // at once. Returns the i18n key of the status line and its values. PINNED_CHAT is the proxy's CHAT_MODEL (proxy/wrangler.toml).
-const PINNED_CHAT = 'ilmu-v3.1';
+const PINNED_CHAT = 'ilmu-glm-5.3-flash';
 export async function checkConnection() {
   const c = await cfg();
   const t0 = performance.now();
