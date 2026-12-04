@@ -20,6 +20,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .access { margin-bottom: var(--tt-space-6); padding: var(--tt-space-5); border: 1px solid var(--tt-gray-500); border-radius: var(--tt-radius-card); background: var(--tt-white); box-shadow: var(--tt-shadow-card); }
 .access input { min-height: 48px; font-size: var(--tt-text-md); }
 .conn { min-height: 1.45em; margin: var(--tt-space-3) 0 0; color: var(--tt-muted); }
+.save-state { align-self: center; color: var(--tt-muted); }
 
 .prefs { margin-bottom: var(--tt-space-6); }
 .prefs .field { margin-bottom: var(--tt-space-4); }

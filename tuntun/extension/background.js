@@ -1,7 +1,7 @@
 // Tuntun service worker: Alt+T, recording through the offscreen document, guide turns, reply speech, session memory,
 // the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
 // recording and playback ported from p7-onpage-voice/extension/background.js.
-import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence } from './llm.js';
+import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED, replyLang } from './llm.js';
 import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
 import './i18n.js';
 import './redact.js';
@@ -114,8 +114,7 @@ const assets = () => (assetsP ??= (async () => {
   return { css, fonts };
 })().catch((e) => { assetsP = null; throw e; }));
 
-// Voice speed (options page, voiceSpeed): the playback rate of reply audio. fast = 1 is the speed the voice was recorded at.
-const SPEED = { slow: 0.75, normal: 0.9, fast: 1 };
+// Voice speed (options page, voiceSpeed) is SPEED in llm.js.
 const speedRate = async () => SPEED[(await chrome.storage.local.get({ voiceSpeed: 'fast' })).voiceSpeed] ?? 1;
 
 async function speakReply(text, turnId, tabId, lang) {
@@ -140,6 +139,7 @@ function audioFailed(turnId, tabId) {
 // the rest. The offscreen document plays both as raw PCM, back to back. Without a speech stream (the mock provider) or when it fails
 // before anything was heard, finish() falls back to speakReply(): the whole text as one MP3 request. A part that fails after
 // the voice has started is dropped: the card and the bubble hold everything the user must act on (C8), the voice only adds to it.
+// Below the Fast speed no stream starts at all: Web Audio changes pitch with speed, so the reply waits and plays as one MP3 (speakReply).
 const speeches = new Map(); // turnId -> speech object; the last few
 function makeSpeech(turnId, tabId, lang, selText = null) {
   const st = { turnId, tabId, first: '', parts: 0, played: false, failed: false, noStream: false, fellBack: false, full: null, dead: false, q: Promise.resolve() };
@@ -153,6 +153,7 @@ function makeSpeech(turnId, tabId, lang, selText = null) {
   };
   st.send = (text) => (st.q = st.q.then(async () => {
     if (st.dead || st.noStream || st.failed) return;
+    if ((await speedRate()) !== 1) { st.noStream = true; return; } // below Fast, Web Audio would change the pitch: the reply waits for one MP3
     const req = await speechStreamRequest(text);
     if (!req) { st.noStream = true; return; }
     lat(turnId, 'ttsRequest');
@@ -244,7 +245,7 @@ function voiceTurn(tabId, m) {
     const text = await transcribe(b64ToBlob(m.base64, m.mime), { onTiming: upTo(turnId) });
     lat(turnId, 'transcript');
     if (!text?.trim()) return void (await toTab(tabId, 'tt:error', { kind: 'nospeech' }));
-    await toTab(tabId, 'tt:status', { kind: 'thinking', transcript: text });
+    await toTab(tabId, 'tt:status', { kind: 'thinking' });
     await remember({ question: text, tabId });
     return turn({ question: text, tabId, turnId });
   }));
@@ -282,6 +283,7 @@ async function getPackFor(host, onFetch) {
 // question = user's words; sel = explain the selected text (ring on it).
 async function turn({ question, tabId, turnId, sel = false }) {
   const lang = await getLang();
+  const reply = await replyLang(); // the reply text, the reply voice (replyLang, popup); the menu language `lang` stays for the UI strings
   const prefs = await getPrefs();
   const tab = tabId != null ? await chrome.tabs.get(tabId) : await pickTab();
   const host = hostOfUrl(tab.url);
@@ -296,14 +298,14 @@ async function turn({ question, tabId, turnId, sel = false }) {
   s.tabId = tab.id;
   const url = cleanUrl(map.url), title = map.title;
   const text = question;
-  if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking', transcript: question });
+  if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking' });
   const selText = sel ? question : null; // an explain turn: the selected text is part of the question, and counts as this page
   const history = s.turns.filter((t) => t.role === 'user' || t.role === 'assistant').slice(-HISTORY)
     .map((t) => ({ role: t.role, content: t.role === 'assistant' ? t.raw ?? t.text : t.text }));
   s.turns.push({ role: 'user', text, url, title, ts: Date.now() }); // never the page map
   await setS(s);
   const messagesFor = (sources) => [
-    { role: 'system', content: systemPrompt(lang) }, ...history,
+    { role: 'system', content: systemPrompt(reply) }, ...history,
     { role: 'user', content: `PAGE: ${title} ${url}\nPAGE MAP:\n${map.text}\n\n${sourcesBlock(sources)}\n\n${text}` },
   ];
 
@@ -311,7 +313,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
   const packSrc = packSources(pk);
   let sources = packSrc, p = null, speaker = null, grounded = null;
   for (let pass = 1; pass <= 2; pass++) {
-    speaker = prefs.voice ? makeSpeech(turnId, tab.id, lang, selText) : null;
+    speaker = prefs.voice ? makeSpeech(turnId, tab.id, reply, selText) : null;
     const live = livePartial(tab.id, turnId, prefs, selText);
     let answering = false; // the first answer text of this pass switches the word from thinking to answering
     sayWord(tab.id, 'thinking', 'chat-request');
@@ -350,6 +352,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
     const used = grounded.src.url ? sources.find((x) => x.url === grounded.src.url) : null;
     shownSrc = used?.title ? { ...grounded.src, title: shortTitle(used.title) } : grounded.src;
   }
+  if (p.backstops) console.info('[tuntun] view backstop: highlight forced to card (' + p.backstopKinds.join(', ') + ')');
   if (p.card && shownSrc) p.card.src = shownSrc;
 
   // Voice leads (C2): the voice is already on its way (it starts with the first sentence); this sends the rest of the reply.
@@ -362,7 +365,7 @@ async function turn({ question, tabId, turnId, sel = false }) {
   if (p.done) s.done = true;
   await setS(s);
   // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card. With no card, src is the source line the bubble ends with.
-  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, step: p.step, src: p.card ? null : shownSrc };
+  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, src: p.card ? null : shownSrc };
   let pointed = null;
   if (!sel && p.point) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
@@ -380,7 +383,7 @@ function livePartial(tabId, turnId, prefs, selText = null) {
   let last = '', at = 0;
   return (soFar, sources) => {
     const p = parseReply(soFar.replace(/\[[^\]]*$/, ''));
-    if (!p.spoken || p.spoken === last || Date.now() - at < 80 || !groundCheck(p, sources, undefined, selText).ok) return;
+    if (!p.spoken || p.spoken === last || p.view !== 'label' || Date.now() - at < 80 || !groundCheck(p, sources, undefined, selText).ok) return;
     last = p.spoken; at = Date.now();
     partialQ = partialQ.then(() => toTab(tabId, 'tt:partial', { turnId, text: p.spoken }));
   };
@@ -406,7 +409,7 @@ async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel
   if (!s) return { reset: true };
   s.turns.push({ role: 'assistant', text: spoken, raw: spoken, turnId, url, title, ts: Date.now() });
   await setS(s);
-  const present = { turnId, voice: prefs.voice, showText: spoken, speak: spoken, step: null,
+  const present = { turnId, voice: prefs.voice, view: 'label', showText: spoken, speak: spoken, step: null,
     card: !help && hp ? { title: tr(lang, 'cardHelpTitle', { agency: hp.agency }), items: [], src: { page: false, title: hp.agency, date: '' }, link: { label: hp.label, url: hp.url } } : null };
   let pointed = null;
   if (help && !sel) {

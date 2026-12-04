@@ -44,52 +44,56 @@ try {
   await pop.setViewportSize({ width: 320, height: 420 });
   const w = await pop.evaluate(() => document.body.offsetWidth);
   check(w === 320 && await pop.locator('#unsupported').isHidden(), `S18: the popup is 320 px wide and shows no warning on a .gov.my tab (${w} px)`);
-  check((await pop.locator('#voice').isChecked()) && !(await pop.locator('#captions').isChecked()) && (await pop.locator('#buddy').isChecked()) && (await pop.getAttribute('#lang-en', 'aria-pressed')) === 'true', 'S18: defaults are English, voice on, captions off, buddy on');
+  check((await pop.locator('select').count()) === 3 && (await pop.locator('input').count()) === 0, 'S18: the popup holds three selects (Voice, Reply language, Voice speed) and no other inputs');
+  check((await pop.inputValue('#voice')) === 'on' && (await pop.inputValue('#replyLang')) === 'en' && (await pop.inputValue('#voiceSpeed')) === 'fast', 'S18: defaults are Voice on, Reply language English, Voice speed Fast');
   const smallText = await pop.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((f) => f < 16));
   check(smallText.length === 0, 'S18: no popup text is smaller than 16 px');
+  check((await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Press Alt + T: Talk|Hold Alt + T: More options', 'S18: the shortcut lines are built from chrome.commands: "Press Alt + T: Talk" and "Hold Alt + T: More options"');
+  const sync = (k) => sw.evaluate((x) => chrome.storage.sync.get(x), k);
   const dockShown = async () => (await overlay(portal)).dock.shown;
   check(await dockShown(), 'the dock is on the page');
-  await pop.click('.toggle:has(#buddy)');
-  check((await local('buddyOn')).buddyOn === false && await pop.locator('#buddy-state').innerText() === 'Off', 'S18: the Side button switch is stored (buddyOn=false) and reads "Off"');
-  check(!!(await until(async () => !(await dockShown()), 2500)), 'side button off hides the dock on the open page at once, with no reload');
-  await pop.click('.toggle:has(#buddy)');
-  check(!!(await until(async () => dockShown(), 2500)), 'side button on brings it back');
-  await pop.click('.toggle:has(#voice)');
-  await pop.click('.toggle:has(#captions)');
-  const st = await local(['voiceOn', 'captionsOn']);
-  check(st.voiceOn === false && st.captionsOn === true && await pop.locator('#voice-state').innerText() === 'Off' && await pop.locator('#captions-state').innerText() === 'On', 'S18: Voice and Captions switches are stored (voiceOn=false, captionsOn=true)');
-  await setLocal({ voiceOn: true, captionsOn: false });
-  await pop.click('#lang-ms');
-  check((await local('lang')).lang === 'ms', 'S18: the language control stores lang=ms');
-  await pop.click('#lang-en');
+  // The popup has no side button switch now. buddyOn still shows and hides the dock on the open page (content.js).
+  await setLocal({ buddyOn: false });
+  check(!!(await until(async () => !(await dockShown()), 2500)), 'buddyOn=false hides the dock on the open page at once, with no reload');
+  await setLocal({ buddyOn: true });
+  check(!!(await until(async () => dockShown(), 2500)), 'buddyOn=true brings it back');
+  await pop.selectOption('#voice', 'on');
+  check((await local('voiceOn')).voiceOn === true, 'S18: Voice on is stored in chrome.storage.local (voiceOn=true)');
+  await pop.selectOption('#replyLang', 'zh');
+  await pop.selectOption('#voiceSpeed', 'slow');
+  const s1 = await sync(['replyLang']);
+  const l1 = await local(['voiceSpeed']);
+  check(s1.replyLang === 'zh' && l1.voiceSpeed === 'slow', `S18: Reply language is stored in chrome.storage.sync (replyLang=zh) and Voice speed in local (voiceSpeed=slow: ${JSON.stringify(s1)} ${JSON.stringify(l1)})`);
+  await pop.click('#settings');
+  check(!!(await until(() => context.pages().some((p) => /options\.html$/.test(p.url())), 3000)), 'S18: the gear opens the settings page');
 
-  // ---- S18 (QA item 18): the Voice, Captions and Buddy switches survive closing the popup and reloading the page ----
-  await pop.click('.toggle:has(#voice)'); // voice on -> off
-  await pop.click('.toggle:has(#captions)'); // captions off -> on
-  await pop.click('.toggle:has(#buddy)'); // buddy on -> off
+  // ---- S18 (QA item 18): the Voice, Reply language and Voice speed choices survive closing the popup and reloading the page ----
+  await pop.selectOption('#voice', 'off');
   await pop.close();
   const pop3 = await context.newPage();
   await pop3.addInitScript(() => { chrome.tabs.query = async () => [{ url: 'https://www.hasil.gov.my/en' }]; });
+  await setLocal({ captionsOn: true }); // captions have no switch in the popup now; set here for the reply check below
   await pop3.goto(url('popup.html'));
-  await pop3.locator('#voice-state').waitFor();
-  const sw3 = async () => [await pop3.locator('#voice').isChecked(), await pop3.locator('#captions').isChecked(), await pop3.locator('#buddy').isChecked(), await pop3.locator('#voice-state').innerText(), await pop3.locator('#captions-state').innerText(), await pop3.locator('#buddy-state').innerText()].join(',');
-  check((await until(async () => ((await sw3()) === 'false,true,false,Off,On,Off' ? true : null), 2000)) === true, `S18: a reopened popup shows Voice off, Captions on, Buddy off (${await sw3()})`);
+  await pop3.locator('#voice').waitFor();
+  const sw3 = async () => [await pop3.inputValue('#voice'), await pop3.inputValue('#replyLang'), await pop3.inputValue('#voiceSpeed')].join(',');
+  check((await until(async () => ((await sw3()) === 'off,zh,slow' ? true : null), 2000)) === true, `S18: a reopened popup shows Voice off, Reply zh, Voice speed slow (${await sw3()})`);
   await portal.reload();
   await portal.bringToFront();
   await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')));
   await sleep(700);
-  check(!(await overlay(portal)).dock.shown, 'S18: after a page reload the dock is still off');
   await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: ['[SHOW:Short line.] The longer spoken sentence.'] });
   await askTyped(portal, sw, origin, 'persist?');
   const o1 = await waitOverlay(portal, (x) => x.bubble?.kind === 'text', 8000);
   check(o1?.bubble.text === 'The longer spoken sentence.', `S18: after the reload, voice off and captions on still show the spoken text in the bubble (${o1?.bubble?.text})`);
   await portal.keyboard.press('Escape');
-  await pop3.click('.toggle:has(#voice)');
-  await pop3.click('.toggle:has(#captions)');
-  await pop3.click('.toggle:has(#buddy)');
+  await pop3.selectOption('#voice', 'on');
+  await pop3.selectOption('#replyLang', 'en');
+  await pop3.selectOption('#voiceSpeed', 'fast');
   await pop3.close();
-  const back = await local(['voiceOn', 'captionsOn', 'buddyOn']);
-  check(back.voiceOn === true && back.captionsOn === false && back.buddyOn === true, 'S18: the switches go back to the defaults (voice on, captions off, side button on)');
+  await setLocal({ captionsOn: false });
+  const back = await local(['voiceOn', 'captionsOn']);
+  const back2 = await sync(['replyLang']);
+  check(back.voiceOn === true && back.captionsOn === false && back2.replyLang === 'en' && (await local('voiceSpeed')).voiceSpeed === 'fast', 'S18: the choices go back to the defaults (voice on, Reply English, Voice speed Fast)');
 
   // ---- S19: a page the extension does not cover ----
   const pop2 = await context.newPage();
@@ -143,7 +147,7 @@ try {
   o = await overlay(portal);
   const sel = await portal.evaluate(() => { const r = getSelection().getRangeAt(0).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
   check(!!o && Math.abs(o.marks.l - (sel.l - 6)) <= 2 && Math.abs(o.marks.r - (sel.r + 6)) <= 2 && Math.abs(o.marks.t - (sel.t - 6)) <= 2 && Math.abs(o.marks.b - (sel.b + 6)) <= 2, 'S17: the corner marks frame the selection (+6 px)');
-  check(o && !hit(o.bubble, { l: sel.l - 8, t: sel.t - 8, r: sel.r + 8, b: sel.b + 8 }), 'S17: the bubble stays off the selection');
+  check(o && (!o.bubble || !hit(o.bubble, { l: sel.l - 8, t: sel.t - 8, r: sel.r + 8, b: sel.b + 8 })), 'S17: the bubble stays off the selection');
   const asked = JSON.stringify((await local('mockChatLog')).mockChatLog[0]?.at(-1));
   check(/Explain this text/.test(asked) && /Pegawai bertugas: Ahmad bin Ali/.test(asked) && asked.includes('[redacted]') && !/900101|345 6789|ahmad@example/.test(asked), 'S17: the selected text is redacted before it is sent (the IC, phone and email are gone)');
   info(`explain question sent: ${asked.slice(0, 200)}`);

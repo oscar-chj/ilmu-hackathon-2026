@@ -76,13 +76,12 @@
       setTimeout(() => ui.input.focus(), 0);
       onBar?.();
     }
-    // The thinking pill. With a transcript it shows what was heard. A pill that is already up keeps its word.
-    function thinking({ transcript = '' } = {}) {
+    // The thinking pill. Only the status word shows; the transcript of what was heard is not drawn. A pill that is already up keeps its word.
+    function thinking() {
       clearTimeout(fadeTimer);
       const wasUp = cur?.kind === 'thinking';
       if (!wasUp) { hideBubble(); hideBottom(); cur = { kind: 'thinking' }; wordKey = ''; clearTimeout(wordTimer); paintWord(); ui.pill.hidden = false; onBar?.(); }
-      if (transcript || !wasUp) ui.transcript.textContent = transcript ? `\u201c${transcript}\u201d` : '';
-      ui.transcript.hidden = !ui.transcript.textContent;
+      ui.transcript.hidden = true;
       if (wordPending && !wasUp) { const k = wordPending; wordPending = null; applyWord(k); }
     }
     // The pill's centre: where the buddy starts its flight. Without a pill, the middle of the top bar's spot (8 px margin + half of the 38 px bar).

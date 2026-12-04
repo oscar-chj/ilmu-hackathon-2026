@@ -26,10 +26,10 @@ const where = parseReply('[SRC:page][SHOW:Corporate information] This menu has t
 check(where.card === null && where.showText === 'Corporate information', `a pointing reply with a source but only a SHOW title has no card (${JSON.stringify(where.card)})`);
 const oneFact = parseReply('[SRC:page][SHOW:What to bring][SHOW:Your MyKad] Bring your MyKad. [POINT:12]');
 check(oneFact.card === null && oneFact.showText === 'What to bring', 'a title and one item make no card (the bubble shows the one fact)');
-const facts = parseReply('[SRC:page][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] Bring your MyKad and passport. [POINT:12]');
+const facts = parseReply('[SRC:page][VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] Bring your MyKad and passport. [POINT:12]');
 check(facts.card?.items.length === 2, 'a title and 2 items get a card');
-const withStep = parseReply('[SRC:page][SHOW:Your steps][SHOW:Open the menu] Start here. [STEP:1/2:Open the menu] [POINT:12]');
-check(withStep.card?.items.length === 1, 'a STEP tag gets a card, even with one item');
+const withStep = parseReply('[SRC:page][VIEW:highlight][SHOW:Your steps][SHOW:Open the menu] Start here. [STEP:1/2:Open the menu] [POINT:12]');
+check(withStep.card?.items.length === 1, 'a STEP tag on a highlight reply forces a card (backstop), even with one item');
 const e = parseReply('Here. [DONE] [POINT:7]');
 check(e.point?.id === '7' && e.done === true, 'POINT and DONE parsed');
 const none = parseReply('It is not on this page. [POINT:none]');
@@ -48,6 +48,7 @@ check(!/\[|\]/.test(parseReply('Hi [POINT:1] there [STEP:2/3:y] [DONE]').text), 
 
 check(/Reply in English/.test(systemPrompt('en')) && !/Reply in Bahasa/.test(systemPrompt('en')), 'prompt en: English');
 check(/Reply in Bahasa Melayu/.test(systemPrompt('ms')) && /mesra/.test(systemPrompt('ms')), 'prompt ms: Bahasa Melayu, friendly tone');
+check(/Reply in Simplified Chinese \(Mandarin\)/.test(systemPrompt('zh')) && /never switch language/.test(systemPrompt('zh')), 'prompt zh: Simplified Chinese (Mandarin), and the reply stays in that language');
 check(/warm and encouraging/.test(systemPrompt('en')) && /Never write "click on \."/.test(systemPrompt('en')), 'prompt asks for a friendly tone and for names to stay in the sentence');
 // ---- C1: wording. A spoken web address or a sentence ending on a preposition is cleaned up ----
 const c1 = [
@@ -81,18 +82,18 @@ p = parseReply('This box is for your income. [POINT:12]');
 check(p.show.length === 0 && p.showText === 'This box is for your income.' && p.speak === p.showText, 'C8 no SHOW tag: the bubble falls back to SPEAK');
 p = parseReply('[SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. [POINT:12]');
 check(p.showText === 'Isi di sini.' && p.speak === 'Kotak ini untuk pendapatan bulanan anda.', 'C8 Malay reply');
-p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport][FOR:passport  collection] Bring these. [POINT:none]');
+p = parseReply('[SRC:page][VIEW:card][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport][FOR:passport  collection] Bring these. [POINT:none]');
 check(p.card.task === 'passport collection' && p.speak === 'Bring these.', 'N2 [FOR:task] names the card task and is never spoken');
-p = parseReply('[SRC:page][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport] Bring these. [POINT:none]');
+p = parseReply('[SRC:page][VIEW:card][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport] Bring these. [POINT:none]');
 check(p.card.task === undefined, 'N2 no [FOR:] tag: the card has no task, so no line is shown');
 p = parseReply('[SHOW:Almost there!] Press the button. [SHOW:Fill th');
 check(p.show.join('|') === 'Almost there!|Fill th', 'C8 a SHOW tag cut off mid-reply still counts');
 p = parseReply('[SHOW:Only a title]');
 check(p.speak === 'Only a title' && p.showText === 'Only a title', 'C8 no spoken part: SPEAK falls back to SHOW');
-p = parseReply('[SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:https://www.imi.gov.my/passport|2025-11-20] You need two documents, and I put them on screen.');
+p = parseReply('[VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:https://www.imi.gov.my/passport|2025-11-20] You need two documents, and I put them on screen.');
 check(p.card && p.card.title === 'What to bring' && p.card.items.join('|') === 'Your MyKad|Your old passport' && p.card.src.url === 'https://www.imi.gov.my/passport' && p.card.src.date === '2025-11-20' && p.card.src.page === false, 'C8 several SHOW tags + SRC url|date make a card with its source');
 check(p.speak === 'You need two documents, and I put them on screen.' && !/\[|\]/.test(p.speak), 'C8 the card lines are not repeated in SPEAK and no tag text is left');
-p = parseReply('[SHOW:Limit][SHOW:RM5,000 a day][SHOW:Per day][SRC:page] It is on this page. [POINT:4]');
+p = parseReply('[VIEW:card][SHOW:Limit][SHOW:RM5,000 a day][SHOW:Per day][SRC:page] It is on this page. [POINT:4]');
 check(p.card?.src?.page === true && p.card.src.url === '' && p.point?.id === '4', 'C8 SRC:page marks the current page as the source');
 p = parseReply('Just words. [POINT:1]');
 check(p.card === null && p.src === null, 'C8 no SHOW and no SRC: no card');
@@ -110,7 +111,7 @@ check(/without "Step 1:" or "Langkah 1:"/.test(sys), 'prompt instructs against S
 check(/both SHOW and the spoken part are in English/.test(sys) && /both SHOW and the spoken part are in Bahasa Melayu/.test(systemPrompt('ms')), 'prompts remind that both SHOW and SPEAK stay in the reply language');
 const steps = parseReply('[SRC:page][SHOW:Step 1: Open MyTax][SHOW:Langkah 2. Fill form][SHOW:Step 2] Open MyTax. [POINT:5]');
 check(steps.show.join('|') === 'Open MyTax|Fill form|Step 2', `step prefixes with punctuation are stripped, bare Step 2 is kept ("${steps.show.join('|')}")`);
-const c8r = parseReply('[SRC:S1][SHOW:Replacement fee] Pay RM400 within 5 tahun with 10% penalty before 15th May.');
+const c8r = parseReply('[SRC:S1][VIEW:card][SHOW:Replacement fee] Pay RM400 within 5 tahun with 10% penalty before 15th May.');
 check(c8r.card && c8r.show.join('|') === 'Replacement fee|RM400|5 tahun|10%|15 May', `C8 repair appends missing tokens and creates card ("${c8r.show.join('|')}")`);
 const c8dup = parseReply('[SRC:page][SHOW:Fee][SHOW:RM5000 by 15 May] Pay RM5,000 by 15th May. RM5,000 is due.');
 check(c8dup.show.join('|') === 'Fee|RM5000 by 15 May', `C8 repair does not duplicate RM5000/15 May ("${c8dup.show.join('|')}")`);
@@ -123,4 +124,18 @@ p = parseReply('[SHOW:Daily limit.] Individuals can pay up to RM9,000 a day.');
 check(!groundCheck(p, [], undefined, SEL).ok, 'S17: a number that is not in the selection is still not grounded');
 p = parseReply('[NOSRC]');
 check(!groundCheck(p, [], undefined, SEL).ok, 'S17: an explicit "no source" reply stays not grounded');
+// ---- VIEW: the model's tag picks highlight, label or card. A highlight with an actionable fact is forced to a card (backstop). ----
+const vHi = parseReply('[SRC:page][VIEW:highlight][SHOW:Approved] Yes, it is approved. [POINT:14]');
+check(vHi.view === 'highlight' && vHi.card === null && vHi.backstops === 0 && vHi.point?.id === '14', 'VIEW highlight with no fact: no card, the marks alone');
+const vLa = parseReply('[SRC:page][VIEW:label][SHOW:Fill this in.] This box is for your income. [POINT:12]');
+check(vLa.view === 'label' && vLa.card === null && vLa.showText === 'Fill this in.', 'VIEW label: the first SHOW line is the bubble text, no card');
+const vCa = parseReply('[SRC:page][VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need both. [POINT:none]');
+check(vCa.view === 'card' && vCa.card?.title === 'What to bring' && vCa.card.items.join('|') === 'Your MyKad|Your old passport', 'VIEW card: every SHOW line is on the card');
+const vBad = parseReply('[SRC:page][VIEW:maybe][SHOW:Here.] Here it is. [POINT:3]');
+check(vBad.viewTag === null && vBad.view === 'label' && vBad.speak === 'Here it is.', 'VIEW an unknown tag counts as label, and is stripped');
+check(![vHi, vLa, vCa, vBad].some((x) => /VIEW|\[|\]/.test(x.speak + ' ' + x.show.join(' '))), 'VIEW the tag is stripped from the spoken and shown text');
+const vAmt = parseReply('[SRC:page][VIEW:highlight][SHOW:Daily limit.] Individuals can pay up to RM5,000 a day. [POINT:4]');
+check(vAmt.viewTag === 'highlight' && vAmt.view === 'card' && vAmt.backstops === 1 && vAmt.backstopKinds.join() === 'amount' && !!vAmt.card?.items.some((x) => /RM5,?000/.test(x)), `VIEW backstop: a highlight with an amount becomes a card (view ${vAmt.view}, kinds ${vAmt.backstopKinds})`);
+const vDoc = parseReply('[SRC:page][VIEW:highlight][SHOW:Bring these][SHOW:Your MyKad] Bring your MyKad. [POINT:none]');
+check(vDoc.view === 'card' && vDoc.backstopKinds.includes('document'), 'VIEW backstop: a document word in SHOW forces the card too');
 done();
