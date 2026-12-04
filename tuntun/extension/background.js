@@ -1,5 +1,5 @@
 // Tuntun service worker: Alt+T, recording through the offscreen document, guide turns, reply speech, session memory,
-// auto-continue after navigation, the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
+// the right-click menu. Guide turns adapted from p3-dom-grounded-guide/extension/background.js;
 // recording and playback ported from p7-onpage-voice/extension/background.js.
 import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence } from './llm.js';
 import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
@@ -10,7 +10,7 @@ const { redact } = globalThis.TT_REDACT;
 
 const HOSTS = [/^http:\/\/127\.0\.0\.1[:/]/, /^https:\/\/([a-z0-9-]+\.)*gov\.my\//i]; // = content_scripts matches
 const onHost = (u) => !!u && HOSTS.some((r) => r.test(u));
-const MAX_AUTO = 8, HISTORY = 10;
+const HISTORY = 10;
 
 // Memory: chrome.storage.session (in memory, survives worker restarts, cleared when the browser closes).
 const getS = async () => (await chrome.storage.session.get('guide')).guide || null;
@@ -21,7 +21,7 @@ const toTab = (tabId, type, extra) => chrome.tabs.sendMessage(tabId, { type, ...
 // The thinking pill's status words (docs/ux-spec.md S07). Each is sent when its pipeline event happens, never from a timer, and logged with
 // the event's name so a test can tell the words came from real events. The page reports back what it showed (tt:word).
 //   hearing = the speech-to-text request is sent, reading = the page map is being read, checking = a pack or linked page is really being fetched,
-//   answering = the chat request is sent, newpage = an automatic turn starts after navigation.
+//   thinking = the chat request is sent (the model is reasoning), answering = the first answer text arrived, newpage = an automatic turn starts after navigation.
 const wordLog = []; // { event, word, t } as sent, { kind: 'shown', word, t } as shown by the page
 const altLog = []; // one row per Alt+T or dock use, from the page: { path, result, ms, ... }
 const note = (log, row) => { log.push(row); if (log.length > 60) log.shift(); };
@@ -49,6 +49,7 @@ function serial(fn) { const p = queue.then(fn); queue = p.catch(() => {}); retur
 // Every turn has a turnId. Stages are stored as ms since the user finished asking (Space released, silence, Alt+T again, or Enter),
 // so the log holds stage names and numbers only: no question, transcript or reply text. The last 50 turns are kept.
 //   transcript   speech-to-text came back (voice turns only)
+//   reasoning    the first reasoning (thinking) text arrived from the model, before any answer text
 //   reply        the first text of the chat reply arrived (the reply streams in; it is still being written)
 //   replyDone    the whole chat reply has arrived (the last of up to two passes)
 //   ttsRequest   the first text-to-speech request was sent (after the first complete sentence, when speech streams)
@@ -56,7 +57,7 @@ function serial(fn) { const p = queue.then(fn); queue = p.catch(() => {}); retur
 //   audioEnded   the speech ended (the bubble fades 4 s later)
 //   ring         the buddy landed and the corner marks were drawn on the page (the stage keeps its CR-02 name so old logs compare)
 // up.{transcribe,chat,speech} = the proxy's own "upstream" time from its Server-Timing header.
-const ONCE = new Set(['reply', 'ttsRequest']); // with two passes or two speech parts, only the first time counts
+const ONCE = new Set(['reply', 'ttsRequest', 'reasoning']); // with two passes or two speech parts, only the first time counts
 const newTurnId = () => crypto.randomUUID().slice(0, 8);
 let latQ = Promise.resolve();
 function lat(turnId, stage, { at = Date.now(), kind, up } = {}) {
@@ -113,11 +114,15 @@ const assets = () => (assetsP ??= (async () => {
   return { css, fonts };
 })().catch((e) => { assetsP = null; throw e; }));
 
+// Voice speed (options page, voiceSpeed): the playback rate of reply audio. fast = 1 is the speed the voice was recorded at.
+const SPEED = { slow: 0.75, normal: 0.9, fast: 1 };
+const speedRate = async () => SPEED[(await chrome.storage.local.get({ voiceSpeed: 'fast' })).voiceSpeed] ?? 1;
+
 async function speakReply(text, turnId, tabId, lang) {
   try {
     lat(turnId, 'ttsRequest');
     const blob = await speech(text, { onTiming: upTo(turnId) });
-    const r = await toOff({ type: 'play', base64: await toBase64(blob), mime: blob.type || 'audio/mpeg', turnId, tabId });
+    const r = await toOff({ type: 'play', base64: await toBase64(blob), mime: blob.type || 'audio/mpeg', turnId, tabId, rate: await speedRate() });
     if (r?.error) throw new Error(`${r.error.name}: ${r.error.message}`);
   } catch (e) {
     console.warn('[tuntun] speech failed:', e.message);
@@ -151,7 +156,7 @@ function makeSpeech(turnId, tabId, lang, selText = null) {
     const req = await speechStreamRequest(text);
     if (!req) { st.noStream = true; return; }
     lat(turnId, 'ttsRequest');
-    await toOff({ type: 'speak-stream', turnId, tabId, part: st.parts++, url: req.url, init: req.init });
+    await toOff({ type: 'speak-stream', turnId, tabId, part: st.parts++, url: req.url, init: req.init, rate: await speedRate() });
   }).catch((e) => { console.warn('[tuntun] speech stream request failed:', e?.message); st.failed = true; }));
   // Called with the reply so far, as it grows. Starts the voice once the first sentence is whole and the reply is grounded.
   st.feed = (raw, sources) => {
@@ -274,37 +279,28 @@ async function getPackFor(host, onFetch) {
 }
 
 // ---------- one guide turn ----------
-// question = user's words; auto = continue after a page load in the guide tab; sel = explain the selected text (ring on it).
-async function turn({ question, tabId, auto = false, turnId, sel = false }) {
+// question = user's words; sel = explain the selected text (ring on it).
+async function turn({ question, tabId, turnId, sel = false }) {
   const lang = await getLang();
   const prefs = await getPrefs();
   const tab = tabId != null ? await chrome.tabs.get(tabId) : await pickTab();
   const host = hostOfUrl(tab.url);
-  if (!auto) sayWord(tab.id, 'reading', 'read-page'); // an automatic turn says "new page" instead, below
-  const [map, pk] = await Promise.all([getMap(tab.id), auto ? null : getPackFor(host, () => sayWord(tab.id, 'checking', 'fetch-pack'))]);
+  sayWord(tab.id, 'reading', 'read-page');
+  const [map, pk] = await Promise.all([getMap(tab.id), getPackFor(host, () => sayWord(tab.id, 'checking', 'fetch-pack'))]);
   let s = await getS();
-  if (auto) {
-    if (!s || s.done || s.tabId !== tab.id || map.doc === s.lastDoc) return { skipped: true };
-    if (s.autoCount >= MAX_AUTO) {
-      if (!s.capped) { s.capped = true; await setS(s); await toTab(tab.id, 'tt:say', { speak: tr(lang, 'autoCap', { max: MAX_AUTO }), showText: tr(lang, 'autoCap', { max: MAX_AUTO }), voice: false }); }
-      return { skipped: true, capped: true };
-    }
-    s.autoCount++;
-  } else if (!s || s.done) {
-    s = { goal: question, turns: s?.turns ?? [], step: null, done: false, autoCount: 0 }; // new goal keeps earlier turns as history
+  if (!s || s.done) {
+    s = { goal: question, turns: s?.turns ?? [], step: null, done: false }; // new goal keeps earlier turns as history
   }
-  // A turn that was skipped above never gets a log row. Asks from the page bring their own turnId and release time.
-  if (!turnId || auto) { turnId = newTurnId(); lat(turnId, 'release', { kind: auto ? 'auto' : sel ? 'explain' : 'direct' }); }
+  // Asks from the page bring their own turnId and release time.
+  if (!turnId) { turnId = newTurnId(); lat(turnId, 'release', { kind: sel ? 'explain' : 'direct' }); }
   s.tabId = tab.id;
-  s.lastDoc = map.doc;
   const url = cleanUrl(map.url), title = map.title;
-  const text = auto ? tr(lang, 'autoPrompt', { title, url }) : question;
-  if (auto) await sayWord(tab.id, 'newpage', 'auto-turn');
-  else if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking', transcript: question });
+  const text = question;
+  if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking', transcript: question });
   const selText = sel ? question : null; // an explain turn: the selected text is part of the question, and counts as this page
   const history = s.turns.filter((t) => t.role === 'user' || t.role === 'assistant').slice(-HISTORY)
     .map((t) => ({ role: t.role, content: t.role === 'assistant' ? t.raw ?? t.text : t.text }));
-  s.turns.push({ role: 'user', text, url, title, ts: Date.now(), ...(auto && { auto: true }) }); // never the page map
+  s.turns.push({ role: 'user', text, url, title, ts: Date.now() }); // never the page map
   await setS(s);
   const messagesFor = (sources) => [
     { role: 'system', content: systemPrompt(lang) }, ...history,
@@ -317,11 +313,17 @@ async function turn({ question, tabId, auto = false, turnId, sel = false }) {
   for (let pass = 1; pass <= 2; pass++) {
     speaker = prefs.voice ? makeSpeech(turnId, tab.id, lang, selText) : null;
     const live = livePartial(tab.id, turnId, prefs, selText);
-    sayWord(tab.id, 'answering', 'chat-request');
+    let answering = false; // the first answer text of this pass switches the word from thinking to answering
+    sayWord(tab.id, 'thinking', 'chat-request');
     try {
       const raw = await chat(messagesFor(sources), {
         onTiming: upTo(turnId),
-        onDelta: (soFar) => { lat(turnId, 'reply'); speaker?.feed(soFar, sources); live(soFar, sources); },
+        onReasoning: () => lat(turnId, 'reasoning'),
+        onDelta: (soFar) => {
+          lat(turnId, 'reply');
+          if (!answering && soFar.trim()) { answering = true; sayWord(tab.id, 'answering', 'first-content'); }
+          speaker?.feed(soFar, sources); live(soFar, sources);
+        },
       });
       p = parseReply(raw);
       lat(turnId, 'replyDone'); // the end of the last pass: the whole reply is here
@@ -330,7 +332,7 @@ async function turn({ question, tabId, auto = false, turnId, sel = false }) {
     grounded = groundCheck(p, sources, map.text, selText); // the page map tells groundCheck whether the pointer is on a text line
     if (grounded.ok) break;
     speaker?.cancel();
-    if (pass === 2 || auto) break;
+    if (pass === 2) break;
     const picks = rankLinks(map.links, question, tab.url);
     if (!picks.length) break;
     sayWord(tab.id, 'checking', 'fetch-linked'); // while the linked pages are fetched
@@ -340,25 +342,27 @@ async function turn({ question, tabId, auto = false, turnId, sel = false }) {
   }
 
   if (!grounded.ok) {
-    if (auto) { await toTab(tab.id, 'tt:clear'); return { skipped: true, ungrounded: true }; }
     return notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel });
   }
-  if (p.card && grounded.src) { // the card shows our source and date, never the model's, and the source's title, not its address (S12)
+  // The source the card or the bubble shows (S12): our date, the source's title and never its address, never the model's.
+  let shownSrc = null;
+  if (grounded.src) {
     const used = grounded.src.url ? sources.find((x) => x.url === grounded.src.url) : null;
-    p.card.src = used?.title ? { ...grounded.src, title: shortTitle(used.title) } : grounded.src;
+    shownSrc = used?.title ? { ...grounded.src, title: shortTitle(used.title) } : grounded.src;
   }
+  if (p.card && shownSrc) p.card.src = shownSrc;
 
   // Voice leads (C2): the voice is already on its way (it starts with the first sentence); this sends the rest of the reply.
   if (prefs.voice && p.speak) speaker.finish(p.speak).catch((e) => console.warn('[tuntun] speech:', e?.message)); else lat(turnId, 'noAudio');
   s = await getS();
   if (!s) return { reset: true }; // the conversation was reset during the call
   // text = what is spoken (SPEAK); raw = the reply in SHOW/SPEAK form, so later turns see the format. No pointing tags, no page map.
-  s.turns.push({ role: 'assistant', text: p.speak, raw: replyForHistory(p), show: p.show, turnId, url, title, ts: Date.now(), ...(p.step && { step: p.step }), ...(p.done && { done: true }) });
+  s.turns.push({ role: 'assistant', text: p.speak, raw: replyForHistory(p, grounded?.src), show: p.show, turnId, url, title, ts: Date.now(), ...(p.step && { step: p.step }), ...(p.done && { done: true }) });
   if (p.step) s.step = p.step;
   if (p.done) s.done = true;
   await setS(s);
-  // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card.
-  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, step: p.step };
+  // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card. With no card, src is the source line the bubble ends with.
+  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, step: p.step, src: p.card ? null : shownSrc };
   let pointed = null;
   if (!sel && p.point) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
@@ -413,13 +417,6 @@ async function notFound({ s, tab, lang, prefs, turnId, host, pk, url, title, sel
   return { notFound: true, pointed };
 }
 
-function onNavigated(tabId) {
-  serial(async () => {
-    const s = await getS();
-    if (s && !s.done && s.tabId === tabId) return turn({ tabId, auto: true });
-  }).catch((e) => reportError(tabId, e));
-}
-
 async function reset() {
   const s = await getS();
   await chrome.storage.session.remove(['guide', 'lastAsk']); // the latency log is not conversation memory, so it stays
@@ -468,7 +465,6 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
   const tabId = sender.tab && sender.frameId === 0 ? sender.tab.id : null; // the rest only from the top frame of a tab (our content script)
   if (tabId == null) return false;
   switch (m.type) {
-    case 'tt:ready': onNavigated(tabId); return false;
     case 'tt:assets': assets().then(send, () => send(null)); return true; // the overlay's tokens and bundled fonts
     case 'tt:word': note(wordLog, { kind: 'shown', word: m.word, t: m.t }); return false;
     case 'tt:altt': note(altLog, { path: m.path, result: m.result, ms: m.ms, menuMs: m.menuMs, barMs: m.barMs, keyBarMs: m.keyBarMs, t: Date.now() }); return false;
@@ -518,11 +514,6 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
     case 'tt:open-options': chrome.runtime.openOptionsPage(); return false; // the access-code error bubble (ask.js)
   }
   return false;
-});
-
-// Fallback if the ready message was missed; the page token (map.doc) stops a double turn.
-chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (info.status === 'complete' && onHost(tab.url)) setTimeout(() => onNavigated(tabId), 1500);
 });
 
 self.tt = { getMap, pickTab, turn, getS, onCommand, reset, ensureOffscreen, audioEvents, speeches, wordLog, altLog }; // for tests through sw.evaluate
