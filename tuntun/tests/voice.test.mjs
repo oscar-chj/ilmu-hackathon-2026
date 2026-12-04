@@ -39,6 +39,7 @@ async function session(clip, args = FAKE) {
   await page.goto(origin + '/index.html');
   await page.bringToFront();
   await until(() => page.evaluate(() => !!document.getElementById('__tt_overlay')));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await sleep(300);
   return { context, sw, extensionId, page, local: (k) => sw.evaluate((x) => chrome.storage.local.get(x), k) };
 }

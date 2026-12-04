@@ -19,13 +19,14 @@ const lastRow = (ok) => until(async () => { const r = (await latLog()).at(-1); r
 // One sample per animation frame: when, whether the buddy is in the air and where its tip is, the pill, the bubble's opacity, display and text,
 // and whether the corner marks show.
 const startTrack = (page) => page.evaluate(() => {
+  cancelAnimationFrame(window.__trkRaf);
   const sr = document.getElementById('__tt_overlay').shadowRoot;
   const buddy = sr.querySelector('.buddy'), bub = sr.querySelector('.bubble'), marks = sr.querySelector('.marks'), pill = sr.querySelector('.pill');
   window.__trk = [];
   const f = () => {
     const m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(buddy.style.transform), cs = getComputedStyle(bub);
     window.__trk.push({ t: Date.now(), air: !buddy.hidden, x: m ? +m[1] + 13 : null, y: m ? +m[2] + 1 : null, pill: !pill.hidden, bo: +cs.opacity, bshow: !bub.hidden, bt: bub.textContent, marks: !marks.hidden && getComputedStyle(marks).opacity > 0.5 });
-    requestAnimationFrame(f);
+    window.__trkRaf = requestAnimationFrame(f);
   };
   f();
 });
@@ -142,7 +143,9 @@ try {
   check(marks2 && marks2.t - replyAt >= 1700 && marks2.t - replyAt <= 1950, `audio 3 s late: the marks are there 1.8 s (+-100 ms) after the reply (${marks2 ? marks2.t - replyAt : '?'} ms)`);
   check(text2 && marks2 && Math.abs(text2.t - marks2.t) <= 100, `audio 3 s late: the bubble shows with the marks (${text2 && marks2 ? text2.t - marks2.t : '?'} ms apart)`);
   check(row.ms.audioPlaying - row.ms.reply >= 2900, `the audio really was late (${row.ms.audioPlaying - row.ms.reply} ms after the reply)`);
-  check(s2.filter((s) => s.air).length >= 20 && s2.filter((s) => s.air).length < 80, 'audio 3 s late: one flight, no second flight when the audio does start');
+  const airCount = s2.filter((s) => s.air).length;
+  const secondFlight = marks2 && s2.some((s) => s.air && s.t > marks2.t + 40);
+  check(airCount >= 20 && !secondFlight, `audio 3 s late: one flight, no second flight when the audio does start (${airCount} frames)`);
   await sleep(Math.max(0, replyAt + 6000 - Date.now()));
   o = await overlay(portal);
   check(o.bubble?.text === 'Here it is.' && o.bubble.opacity > 0.9, 'a late start of the audio cancels the early fade: the bubble is still up at 6 s');
