@@ -107,7 +107,7 @@ check(/both SHOW and the spoken part are in English/.test(sys) && /both SHOW and
 const steps = parseReply('[SRC:page][SHOW:Step 1: Open MyTax][SHOW:Langkah 2. Fill form][SHOW:Step 2] Open MyTax. [POINT:5]');
 check(steps.show.join('|') === 'Open MyTax|Fill form|Step 2', `step prefixes with punctuation are stripped, bare Step 2 is kept ("${steps.show.join('|')}")`);
 const c8r = parseReply('[SRC:S1][SHOW:Replacement fee] Pay RM400 within 5 tahun with 10% penalty before 15th May.');
-check(c8r.card && c8r.show.join('|') === 'Replacement fee|RM400|5 tahun|10%|15th May', `C8 repair appends missing tokens and creates card ("${c8r.show.join('|')}")`);
+check(c8r.card && c8r.show.join('|') === 'Replacement fee|RM400|5 tahun|10%|15 May', `C8 repair appends missing tokens and creates card ("${c8r.show.join('|')}")`);
 const c8dup = parseReply('[SRC:page][SHOW:Fee][SHOW:RM5000 by 15 May] Pay RM5,000 by 15th May. RM5,000 is due.');
 check(c8dup.show.join('|') === 'Fee|RM5000 by 15 May', `C8 repair does not duplicate RM5000/15 May ("${c8dup.show.join('|')}")`);
 // S17 (CR-03): an explain turn counts the selected text as this page, even when the model leaves out [SRC:page].
