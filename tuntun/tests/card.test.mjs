@@ -52,7 +52,7 @@ try {
   o = await overlay(page);
   check(o.card.eyebrow === 'What to bring' && o.card.title === '3 documents' && o.card.sub === 'For your passport collection' && o.card.items.join('|') === 'Your MyKad|Your old passport|The payment receipt' && o.card.done.every((d) => !d), `S11: eyebrow is the kind, then the one big fact, the "For your ..." line, a row per item, none ticked (${o.card.eyebrow} / ${o.card.title} / ${o.card.sub})`);
   check(/^Source: This page · \d{1,2} \w{3} \d{4}$/.test(o.card.src) && o.card.href === '', `S11: the source is a quiet line at the bottom (${o.card.src})`);
-  check(Math.abs(o.card.w - 380) <= 2 && o.card.h > 200, `S11: the card is 380 px wide (${Math.round(o.card.w)})`);
+  check(Math.abs(o.card.w - 320) <= 2 && o.card.h > 200, `S11: the card is 320 px wide (${Math.round(o.card.w)})`);
   check(o.fonts.every((f) => f >= 16), `A2: all overlay text is 16 px or more (${[...new Set(o.fonts)]})`);
 
   // ---- S12: tick, shrink, reopen ----
@@ -217,7 +217,7 @@ try {
     const sr = document.getElementById('__tt_overlay').shadowRoot, k = sr.querySelector('.eb-text .kind').getBoundingClientRect(), p = sr.querySelector('.eb-text .prog')?.getBoundingClientRect();
     return { kindH: k.height, progOk: !!p && (Math.abs(p.top - k.top) < 4 || p.top >= k.bottom - 1), fact: getComputedStyle(sr.querySelector('.fact')).fontSize, ebH: sr.querySelector('.eb-text').getBoundingClientRect().height };
   });
-  check(eb.kindH < 30 && eb.progOk && eb.fact === '40px', `M1: the Malay eyebrow keeps the kind on one line and the progress beside or below it, and the big fact stays 40 px (kind ${Math.round(eb.kindH)} px high, block ${Math.round(eb.ebH)} px)`);
+  check(eb.kindH < 30 && eb.progOk && eb.fact === '28px', `M1: the Malay eyebrow keeps the kind on one line and the progress beside or below it, and the big fact stays 28 px (kind ${Math.round(eb.kindH)} px high, block ${Math.round(eb.ebH)} px)`);
   await page.locator('.card .ghost[aria-label="Kecilkan"]').click();
   await sleep(300);
   o = await overlay(page);
