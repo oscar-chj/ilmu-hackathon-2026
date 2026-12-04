@@ -30,6 +30,17 @@
       </div>
     </section>
 
+    <section class="diag" aria-labelledby="diagHeading">
+      <h2 id="diagHeading" data-i18n="diagHeading">Diagnostics</h2>
+      <p class="hint" data-i18n="diagHint">Each model turn is kept on this device only. Nothing is sent anywhere. The log holds your questions, the raw replies and what Tuntun did with them. It never holds the access code, the API key or page text.</p>
+      <label class="check"><input type="checkbox" id="observeOn"><span data-i18n="diagRecord">Record model turns</span></label>
+      <div class="row">
+        <button type="button" id="exportLog" class="secondary" data-i18n="diagExport">Export JSON</button>
+        <button type="button" id="clearLog" class="secondary" data-i18n="diagClear">Clear log</button>
+      </div>
+      <p id="diagMsg" class="conn" role="status"></p>
+    </section>
+
     <details id="advanced">
       <summary data-i18n="optAdvanced">Advanced (developers)</summary>
       <div class="adv">

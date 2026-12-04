@@ -75,7 +75,7 @@ try {
   await page.bringToFront();
   o = await waitOverlay(page, (x) => x.card, 6000);
   check(!!o && o.card.title === '3 documents' && o.card.done.join() === 'true,false,false', 'A16: after navigating in the same tab the card and its tick are back');
-  const kept = await sw.evaluate(async () => ({ local: Object.entries(await chrome.storage.local.get(null)).filter(([k]) => !k.startsWith('mock')), session: await chrome.storage.session.get('cards') }));
+  const kept = await sw.evaluate(async () => ({ local: Object.entries(await chrome.storage.local.get(null)).filter(([k]) => !k.startsWith('mock') && k !== 'observeLog'), session: await chrome.storage.session.get('cards') })); // observeLog: the diagnostics log holds raw replies by design (observe.js)
   check(JSON.stringify(kept.local).indexOf('3 documents') < 0 && JSON.stringify(kept.session).includes('3 documents'), 'the kept card is in storage.session only (gone when Chrome closes), never in storage.local');
   await page.locator('.card .ghost[aria-label="Close"]').click();
   await page.goto(`${origin}/pasport.html`);
