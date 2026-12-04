@@ -58,6 +58,7 @@ export const overlay = (page) => page.evaluate(() => {
     small: bub.querySelector('.sub')?.textContent ?? '', sub: bub.querySelector('.sub')?.textContent ?? '', err: bub.classList.contains('err'), speak: bub.classList.contains('speak'),
     centre: bub.classList.contains('centre'), side: bub.dataset.side || '', opacity: opacity(bub), ...box(bub),
     buttons: [...bub.querySelectorAll('.btn')].map((b) => b.textContent),
+    src: bub.querySelector('.source')?.textContent ?? '', href: bub.querySelector('.source a')?.href ?? '', // the source line at the bottom (S12)
   };
   const mk = shown(marks) && opacity(marks) > 0.01 ? { ...box(marks), corners: [...marks.querySelectorAll('.corner')].length, opacity: opacity(marks) } : null;
   const lbl = (s) => [...card.querySelectorAll(s)].map((e) => e.textContent);

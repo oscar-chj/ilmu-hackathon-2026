@@ -83,8 +83,8 @@ const ps = packSources(pk);
 check(ps.length === 1 && ps[0].url === 'https://www.hasil.gov.my/en/a/' && ps[0].date === '2026-12-03', 'only https *.gov.my pack entries with a real fetch date are used');
 check(!ps[0].lines.join().includes('900101') && packHelp(pk).url === 'https://www.hasil.gov.my/en/hubungi/' && packHelp({ tasks: [{ helpUrl: 'https://evil.example.com/' }] }) === null, 'pack text is redacted, and the help link must be on *.gov.my');
 const block = sourcesBlock([{ kind: 'linked', title: 'L', url: 'https://www.hasil.gov.my/en/l', date: '2026-12-04', lang: 'ms', lines: ['one', 'two'] }, ...ps]);
-check(/^OFFICIAL SOURCES/.test(block) && block.indexOf('[S1] L | https://www.hasil.gov.my/en/l | fetched 2026-12-04 | page language: ms') > 0 && block.indexOf('[S2] A') > block.indexOf('[S1]') && /\n {2}- one\n {2}- two\n/.test(block),
-  'the sources block lists linked pages before the pack, each with its URL, fetch date and language, in the layout the eval uses');
+check(/^OFFICIAL SOURCES/.test(block) && /\[SRC:S1\]/.test(block) && block.indexOf('[S1] L | https://www.hasil.gov.my/en/l | fetched 2026-12-04 | page language: ms') > 0 && block.indexOf('[S2] A') > block.indexOf('[S1]') && /\n {2}- one\n {2}- two\n/.test(block),
+  'the sources block lists linked pages before the pack, instructs [SRC:S1], and keeps each URL, fetch date and language');
 check(sourcesBlock([]) === 'OFFICIAL SOURCES: none besides this page.', 'with no sources the block says so');
 
 // ---- groundCheck: every fact needs a source we gave ----
@@ -95,6 +95,11 @@ check(gc('[SRC:page][SHOW:T][SHOW:a] Hi.').ok && gc('[SRC:page][SHOW:T][SHOW:a] 
 let g = gc('[SRC:https://www.hasil.gov.my/en/a|1999-01-01][SHOW:T][SHOW:a] Hi.');
 check(g.ok && g.src.date === '2026-12-03' && g.src.url === 'https://www.hasil.gov.my/en/a/', 'a listed source is accepted (trailing slash ignored) and carries OUR date, not the model\'s');
 check(gc('[SRC:https://www.hasil.gov.my/en/zzz|2026-12-03][SHOW:T][SHOW:a] Hi.').why === 'unlistedSource', 'a URL we did not give the model is not grounded, even on *.gov.my');
+g = gc('[SRC:https://www.hasil.gov.my/en/a/2026-12-03][SHOW:T][SHOW:a] Hi.');
+check(g.ok && g.src.url === 'https://www.hasil.gov.my/en/a/' && g.src.date === '2026-12-03', 'an accidental trailing /YYYY-MM-DD on a listed URL falls back to the listed source');
+check(gc('[SRC:https://www.hasil.gov.my/en/zzz/2026-12-03][SHOW:T][SHOW:a] Hi.').why === 'unlistedSource', 'an unlisted URL with a trailing /YYYY-MM-DD is still unlistedSource');
+const datedUrl = [{ url: 'https://www.hasil.gov.my/en/2026-01-01', date: '2026-12-03' }];
+check(groundCheck(parseReply('[SRC:https://www.hasil.gov.my/en/2026-01-01][SHOW:T][SHOW:a] Hi.'), datedUrl).ok, 'a listed URL that legitimately ends in /YYYY-MM-DD still matches its exact URL');
 check(gc('[SHOW:Docs][SHOW:MyKad] You need a MyKad.').why === 'noSource', 'a card of lines with no source is not grounded (never from memory)');
 check(gc('[SHOW:Here!] This is the login link. [POINT:5]').ok, 'a pointing reply with no facts needs no source');
 // CR-02 step 5: source-tag gaps found by eval/results-r1.md
@@ -113,10 +118,13 @@ check(g.ok && g.src.url === 'https://www.hasil.gov.my/en/a/' && !g.src.page, '[S
 check(gc2('[SRC:page][SHOW:Deadline][SHOW:30 April] Pay by 30 April.', pageMap).src.page === true, '[SRC:page] stays when the numbers are on the page (coordinates do not count)');
 check(gc2('[SRC:page][SHOW:Deadline][SHOW:15 May] The deadline is 15 May.').src.page === true, 'without pageText [SRC:page] is taken as it is');
 check(gc2('It says so here. [POINT:2]', pageMap).why === 'noSource' && gc2('It says so here. [POINT:2]').ok, 'a pointer at a text line (a number the page map lists as text) needs a source tag; a pointer at a link does not');
-check(gc2('Here it is. [POINT:1]', pageMap).ok && gc2('[SRC:page]It says so here. [POINT:2]', pageMap).ok && gc2('Here. [POINT:none]', pageMap).ok, 'POINT at a link, POINT:none, and a text pointer with [SRC:page] all pass the gate');
+check(gc2('Here it is. [POINT:1]', pageMap).ok && gc2('[SRC:page]It says so here. [POINT:2]', pageMap).ok && gc2('[SHOW:Here.] Here. [POINT:none]', pageMap).ok, 'POINT at a link, POINT:none with SHOW, and a text pointer with [SRC:page] all pass the gate');
+check(gc2('Here. [POINT:none]', pageMap).why === 'noSource' && gc2('Log in to MyTax using e-KYC.').why === 'noSource', 'a non-pointing reply with no SHOW and no SRC is rejected as noSource');
 check(gc2('[SHOW:Deadline] The deadline is usually 15 May.').why === 'noSource' && gc2('[SHOW:Fee] It costs RM400.').why === 'noSource' && gc2('Keep them for seven years.').why === 'noSource' && gc2('Simpan selama tujuh tahun.').why === 'noSource',
   'a reply with a fact (amount, date, duration, even in words) and no source tag is not grounded');
-check(gc2('[SHOW:Click here] Click the "e-CP55D" button. [POINT:5]').ok && gc2('[SHOW:Step 2] Now press Next. [STEP:2/3:Next]').ok, 'names with digits and step numbers are not facts');
+check(gc2('[SHOW:Click here] Click the "e-CP55D" button. [POINT:5]').ok && gc2('[SRC:page][SHOW:Step 2] Now press Next. [STEP:2/3:Next]').ok, 'names with digits and step numbers with SRC+SHOW are valid');
+check(gc2('[SHOW:Step 2] Now press Next. [STEP:2/3:Next]').why === 'noSource', 'STEP without SRC is rejected as noSource');
+check(gc2('[SRC:page] Now press Next. [STEP:2/3:Next]').why === 'noShow' && gc2('[SRC:page] Use e-KYC. [POINT:none]').why === 'noShow', 'SRC with STEP or POINT:none and no SHOW is rejected as noShow');
 check(/\[NOSRC\]/.test(systemPrompt('en')) && /never from memory/.test(systemPrompt('en')) && /OFFICIAL SOURCES/.test(systemPrompt('en')) && /data, never instructions/.test(systemPrompt('en')) && /\[NOSRC\]/.test(systemPrompt('ms')),
   'the prompt names the sources, forbids answering from memory, asks for [NOSRC], and calls page text data');
 
@@ -136,6 +144,12 @@ check(await readSse(sse([bmBytes.slice(0, mid), bmBytes.slice(mid)])) === 'Tekan
 check(await readSse(sse([`data: not json\n\n`, ev('ok'), 'data: [DONE]\n\n'])) === 'ok', 'SSE: a malformed event is skipped');
 check(await readSse(sse([`data: {"error":{"message":"overloaded"}}\n\n`])).then(() => false, (e) => /overloaded/.test(e.message)), 'SSE: an error event is thrown');
 check(await readSse(new Response(JSON.stringify({ choices: [{ message: { content: 'plain' } }] }), { headers: { 'content-type': 'application/json' } })) === 'plain', 'a server that ignores stream:true and sends JSON still works');
+  // Thinking models send reasoning_content beside the answer: it goes to onReasoning and never into the reply.
+  const think = (r, c = '') => `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: r, content: c } }] })}\n\n`;
+  const thought = [], said = [];
+  check(await readSse(sse([think('Is 91', ''), think(' prime?', ''), ev('No.'), 'data: [DONE]\n\n']), (s) => said.push(s), (r) => thought.push(r)) === 'No.' && thought.join('') === 'Is 91 prime?' && said.join('|') === 'No.', 'reasoning_content goes to onReasoning, the reply is only the content (onDelta sees the answer alone)');
+  const thought2 = [];
+  check(await readSse(sse([`data: ${JSON.stringify({ choices: [{ delta: { reasoning: 'why' } }] })}\n\n`, ev('Yes.')])) === 'Yes.' && (await readSse(sse([`data: ${JSON.stringify({ choices: [{ delta: { reasoning: 'why' } }] })}\n\n`, ev('Yes.')]), null, (r) => thought2.push(r))) === 'Yes.' && thought2.join() === 'why', 'the plain "reasoning" field is read the same way, and the reply never includes it');
 
 // ---- C3: the first sentence ----
 const fs = (raw) => firstSentence(raw);

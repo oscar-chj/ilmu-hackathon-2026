@@ -6,6 +6,12 @@
   window.__ttLoaded = true;
 
   const SEL = 'input:not([type=hidden]),select,textarea,button,a[href],[role],h1,h2,h3,h4,h5,h6,summary';
+  const NATIVE_SEL = 'input:not([type=hidden]),select,textarea,button,a[href],h1,h2,h3,h4,h5,h6,summary';
+  const INTERACTIVE_ROLE = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'checkbox', 'radio', 'switch', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'heading']);
+  const CONTROL_TAG = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
+  const CHROME_SEL = 'nav,footer,header,[role="navigation"],[role="contentinfo"],[role="banner"]';
+  const NAV_FOOTER_SEL = 'nav,footer,[role="navigation"],[role="contentinfo"]';
+  const HIDDEN_SEL = '[aria-hidden="true"],[inert]';
   const SKIP = new Set(['SELECT', 'OPTION', 'TEXTAREA', 'INPUT', 'SCRIPT', 'STYLE', 'NOSCRIPT']);
   const HOST_ID = '__tt_overlay';
   const { t, getLang, onLang, getPrefs, fmtDate } = globalThis.TT_I18N;
@@ -74,12 +80,14 @@
 
   // Links on this page to its own host, for the worker to pick from (C6 source 2). The worker checks the host again.
   function collectLinks() {
-    const out = [];
+    const out = [], seen = new Set();
     for (const a of document.querySelectorAll('a[href]')) {
       if (out.length >= 400) break;
+      if (a.closest(HIDDEN_SEL)) continue;
       let u;
       try { u = new URL(a.href, location.href); } catch { continue; }
-      if (u.hostname !== location.hostname || !/^https?:$/.test(u.protocol)) continue;
+      if (u.hostname !== location.hostname || !/^https?:$/.test(u.protocol) || seen.has(u.href)) continue;
+      seen.add(u.href);
       out.push({ href: u.href, text: redact(clean(a.getAttribute('aria-label') || textOf(a, 80) || a.getAttribute('title'), 80)) });
     }
     return out;
@@ -100,13 +108,16 @@
   function collect(root, frames, out) {
     for (const el of root.querySelectorAll('*')) {
       if (el.id === HOST_ID) continue;
-      if (el.matches(SEL)) {
-        const r = el.getBoundingClientRect();
-        const cs = el.ownerDocument.defaultView.getComputedStyle(el);
-        if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden') out.push({ el, frames, where: frames.length ? 'frame' : root instanceof ShadowRoot ? 'shadow' : '' });
+      if (el.matches(SEL) && !el.closest(HIDDEN_SEL)) {
+        const keepRole = el.matches(NATIVE_SEL) || INTERACTIVE_ROLE.has((el.getAttribute('role') || '').toLowerCase());
+        if (keepRole) {
+          const r = el.getBoundingClientRect();
+          const cs = el.ownerDocument.defaultView.getComputedStyle(el);
+          if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden') out.push({ el, frames, where: frames.length ? 'frame' : root instanceof ShadowRoot ? 'shadow' : '' });
+        }
       }
       if (el.shadowRoot) collect(el.shadowRoot, frames, out); // open shadow roots only; closed ones are invisible to extensions too
-      if (el.tagName === 'IFRAME') {
+      if (el.tagName === 'IFRAME' && !el.closest(HIDDEN_SEL)) {
         let doc = null;
         try { doc = el.contentDocument; } catch { /* cross-origin */ }
         if (doc?.documentElement) collect(doc, [...frames, el], out);
@@ -171,13 +182,19 @@
     return { el, R, src, map2, rect: unionRect(rects) };
   }
 
+  function isDupChromeText(el, R) {
+    if (!el.closest(NAV_FOOTER_SEL)) return false;
+    const child = el.querySelector('a[href],button');
+    return !!child && textOf(child, SNIPPET) === R;
+  }
+
   function collectTextBlocks() {
     const groups = new Map(); // nearest block element -> its own text nodes (children blocks keep theirs)
     const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     let seen = 0;
     for (let n = walker.nextNode(); n && seen < MAX_TEXT_NODES; n = walker.nextNode()) {
       const par = n.parentElement;
-      if (!par || par.closest(NO_TEXT)) continue;
+      if (!par || par.closest(NO_TEXT) || par.closest(HIDDEN_SEL)) continue;
       const blk = par.closest(BLOCK);
       if (!blk) continue;
       if (n.nodeValue.trim()) seen++;
@@ -187,7 +204,7 @@
     const blocks = [];
     for (const [el, nodes] of groups) {
       const b = buildBlock(el, nodes);
-      if (b) blocks.push(b);
+      if (b && !isDupChromeText(el, b.R)) blocks.push(b);
     }
     return blocks; // document order
   }
@@ -204,20 +221,29 @@
       const inView = r.top < innerHeight && r.top + r.height > 0 && r.left < innerWidth && r.left + r.width > 0;
       const pos = `@${Math.round(r.left + scrollX)},${Math.round(r.top + scrollY)} ${Math.round(r.width)}x${Math.round(r.height)}${inView ? ' inview' : ''}`;
       if (it.crossOrigin) { lines.push(`f${++f} iframe cross-origin "${redact(clean(it.el.title, 60))}" unreadable ${pos}`); continue; }
+      const el = it.el;
+      const name = nameOf(el), hint = redact(hintOf(el, name)).replace(/"/g, "'");
+      if (!CONTROL_TAG.has(el.tagName) && !name && !hint) continue; // skip nameless links/buttons/headings (e.g. icon links)
       const id = String(++n);
       registry.set(id, it);
-      const el = it.el;
       const flags = [stateOf(el), el.required && 'required', el.disabled && 'disabled', it.where].filter(Boolean).join(' ');
-      const name = nameOf(el), hint = redact(hintOf(el, name)).replace(/"/g, "'");
       lines.push(`${id} ${roleOf(el)} "${redact(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''} ${pos}`);
     }
     const header = `viewport ${innerWidth}x${innerHeight} scroll ${Math.round(scrollX)},${Math.round(scrollY)}\n`;
 
-    // Text lines: in-view first, then by page position, until the map reaches about MAP_CAP characters.
+    // Text lines: in-view first, and main-body content before nav/header/footer chrome, until the map reaches about MAP_CAP characters.
     const blocks = collectTextBlocks().map((b, i) => ({ ...b, id: String(n + i + 1) })); // text lines continue the numbering after the elements
-    for (const b of blocks) b.inView = b.rect.t < innerHeight && b.rect.b > 0 && b.rect.l < innerWidth && b.rect.r > 0;
+    for (const b of blocks) {
+      b.inView = b.rect.t < innerHeight && b.rect.b > 0 && b.rect.l < innerWidth && b.rect.r > 0;
+      b.chrome = !!b.el.closest(CHROME_SEL);
+    }
     const byPos = (a, b) => a.rect.t + scrollY - (b.rect.t + scrollY) || a.rect.l - b.rect.l;
-    const ordered = [...blocks.filter((b) => b.inView).sort(byPos), ...blocks.filter((b) => !b.inView).sort(byPos)];
+    const ordered = [
+      ...blocks.filter((b) => b.inView && !b.chrome).sort(byPos),
+      ...blocks.filter((b) => b.inView && b.chrome).sort(byPos),
+      ...blocks.filter((b) => !b.inView && !b.chrome).sort(byPos),
+      ...blocks.filter((b) => !b.inView && b.chrome).sort(byPos),
+    ];
     let budget = Math.max(MIN_TEXT_BUDGET, MAP_CAP - header.length - lines.join('\n').length);
     const textLines = [];
     for (const b of ordered) {
@@ -235,7 +261,7 @@
 
 
   // ---------- overlay ----------
-  // The DOM and CSS are in overlay.js, the flight in buddy.js, the bottom-centre pills and the bubble in bubble.js. This file owns the answer:
+  // The DOM and CSS are in overlay.js, the flight in buddy.js, the top-centre bars and the bubble in bubble.js. This file owns the answer:
   // what the corner marks are on, when they appear, how long they stay, and the checklist card. ask.js owns the dock, the keys and the
   // radial menu. They share TT_CORE. At rest nothing but the dock is on the page (docs/ux-spec.md S01, decision 1).
   let ui = null, buddy = null, bub = null;
@@ -254,7 +280,7 @@
     lang = l; prefs = p;
     ui = globalThis.TT_OVERLAY.build(c.ttTest === true, assets || {}); // ttTest: tests ask for an open shadow root; real users never set it
     buddy = globalThis.TT_BUDDY.create(ui);
-    bub = globalThis.TT_BUBBLE.create(ui, { lang: () => lang, buddy, report: (m) => chrome.runtime.sendMessage({ type: 'tt:word', ...m }).catch(() => {}) });
+    bub = globalThis.TT_BUBBLE.create(ui, { lang: () => lang, buddy, onBar: () => layoutCard(), report: (m) => chrome.runtime.sendMessage({ type: 'tt:word', ...m }).catch(() => {}) });
     buddy.tick(() => { if (marksShown) { placeMarks(); return true; } return false; }); // the marks follow layout shifts that fire no event
     addEventListener('resize', () => { placeMarks(); layoutCard(); buddy.kick(); }, { passive: true });
     Object.assign(core, { ui, buddy, bub });
@@ -368,7 +394,7 @@
 
   // ---------- bubble (C8) ----------
   // The bubble shows SHOW (short) when the voice is on and captions are off, otherwise SPEAK, so no information is lost.
-  // Beside the marks when there is a target (right, below, above, then left, clear of the page's controls and links), else at the bottom centre.
+  // Beside the marks when there is a target (right, below, above, then left, clear of the page's controls and links), else at the top centre.
   const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const govUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)gov\.my$/i.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 
@@ -401,6 +427,23 @@
   // A card holds the facts, so the bubble beside the marks says what the marks are on and never repeats the card's big fact (m3 of the CR-03 review).
   const targetName = () => (target?.kind === 'el' ? clean(redact(nameOf(target.entry.el)), 40).split(' ').slice(0, 6).join(' ') : '');
 
+  // The source's address as a link: only a *.gov.my address, and never for "this page" (S12).
+  const sourceHref = (src) => (src && !src.page && src.url ? govUrl(src.url) : '');
+  // The source line (S12), shared by the card and the reply bubble: "Source: <name> · <date>". The name is a link when link is set.
+  function sourceLine(src, { first = false, link = false } = {}) {
+    // The source's own title (set by the worker), never a web address: spec section 5.
+    const name = src.page ? t(lang, 'thisPage') : (src.title || (src.url ? new URL(src.url, 'https://x').hostname : ''));
+    const date = src.page ? fmtDate(lang, new Date().toISOString().slice(0, 10)) : fmtDate(lang, src.date);
+    const line = mk('div', null, 'source' + (first ? ' first' : ''));
+    const [pre, rest] = t(lang, 'sourceLine', { name: '\u0001', date: '\u0002' }).split('\u0001');
+    const [mid, post] = rest.split('\u0002');
+    const href = link ? sourceHref(src) : '';
+    const shown = href ? Object.assign(mk('a', name), { href, target: '_blank', rel: 'noopener noreferrer' }) : name;
+    line.append(pre, shown);
+    if (date) { line.append(mid, mk('span', date, 'nowrap'), post); } else line.append(mid.replace(/\s*·\s*$/, ''));
+    return line;
+  }
+
   function paintBubble() {
     if (!answer) return;
     const a = answer;
@@ -409,7 +452,8 @@
     if (!full && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;
     if (!text) { bub.hide(); return; }
     const box = a.marksUp ? markBox() : null;
-    bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full },
+    const foot = a.msg.src ? sourceLine(a.msg.src, { link: true }) : null; // S12: a grounded answer with no card names its source here
+    bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, foot },
       box ? { box, blockers: pageRects(box), follow: markBox } : null);
     layoutCard(); // the card keeps off the bubble
   }
@@ -515,24 +559,14 @@
       }
     }
     // The agency's own page, opened only by the user's click, and only on *.gov.my: from the pack or a link of this page, never the model's words.
-    const href = govUrl(c.link?.url) || (c.src && !c.src.page && c.src.url ? govUrl(c.src.url) : '');
+    const href = govUrl(c.link?.url) || sourceHref(c.src);
     if (href) {
       const a = mk('a', null, 'go'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.append(mk('span', t(lang, 'openOfficial')));
       a.insertAdjacentHTML('beforeend', I.open);
       el.append(a);
     }
-    if (c.src) {
-      // The source's own title (set by the worker), never a web address: spec section 5.
-      const name = c.src.page ? t(lang, 'thisPage') : (c.src.title || (c.src.url ? new URL(c.src.url, 'https://x').hostname : ''));
-      const date = c.src.page ? fmtDate(lang, new Date().toISOString().slice(0, 10)) : fmtDate(lang, c.src.date);
-      const line = mk('div', null, 'source' + (href || total ? '' : ' first'));
-      const [pre, rest] = t(lang, 'sourceLine', { name: '\u0001', date: '\u0002' }).split('\u0001');
-      const [mid, post] = rest.split('\u0002');
-      line.append(pre, name);
-      if (date) { line.append(mid, mk('span', date, 'nowrap'), post); } else line.append(mid.replace(/\s*·\s*$/, ''));
-      el.append(line);
-    }
+    if (c.src) el.append(sourceLine(c.src, { first: !(href || total) })); // the card's source line: plain text, its button opens the page
     el.hidden = false;
     layoutCard();
   }
@@ -549,6 +583,9 @@
   }
 
   // Where the card goes (S11). Never bottom-right: that is where agency chat widgets live (the 400 x 200 px corner is off limits).
+  // The top bar (listening, typing, thinking) is kept clear too: the card starts below it.
+  function topBarRects() { return [ui.bar, ui.typebar, ui.pill].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()); }
+  function topBarBottoms() { return topBarRects().map((r) => r.bottom); }
   //   1. Top-right, 16 px below the page header, when it covers no link, heading, label or form control, and not the marks or the bubble.
   //   2. Otherwise the least-covering spot on the left side, clear of the dock and its two hover circles.
   // The shrunk pill keeps the corner the card was in: same side, same top.
@@ -559,11 +596,11 @@
     const shrunk = cardState.shrunk, el = shrunk ? ui.mini : ui.card;
     if (el.hidden) return;
     const vw = innerWidth, vh = innerHeight, M = 24;
-    const top0 = Math.max(M, Math.round(headerBottom()) + 16);
+    const top0 = Math.max(M, Math.round(headerBottom()) + 16, ...topBarBottoms().map((b) => Math.round(b) + 8)); // below the header, and below the top bar when it is up
     const CHAT = { l: vw - 400, t: vh - 200, r: vw, b: vh }; // the chat-widget corner
     if (!shrunk) el.style.maxHeight = ''; // measure at the natural height first
     let w = el.offsetWidth, h = el.offsetHeight;
-    const keepOut = [marksShown ? markBox() : null, ui.bubble.hidden ? null : ui.bubble.getBoundingClientRect()]
+    const keepOut = [marksShown ? markBox() : null, ui.bubble.hidden ? null : ui.bubble.getBoundingClientRect(), ...topBarRects()]
       .filter(Boolean).map((r) => { const q = { l: r.l ?? r.left, t: r.t ?? r.top, r: r.r ?? r.right, b: r.b ?? r.bottom }; return { l: q.l - 8, t: q.t - 8, r: q.r + 8, b: q.b + 8 }; });
     const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
     const ov = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
@@ -672,13 +709,15 @@
     const from = bub.origin();
     bub.releasePill();
     buddy.fly(from, landing).then((ok) => {
-      if (!ok || answer !== a) return;
-      a.marksUp = true;
-      showMarks();
-      a.marksTimer = setTimeout(() => { if (answer === a) clearMarks(); }, MARKS_MS);
+      if (answer !== a) return;
+      if (ok) {
+        a.marksUp = true;
+        showMarks();
+        a.marksTimer = setTimeout(() => { if (answer === a) clearMarks(); }, MARKS_MS);
+      }
       showBubble(a);
       layoutCard();
-      chrome.runtime.sendMessage({ type: 'tt:landed', turnId: a.turnId, at: Date.now() }).catch(() => {});
+      if (ok) chrome.runtime.sendMessage({ type: 'tt:landed', turnId: a.turnId, at: Date.now() }).catch(() => {});
     });
   }
 

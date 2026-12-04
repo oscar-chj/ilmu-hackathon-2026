@@ -227,7 +227,7 @@ async function pass(lang) {
       if (!fadingBubble) await shot(page, 'S10', 'answer-fading', { avoidMarks: true });
       await clean();
 
-      // S10b: nothing to point at: the pill turns into the bubble at the bottom centre, no buddy
+      // S10b: nothing to point at: the pill turns into the bubble at the top centre, no buddy
       await reply(pick('[SHOW:Hello.] I can help you with this page.', '[SHOW:Helo.] Saya boleh bantu anda dengan halaman ini.'));
       await askTyped(page, sw, origin, pick('Hello', 'Helo'));
       await waitOverlay(page, (o) => o.bubble?.kind === 'text' && o.bubble.centre, 10000);
@@ -325,7 +325,7 @@ async function pass(lang) {
       await answered((o) => o.card && /couldn't find|tidak jumpa/.test(o.bubble?.text || ''));
       await settle();
       const nf = await overlay(page);
-      check(/Here is .* help\.$|Ini bantuan .*\.$/.test(nf.bubble.text) && !nf.marks && nf.bubble.centre, `S16${tag}: with nothing to mark the bubble sits at the bottom centre and says what the card is (${nf.bubble.text})`);
+      check(/Here is .* help\.$|Ini bantuan .*\.$/.test(nf.bubble.text) && !nf.marks && nf.bubble.centre, `S16${tag}: with nothing to mark the bubble sits at the top centre and says what the card is (${nf.bubble.text})`);
       await shot(page, 'S16', 'not-found-card');
       await setLocal({ mockPack: null });
       await clean();

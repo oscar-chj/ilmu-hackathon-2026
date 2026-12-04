@@ -19,13 +19,14 @@ const lastRow = (ok) => until(async () => { const r = (await latLog()).at(-1); r
 // One sample per animation frame: when, whether the buddy is in the air and where its tip is, the pill, the bubble's opacity, display and text,
 // and whether the corner marks show.
 const startTrack = (page) => page.evaluate(() => {
+  cancelAnimationFrame(window.__trkRaf);
   const sr = document.getElementById('__tt_overlay').shadowRoot;
   const buddy = sr.querySelector('.buddy'), bub = sr.querySelector('.bubble'), marks = sr.querySelector('.marks'), pill = sr.querySelector('.pill');
   window.__trk = [];
   const f = () => {
     const m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(buddy.style.transform), cs = getComputedStyle(bub);
     window.__trk.push({ t: Date.now(), air: !buddy.hidden, x: m ? +m[1] + 13 : null, y: m ? +m[2] + 1 : null, pill: !pill.hidden, bo: +cs.opacity, bshow: !bub.hidden, bt: bub.textContent, marks: !marks.hidden && getComputedStyle(marks).opacity > 0.5 });
-    requestAnimationFrame(f);
+    window.__trkRaf = requestAnimationFrame(f);
   };
   f();
 });
@@ -87,7 +88,7 @@ try {
   check(landMs >= 560 && landMs <= 680, `S09: the marks appear 600 ms (+-80) after the audio starts (${landMs} ms)`);
   check(flying.length >= 20, `S08: the flight is drawn over many frames (${flying.length})`);
   info(`flight: from (${flying[0]?.x.toFixed(0)}, ${flying[0]?.y.toFixed(0)}) to (${flying.at(-1)?.x.toFixed(0)}, ${flying.at(-1)?.y.toFixed(0)})`);
-  check(flying[0] && flying[0].y > 600 && flying[0].x > 400 && flying[0].x < 900, 'S08: the buddy starts at the thinking pill (bottom centre)');
+  check(flying[0] && flying[0].y < 120 && flying[0].x > 400 && flying[0].x < 900, 'S08: the buddy starts at the thinking pill (top centre)');
   const lastAir = s1.filter((s) => s.air).at(-1), firstMarks = s1.find((s) => s.marks);
   check(!s1.some((s) => s.air && s.t > firstMarks.t + 40), 'S09: the arrow is gone once the marks show (it exists only in flight)');
   check(s1.filter((s) => s.t > at('audioPlaying') - 40 && s.pill).every((s) => s.t < at('audioPlaying') + 250), 'the pill leaves with the buddy (within 250 ms)');
@@ -142,7 +143,9 @@ try {
   check(marks2 && marks2.t - replyAt >= 1700 && marks2.t - replyAt <= 1950, `audio 3 s late: the marks are there 1.8 s (+-100 ms) after the reply (${marks2 ? marks2.t - replyAt : '?'} ms)`);
   check(text2 && marks2 && Math.abs(text2.t - marks2.t) <= 100, `audio 3 s late: the bubble shows with the marks (${text2 && marks2 ? text2.t - marks2.t : '?'} ms apart)`);
   check(row.ms.audioPlaying - row.ms.reply >= 2900, `the audio really was late (${row.ms.audioPlaying - row.ms.reply} ms after the reply)`);
-  check(s2.filter((s) => s.air).length >= 20 && s2.filter((s) => s.air).length < 80, 'audio 3 s late: one flight, no second flight when the audio does start');
+  const airCount = s2.filter((s) => s.air).length;
+  const secondFlight = marks2 && s2.some((s) => s.air && s.t > marks2.t + 40);
+  check(airCount >= 20 && !secondFlight, `audio 3 s late: one flight, no second flight when the audio does start (${airCount} frames)`);
   await sleep(Math.max(0, replyAt + 6000 - Date.now()));
   o = await overlay(portal);
   check(o.bubble?.text === 'Here it is.' && o.bubble.opacity > 0.9, 'a late start of the audio cancels the early fade: the bubble is still up at 6 s');

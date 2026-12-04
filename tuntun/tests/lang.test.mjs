@@ -15,7 +15,7 @@ check(JSON.stringify(Object.keys(STR.en).sort()) === JSON.stringify(Object.keys(
 const malayInEn = Object.entries(STR.en).filter(([, v]) => /\b(Tanya|Sedia|Tetapan|Simpan|Mula semula|Langkah|Benarkan|Ralat|Sedang fikir|Mendengar)\b/.test(v));
 check(malayInEn.length === 0, `no Malay UI words in the English table ${JSON.stringify(malayInEn)}`);
 // The status words and the bar's "listening…" are lowercase in both languages (CR-03 decision 4).
-const WORD_KEYS = ['listening', 'wordHearing', 'wordReading', 'wordChecking', 'wordAnswering', 'wordNewPage'];
+const WORD_KEYS = ['listening', 'wordHearing', 'wordReading', 'wordChecking', 'wordThinking', 'wordAnswering', 'wordNewPage'];
 check(['en', 'ms'].every((l) => WORD_KEYS.every((k) => STR[l][k] === STR[l][k].toLowerCase() && STR[l][k].endsWith('…'))), 'the status words are lowercase and end in "…", in English and in Malay');
 const SAME_OK = new Set(['langEn', 'langMs', 'optProviderIlmu', 'optBase', 'optTitle']); // names and technical labels
 const sameText = Object.keys(STR.en).filter((k) => STR.en[k] === STR.ms[k] && !SAME_OK.has(k));
@@ -99,9 +99,6 @@ try {
   check(/How do I fill in Form BE\?$/.test(req.at(-1).content), 'an English question with lang=ms still gets a Malay-mode request');
   await stt();
   check((await local('mockLastStt')).mockLastStt.language === 'ms', 'STT language is "ms" in Malay mode');
-  // an automatic turn on a new page says so, in Malay
-  await sw.evaluate(async (t) => { await self.tt.turn({ tabId: t, auto: true }).catch(() => {}); }, tabId);
-  info(`auto turn status shown: ${JSON.stringify((await overlay(portal))?.bubble?.all)}`);
 
   // ---- error bubbles follow the language ----
   await sw.evaluate(() => chrome.storage.local.set({ provider: 'openai-compatible', baseUrl: 'http://127.0.0.1:1/v1' })); // nothing listens there

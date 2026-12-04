@@ -52,7 +52,7 @@ try {
   o = await overlay(page);
   check(o.card.eyebrow === 'What to bring' && o.card.title === '3 documents' && o.card.sub === 'For your passport collection' && o.card.items.join('|') === 'Your MyKad|Your old passport|The payment receipt' && o.card.done.every((d) => !d), `S11: eyebrow is the kind, then the one big fact, the "For your ..." line, a row per item, none ticked (${o.card.eyebrow} / ${o.card.title} / ${o.card.sub})`);
   check(/^Source: This page · \d{1,2} \w{3} \d{4}$/.test(o.card.src) && o.card.href === '', `S11: the source is a quiet line at the bottom (${o.card.src})`);
-  check(Math.abs(o.card.w - 380) <= 2 && o.card.h > 200, `S11: the card is 380 px wide (${Math.round(o.card.w)})`);
+  check(Math.abs(o.card.w - 320) <= 2 && o.card.h > 200, `S11: the card is 320 px wide (${Math.round(o.card.w)})`);
   check(o.fonts.every((f) => f >= 16), `A2: all overlay text is 16 px or more (${[...new Set(o.fonts)]})`);
 
   // ---- S12: tick, shrink, reopen ----
@@ -168,7 +168,7 @@ try {
   await page.locator('.card .ghost[aria-label="Close"]').click();
   tab = await open('index.html');
   const ef2 = await firstLink(tab, / link "Perkhidmatan e-Filing"/);
-  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][SHOW:What to bring][SHOW:Your MyKad] Bring it. [POINT:${ef2}]`);
+  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] Bring it. [POINT:${ef2}]`);
   check(o.card.href === 'https://www.imi.gov.my/passport' && o.card.goLabel === 'Open the official page', `A17: a source from the pack on *.gov.my gives an "Open the official page" button (${o.card.href})`);
   const tabs0 = context.pages().length;
   await sleep(500);
@@ -209,19 +209,19 @@ try {
   await setLocal({ lang: 'ms', mockPack: PACK });
   tab = await open('index.html');
   const ef3 = await firstLink(tab, / link "Perkhidmatan e-Filing"/);
-  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][SHOW:3 dokumen][SHOW:MyKad anda][FOR:pasport] Bawa ini. [POINT:${ef3}]`);
+  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][SHOW:3 dokumen][SHOW:MyKad anda][SHOW:Pasport lama][FOR:pasport] Bawa ini. [POINT:${ef3}]`);
   await page.locator('.card .item').nth(0).dispatchEvent('click');
   o = await overlay(page);
-  check(o.card.eyebrow.startsWith('Apa perlu dibawa') && /1 daripada 1 selesai/.test(o.card.eyebrow) && o.card.sub === 'Untuk pasport anda' && o.card.shrinkLabel === 'Kecilkan' && o.card.goLabel === 'Buka laman rasmi', `Malay: eyebrow kind, progress, the "Untuk ... anda" line, icon labels and the button (${o.card.eyebrow}; ${o.card.sub}; ${o.card.goLabel})`);
+  check(o.card.eyebrow.startsWith('Apa perlu dibawa') && /1 daripada 2 selesai/.test(o.card.eyebrow) && o.card.sub === 'Untuk pasport anda' && o.card.shrinkLabel === 'Kecilkan' && o.card.goLabel === 'Buka laman rasmi', `Malay: eyebrow kind, progress, the "Untuk ... anda" line, icon labels and the button (${o.card.eyebrow}; ${o.card.sub}; ${o.card.goLabel})`);
   const eb = await page.evaluate(() => {
     const sr = document.getElementById('__tt_overlay').shadowRoot, k = sr.querySelector('.eb-text .kind').getBoundingClientRect(), p = sr.querySelector('.eb-text .prog')?.getBoundingClientRect();
     return { kindH: k.height, progOk: !!p && (Math.abs(p.top - k.top) < 4 || p.top >= k.bottom - 1), fact: getComputedStyle(sr.querySelector('.fact')).fontSize, ebH: sr.querySelector('.eb-text').getBoundingClientRect().height };
   });
-  check(eb.kindH < 30 && eb.progOk && eb.fact === '40px', `M1: the Malay eyebrow keeps the kind on one line and the progress beside or below it, and the big fact stays 40 px (kind ${Math.round(eb.kindH)} px high, block ${Math.round(eb.ebH)} px)`);
+  check(eb.kindH < 30 && eb.progOk && eb.fact === '28px', `M1: the Malay eyebrow keeps the kind on one line and the progress beside or below it, and the big fact stays 28 px (kind ${Math.round(eb.kindH)} px high, block ${Math.round(eb.ebH)} px)`);
   await page.locator('.card .ghost[aria-label="Kecilkan"]').click();
   await sleep(300);
   o = await overlay(page);
-  check(/3 dokumen/.test(o.mini?.text) && /1 daripada 1/.test(o.mini?.text) && o.mini.label === 'Buka senarai semak', `Malay: the shrunk pill (${o.mini?.text})`);
+  check(/3 dokumen/.test(o.mini?.text) && /1 daripada 2/.test(o.mini?.text) && o.mini.label === 'Buka senarai semak', `Malay: the shrunk pill (${o.mini?.text})`);
   await setLocal({ lang: 'en' });
   await page.locator('.mini').click().catch(() => {});
 
@@ -240,13 +240,15 @@ try {
   };
   let log = await wordsRun({});
   let events = log.filter((r) => r.event).map((r) => r.event), shown = log.filter((r) => r.kind === 'shown');
-  check(events.join() === 'read-page,chat-request' && !events.includes('fetch-pack') && !events.includes('fetch-linked'), `A10: a run with no fetch logs read-page and chat-request only (${events})`);
-  check(shown.map((r) => r.word).join() === 'reading,answering', `A10: the words shown are in event order, and never "checking" without a fetch (${shown.map((r) => r.word)})`);
-  check(shown.length === 2 && shown[1].t - shown[0].t >= 390, `A10: each word stays at least 400 ms (${shown.length === 2 ? shown[1].t - shown[0].t : '?'} ms)`);
+  check(events.join() === 'read-page,chat-request,first-content' && !events.includes('fetch-pack') && !events.includes('fetch-linked'), `A10: a run with no fetch logs read-page, chat-request and first-content only (${events})`);
+  check(shown.map((r) => r.word).join() === 'reading,thinking,answering', `A10: the words shown are in event order, and never "checking" without a fetch (${shown.map((r) => r.word)})`);
+  const reqAt = log.find((r) => r.event === 'chat-request')?.t, firstAt = log.find((r) => r.event === 'first-content')?.t;
+  check(reqAt && firstAt - reqAt >= 850, `A10: "answering" waits for the first answer text: ${firstAt - reqAt} ms after the request, the mock holds the reply 900 ms`);
+  check(shown.length === 3 && shown.every((s, i) => i === 0 || s.t - shown[i - 1].t >= 390), `A10: each word stays at least 400 ms (${shown.map((s, i) => (i ? s.t - shown[i - 1].t : 0)).join(', ')} ms apart)`);
   check(shown.every((s) => log.some((r) => r.event && r.word === s.word && r.t <= s.t)), 'A10: every word shown came from a logged pipeline event that happened before it');
   log = await wordsRun({ mockPack: PACK, mockPackDelayMs: 1300 });
   events = log.filter((r) => r.event).map((r) => r.event); shown = log.filter((r) => r.kind === 'shown');
-  check(events.includes('fetch-pack') && shown.map((r) => r.word).join() === 'reading,checking,answering', `A10: with a real pack fetch, "checking" is shown between reading and answering (${events}; ${shown.map((r) => r.word)})`);
+  check(events.includes('fetch-pack') && shown.map((r) => r.word).join() === 'reading,checking,thinking,answering', `A10: with a real pack fetch, "checking" is shown between reading and thinking (${events}; ${shown.map((r) => r.word)})`);
   check(shown.every((s, i) => i === 0 || s.t - shown[i - 1].t >= 390), 'A10: each of the three words stays at least 400 ms');
   await setLocal({ mockPack: null, mockPackDelayMs: 0 });
   const pill = await (async () => { await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: ['[SHOW:Here.] Words.'], mockDelayMs: 900 }); await askTyped(page, sw, origin, 'what is this page'); return waitOverlay(page, (x) => x.bubble?.kind === 'thinking' && x.bubble.word, 4000); })();
@@ -254,7 +256,7 @@ try {
   await sleep(1500);
   await page.keyboard.press('Escape');
   await setLocal({ mockDelayMs: 0, voiceOn: true });
-  info(`word strings: ${['wordHearing', 'wordReading', 'wordChecking', 'wordAnswering', 'wordNewPage'].map((k) => STR.en[k]).join(' | ')}`);
+  info(`word strings: ${['wordHearing', 'wordReading', 'wordChecking', 'wordThinking', 'wordAnswering', 'wordNewPage'].map((k) => STR.en[k]).join(' | ')}`);
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {

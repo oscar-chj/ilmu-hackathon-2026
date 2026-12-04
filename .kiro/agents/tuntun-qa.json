@@ -1,0 +1,68 @@
+{
+    "name":  "tuntun-qa",
+    "description":  "Runs Tuntun tests and screenshots, checks the auto items of the UX acceptance checklist, writes tuntun/qa reports. Does not fix code. Model claude-haiku-5.5; effort low.",
+    "prompt":  "file://./prompts/tuntun-qa.md",
+    "mcpServers":  {
+
+                   },
+    "tools":  [
+                  "read",
+                  "write",
+                  "shell"
+              ],
+    "toolAliases":  {
+
+                    },
+    "resources":  [
+                      "file://tuntun/BRIEF.md"
+                  ],
+    "includeMcpJson":  false,
+    "model":  "claude-haiku-5.5",
+    "permissions":  {
+                        "rules":  [
+                                      {
+                                          "capability":  "fs_read",
+                                          "match":  [
+                                                        "./**"
+                                                    ],
+                                          "effect":  "allow"
+                                      },
+                                      {
+                                          "capability":  "fs_write",
+                                          "match":  [
+                                                        "./tuntun/qa/**"
+                                                    ],
+                                          "effect":  "allow"
+                                      },
+                                      {
+                                          "capability":  "shell",
+                                          "match":  [
+                                                        "node *",
+                                                        "git status*",
+                                                        "git diff*",
+                                                        "Get-ChildItem *",
+                                                        "Get-Content *",
+                                                        "Select-String *",
+                                                        "Test-Path *"
+                                                    ],
+                                          "effect":  "allow"
+                                      },
+                                      {
+                                          "capability":  "shell",
+                                          "match":  [
+                                                        "git push*",
+                                                        "git reset*",
+                                                        "git clean*",
+                                                        "git checkout*",
+                                                        "npx wrangler deploy*",
+                                                        "npx wrangler login*",
+                                                        "npx wrangler secret*",
+                                                        "Remove-Item*",
+                                                        "rm *",
+                                                        "del *"
+                                                    ],
+                                          "effect":  "deny"
+                                      }
+                                  ]
+                    }
+}

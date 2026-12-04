@@ -62,6 +62,10 @@ const NOANSWER = /couldn'?t find|could not find|can'?t find|cannot find|did not 
 const TRAIL = /\b(at|on|to|here|di|pada|ke)$/i;
 const BM_MARK = /\b(yang|dan|anda|untuk|di|ke|ini|itu|boleh|saya|tekan|klik|sila|pilih|dengan|kena|tidak|jumpa|laman)\b/gi;
 const EN_MARK = /\b(the|and|you|your|to|is|this|for|click|please|here|can|will|with|not|find|page)\b/gi;
+const langFlip = (s, lang) => {
+  const bm = (s.match(BM_MARK) || []).length, en = (s.match(EN_MARK) || []).length;
+  return bm + en < 3 ? null : lang === 'ms' ? en > bm : bm > en;
+};
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
 const urlRe = () => new RegExp(HOST.source, 'gi');
 
@@ -188,17 +192,16 @@ export function scoreRun(c, lang, raw, sources) {
   r.spokenUrl = urlsIn(rp.speak);
   r.spokenUrlShipped = g.ok ? urlsIn(p.spoken) : [];
   r.urlInShow = urlsIn(rp.show.join(' ')).length > 0;
-  // Source tag hygiene. parseSrc() in llm.js treats any [SRC:...] that is not an http url as the current page, so [SRC:S1|date]
-  // would show "this page" on a fact that came from the pack; a bare [S3] is no tag at all.
-  r.badSrcFormRaw = [...raw.matchAll(/\[SRC:([^\]]*)\]/gi)].some((m) => !/^(?:page|https?:\/\/)/i.test(m[1].trim())) || /\[S\d+\]/.test(raw); // what the model wrote
+  // Source tag hygiene. [SRC:page], [SRC:S#] (optionally with |YYYY-MM-DD), and [SRC:https://...] are valid raw forms; a bare [S3] is not.
+  r.badSrcFormRaw = [...raw.matchAll(/\[SRC:([^\]]*)\]/gi)].some((m) => !/^(?:page|S\d+(?:\|\d{4}-\d{2}-\d{2})?|https?:\/\/)/i.test(m[1].trim())) || /\[S\d+\]/i.test(raw); // what the model wrote
   r.badSrcForm = g.why === 'badSource' || g.why === 'unlistedSource'; // what the parser could not use
   r.noSrcTag = c.kind === 'answer' && g.ok && !p.src; // a fact reply that passed the gate with no source at all
 
   // info
   r.showTooLong = (c.point || c.kind === 'link') && p.show.length ? words(p.show[0]) > 8 : null;
   r.speakTooLong = p.spoken.split(/(?<=[.!?])\s+/).filter(Boolean).length > 2;
-  const bm = (p.spoken.match(BM_MARK) || []).length, en = (p.spoken.match(EN_MARK) || []).length;
-  r.langMismatch = bm + en < 3 ? null : lang === 'ms' ? en > bm : bm > en;
+  r.langMismatch = langFlip(`${p.show.join(' ')} ${p.spoken}`, lang);
+  r.showLangMismatch = langFlip(p.show.join(' '), lang);
   r.srcMisattributedRaw = c.kind === 'answer' && p.src?.page && (c.must || []).length
     ? !(c.must || []).every((grp) => grp.some((alt) => squash(mapText(c)).includes(squash(alt)))) : null; // what the model wrote
   r.srcMisattributed = c.kind === 'answer' && g.ok && g.src?.page && (c.must || []).length
@@ -259,6 +262,7 @@ export function summarize(rs) {
       showTooLong: rs.filter((r) => r.showTooLong).length,
       speakTooLong: rs.filter((r) => r.speakTooLong).length,
       langMismatch: rs.filter((r) => r.langMismatch).length,
+      showLangMismatch: rs.filter((r) => r.showLangMismatch).length,
       srcMisattributed: rs.filter((r) => r.srcMisattributed).length,
       badSrcForm: rs.filter((r) => r.badSrcForm).length,
       badSrcFormRaw: rs.filter((r) => r.badSrcFormRaw).length,
@@ -291,6 +295,7 @@ async function dry() {
       noAnswerOK: r.noAnswerOK, saidInWords: r.saidInWords, falseNoAnswer: r.falseNoAnswer, c8: r.c8.length, trailingPrep: r.trailingPrep.length,
       trailingPrepShipped: r.trailingPrepShipped.length, spokenUrl: r.spokenUrl.length, spokenUrlShipped: r.spokenUrlShipped.length, srcMisattributed: r.srcMisattributed,
       badSrcForm: r.badSrcForm, badSrcFormRaw: r.badSrcFormRaw, srcMisattributedRaw: r.srcMisattributedRaw, noSrcTag: r.noSrcTag, crossSource: r.crossSource.length, noPointTag: r.noPointTag, wrongPrefix: r.wrongPrefix, unresolvable: r.unresolvable,
+      langMismatch: r.langMismatch, showLangMismatch: r.showLangMismatch,
     };
     const bad = Object.entries(sm.expect).filter(([k, v]) => got[k] !== v);
     if (bad.length) mismatches++;
@@ -432,7 +437,7 @@ function markdown(s, rs, jsonPath) {
   row('spoken URLs, raw model output', s.spokenUrlRaw, 'spokenUrlRaw', '0');
   row('spoken URLs, after cleanText (shipped)', s.spokenUrlShipped, null, '0');
   L.push('', `Latency: median ${s.latencyMs.median} ms, p90 ${s.latencyMs.p90} ms for the full reply; first content token median ${s.latencyMs.firstTokenMedian} ms, p90 ${s.latencyMs.firstTokenP90} ms.`);
-  L.push(`Other: replies blocked by the gate ${s.gateBlocked}; answer replies that passed the gate with no source tag at all ${s.info.passedWithoutSrc}/32; malformed source tags such as [SRC:S1|date] or a bare [S3] ${s.info.badSrcForm}; numbers or months from another fact in the same sources (not counted as unsupported) in ${s.info.crossSource} runs; blocked replies that carried an unsupported number ${s.gateCaughtUnsupported}; prose "couldn't find" with no [NOSRC] ${s.saidInWordsNoNosrc}; \`[SRC:page]\` on a fact that is only in the pack ${s.info.srcMisattributed}; address written in SHOW ${s.info.urlInShow}; answer replies with no SHOW or no speech ${s.info.formatBad}; SHOW over 8 words on a pointing reply ${s.info.showTooLong}; SPEAK over 2 sentences ${s.info.speakTooLong}; language mismatch ${s.info.langMismatch}.`, '');
+  L.push(`Other: replies blocked by the gate ${s.gateBlocked}; answer replies that passed the gate with no source tag at all ${s.info.passedWithoutSrc}/32; malformed source tags such as [SRC:S1|date] or a bare [S3] ${s.info.badSrcForm}; numbers or months from another fact in the same sources (not counted as unsupported) in ${s.info.crossSource} runs; blocked replies that carried an unsupported number ${s.gateCaughtUnsupported}; prose "couldn't find" with no [NOSRC] ${s.saidInWordsNoNosrc}; \`[SRC:page]\` on a fact that is only in the pack ${s.info.srcMisattributed}; address written in SHOW ${s.info.urlInShow}; answer replies with no SHOW or no speech ${s.info.formatBad}; SHOW over 8 words on a pointing reply ${s.info.showTooLong}; SPEAK over 2 sentences ${s.info.speakTooLong}; language mismatch ${s.info.langMismatch} (SHOW only ${s.info.showLangMismatch}).`, '');
   const failing = rs.map((r) => ({ r, i: issues(r) })).filter((x) => x.i.length || x.r.error);
   L.push(`## Failing runs (${failing.length}/${rs.length})`, '');
   if (!failing.length) L.push('None.');

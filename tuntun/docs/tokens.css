@@ -40,7 +40,7 @@
   --tt-text-md: 18px;   /* status words, checklist items, captions */
   --tt-text-lg: 20px;   /* bubble SHOW text, menu labels */
   --tt-text-xl: 28px;   /* card title when there is no single fact */
-  --tt-text-fact: 40px; /* the one big fact on a card */
+  --tt-text-fact: 28px; /* the one big fact on a card (compacted from 40) */
   --tt-lh-tight: 1.15;
   --tt-lh-text: 1.45;
   --tt-weight-regular: 400;
@@ -74,7 +74,7 @@
   --tt-pill-h: 56px;
   --tt-menu-radius: 104px;      /* centre of the wheel to the centre of each option */
   --tt-menu-dead: 28px;         /* centre zone radius */
-  --tt-card-w: 380px;
+  --tt-card-w: 320px;
   --tt-corner-arm: 16px;        /* max arm length of a corner mark */
   --tt-corner-stroke: 3px;
   --tt-corner-halo: 2px;        /* cream outline under each mark, so it shows on dark banners */

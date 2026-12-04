@@ -95,10 +95,11 @@ function finish(stopReason, cancelled = false) {
 
 // Reply audio. A new reply cuts off the one still playing. The worker is told when it starts and when it ends.
 let audioEl = null;
-async function play({ base64, mime, turnId, tabId }) {
+async function play({ base64, mime, turnId, tabId, rate }) {
   speakStop(); // a streamed reply still playing is cut off too
   if (audioEl && !audioEl.paused && !audioEl.ended) audioEl.pause();
   const a = (audioEl = new Audio(`data:${mime};base64,${base64}`));
+  a.playbackRate = rate || 1;
   a.onplaying = () => up({ type: 'audio', ev: 'playing', turnId, tabId, at: Date.now() });
   a.onended = () => up({ type: 'audio', ev: 'ended', turnId, tabId, at: Date.now() });
   a.onerror = () => up({ type: 'audio', ev: 'error', turnId, tabId, message: a.error?.message || String(a.error?.code) });
@@ -117,12 +118,13 @@ function stopPlay() { audioEl?.pause(); speakStop(); return { ok: true }; }
 let actx = null, sess = null;
 const audioCtx = () => (actx ??= new AudioContext({ sampleRate: globalThis.TT_PCM.RATE }));
 
-function speakStream({ turnId, tabId, url, init }) {
+function speakStream({ turnId, tabId, url, init, rate }) {
   if (!sess || sess.turnId !== turnId) {
     speakStop();
-    sess = { turnId, tabId, abort: new AbortController(), sources: new Set(), nextAt: 0, played: false, noMore: false, pending: 0, chain: Promise.resolve(), dead: false, endTimer: 0, bytes: 0, chunks: 0 };
+    sess = { turnId, tabId, abort: new AbortController(), sources: new Set(), nextAt: 0, played: false, noMore: false, pending: 0, chain: Promise.resolve(), dead: false, endTimer: 0, bytes: 0, chunks: 0, rate: 1 };
   }
   const s = sess;
+  s.rate = rate || 1;
   s.pending++;
   const res = fetch(url, { ...init, signal: s.abort.signal });
   res.catch(() => {}); // handled below, when this part's turn to be read comes
@@ -162,10 +164,11 @@ function schedule(s, samples) {
   buf.copyToChannel(samples, 0);
   const src = ctx.createBufferSource();
   src.buffer = buf;
+  src.playbackRate.value = s.rate;
   src.connect(ctx.destination);
   const at = Math.max(s.nextAt, ctx.currentTime + 0.03); // behind the last chunk; after a gap, a few ms from now
   src.start(at);
-  s.nextAt = at + buf.duration;
+  s.nextAt = at + buf.duration / s.rate; // a slower chunk takes longer on the clock
   s.sources.add(src);
   src.onended = () => s.sources.delete(src);
   if (!s.played) { s.played = true; up({ type: 'audio', ev: 'playing', turnId: s.turnId, tabId: s.tabId, at: Date.now(), stream: true }); }
