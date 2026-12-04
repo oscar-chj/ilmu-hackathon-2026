@@ -133,36 +133,38 @@
     const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
     const area = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
 
-    // Spec S09 order: above-right, above-left, below-right, below-left of the marks (12 px away), then right and left, vertically centred.
-    // The first spot that fits the viewport (8 px margin), stays 8 px off the marks and covers no visible form control, button or link (+4 px) wins.
-    // If every one of those covers a control, the same sides slid along the marks in 40 px steps (up to 240 px) are tried next, and last the spot that covers the least.
+    // The reply bubble is centred on its marks, above them. Its tail points at the marks' centre x (or centre y, beside them).
+    // Order: above, then below (when there is no room above), then the sides, the side with more room first (when it fits neither above nor below).
+    // A spot that fits the viewport (8 px margin), stays 8 px off the marks and covers no control, label or heading (+4 px) wins.
+    // No centred spot clear: the same four in order, slid along the marks in 40 px steps (up to 240 px), then the fitting spot that covers the least.
+    // If none fits, the side with more room. The tail always points at the marks' centre, so a slid bubble's tail moves with it.
     function layout(place) {
       el.classList.remove('centre'); lastPlace = place || null;
       if (!place?.box) { rel = null; followFn = null; el.classList.add('centre'); el.style.left = el.style.top = ''; el.removeAttribute('data-side'); return; }
       const { box, blockers } = place;
-      const w = el.offsetWidth, h = el.offsetHeight, G = 12, M = 8, mid = (box.l + box.r) / 2, midY = (box.t + box.b) / 2;
+      const w = el.offsetWidth, h = el.offsetHeight, G = 12, M = 8;
+      const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
       const clampL = (l) => Math.max(M, Math.min(l, innerWidth - w - M)), clampT = (tp) => Math.max(M, Math.min(tp, innerHeight - h - M));
-      const cands = [];
-      const add = (side, l, t, pref) => cands.push({ side, l, t, r: l + w, b: t + h, pref });
-      [['above', 'right'], ['above', 'left'], ['below', 'right'], ['below', 'left']].forEach(([v, hz], order) => {
-        add(v, clampL(hz === 'right' ? mid : mid - w), v === 'above' ? box.t - G - h : box.b + G, order);
-      });
-      add('right', box.r + G, clampT(midY - h / 2), 4);
-      add('left', box.l - G - w, clampT(midY - h / 2), 5);
-      ['right', 'below', 'above', 'left'].forEach((side, order) => {
-        for (const off of [0, 40, -40, 80, -80, 120, -120, 160, -160, 200, -200, 240, -240]) {
-          if (side === 'right' || side === 'left') add(side, side === 'right' ? box.r + G : box.l - G - w, clampT(box.t + off), 1000 + order * 100 + Math.abs(off) * 2);
-          else add(side, clampL(box.l + off), side === 'below' ? box.b + G : box.t - G - h, 1000 + order * 100 + Math.abs(off) * 2);
+      const add = (side, l, t) => ({ side, l, t, r: l + w, b: t + h });
+      const freeR = innerWidth - box.r - M, freeL = box.l - M;
+      const sides = freeR >= freeL ? ['right', 'left'] : ['left', 'right'];
+      const order = ['above', 'below', ...sides];
+      const cands = []; // centred first (offset 0); only when no centred spot is clear, the same sides slide along the marks in 40 px steps (up to 240 px)
+      for (const off of [0, 40, -40, 80, -80, 120, -120, 160, -160, 200, -200, 240, -240]) {
+        for (const side of order) {
+          if (side === 'above' || side === 'below') cands.push(add(side, clampL(cx - w / 2 + off), side === 'above' ? box.t - G - h : box.b + G));
+          else cands.push(add(side, side === 'right' ? box.r + G : box.l - G - w, clampT(cy - h / 2 + off)));
         }
-      });
+      }
       const keepOut = { l: box.l - 8, t: box.t - 8, r: box.r + 8, b: box.b + 8 };
       const fits = (c) => c.l >= M && c.t >= M && c.r <= innerWidth - M && c.b <= innerHeight - M;
       const pad = (r) => ({ l: r.l - 4, t: r.t - 4, r: r.r + 4, b: r.b + 4 });
-      const cost = (c) => c.pref + (hit(c, keepOut) ? 1e9 : 0) + (fits(c) ? 0 : 1e8) + (blockers || []).reduce((s, r) => { const p = pad(r); return s + (hit(c, p) ? 1e4 + area(c, p) : 0); }, 0);
-      const best = cands.reduce((a, c) => (cost(c) < cost(a) ? c : a));
+      const cost = (c) => (hit(c, keepOut) ? 1e9 : 0) + (blockers || []).reduce((s, r) => { const p = pad(r); return s + (hit(c, p) ? 1e4 + area(c, p) : 0); }, 0);
+      const ok = cands.filter(fits);
+      const clear = ok.find((c) => cost(c) === 0);
+      const best = clear || (ok.length ? ok.reduce((a, c) => (cost(c) < cost(a) ? c : a)) : cands[2]);
       const left = Math.max(M, Math.min(best.l, innerWidth - w - M)), top = Math.max(M, Math.min(best.t, innerHeight - h - M));
       el.style.left = left + 'px'; el.style.top = top + 'px'; el.dataset.side = best.side;
-      const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
       const tail = (best.side === 'right' || best.side === 'left') ? Math.max(12, Math.min(h - 22, cy - top - 5)) : Math.max(12, Math.min(w - 22, cx - left - 5));
       el.style.setProperty('--tail', tail + 'px');
       rel = { dx: left - box.l, dy: top - box.t, box: { ...box } };

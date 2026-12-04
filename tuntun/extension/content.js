@@ -1,4 +1,4 @@
-// Tuntun content script, adapted from p3-dom-grounded-guide/extension/content.js: (1) page map from the DOM (elements and text blocks, redacted),
+﻿// Tuntun content script, adapted from p3-dom-grounded-guide/extension/content.js: (1) page map from the DOM (elements and text blocks, redacted),
 // (2) the answer: four corner marks on a mapped element or the words of a text block, a bubble and the checklist card.
 // Loaded after i18n.js, redact.js, overlay.js, buddy.js, bubble.js and menu.js; ask.js (listening, keys) loads after it.
 (() => {
@@ -397,7 +397,7 @@
 
   // ---------- bubble (C8) ----------
   // The bubble shows SHOW (short) when the voice is on and captions are off, otherwise SPEAK, so no information is lost.
-  // Beside the marks when there is a target (right, below, above, then left, clear of the page's controls and links), else at the top centre.
+  // Centred above the marks, below when there is no room above, else beside them, clear of the page's controls and links. No target: the top centre.
   const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const govUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)gov\.my$/i.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 
@@ -641,14 +641,14 @@
     const limit = Math.max(240, vh - top0 - M);
     const capRight = Math.max(240, Math.min(limit, vh - 200 - top0)); // the right column's height when the left is worse
 
-    // 0. Beside the highlight (N2): on the side with more free space, 12 px from the marks, top aligned with them, inside the viewport.
+    // 0. Beside the highlight (N2): on the side with more free space, 12 px from the marks, centred on them vertically, inside the viewport.
     // A highlight within 15% of the viewport width of the middle takes the nearer edge column instead. Nothing is centred.
     const hl = markBox();
     if (hl) {
       el.style.maxHeight = limit + 'px';
       h = el.offsetHeight;
       const cx = (hl.l + hl.r) / 2, G = 12;
-      const t = Math.max(top0, Math.min(hl.t, vh - h - M));
+      const t = Math.max(top0, Math.min(Math.round((hl.t + hl.b) / 2 - h / 2), vh - h - M)); // centred on the group, like the bubble
       const cands = [];
       if (Math.abs(cx - vw / 2) >= vw * 0.15) {
         const freeR = vw - hl.r - M, freeL = hl.l - M;

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><title>Kiraan cukai (contoh)</title>
+<style>
+  body{font:16px system-ui,sans-serif;margin:0;background:#faf9f5;color:#141413}
+  main{position:absolute;left:320px;top:120px;width:520px}
+  h2{font-size:22px;margin:0 0 12px}
+  p{margin:0 0 16px;line-height:1.5}
+  label{display:block;margin-bottom:6px}
+  input#pendapatan{width:200px;height:34px;font:16px system-ui;padding:0 8px;border:1px solid #888;border-radius:6px}
+  .row{margin-top:28px;display:flex;gap:12px}
+  button{height:40px;padding:0 18px;border-radius:8px;font:500 16px system-ui;cursor:pointer}
+  button.outline{background:#fff;border:1px solid #c64;color:#c64}
+  button.filled{background:#c64;border:1px solid #c64;color:#fff}
+</style></head>
+<body>
+  <main>
+    <h2>Maklumat pendapatan</h2>
+    <p>Isi pendapatan bercukai anda dalam kotak di bawah. Kemudian tekan Kira untuk melihat jumlah cukai yang perlu dibayar.</p>
+    <label for="pendapatan">Pendapatan bercukai (RM)</label>
+    <input id="pendapatan" type="text">
+    <div class="row">
+      <button type="button" class="outline">Set Semula</button>
+      <button type="button" class="filled">Kira</button>
+    </div>
+  </main>
+</body>
+</html>
