@@ -110,14 +110,15 @@ try {
     await waitOverlay(page, (x) => x.marks && x.card, 8000);
     await sleep(400);
     o = await overlay(page);
-    const header = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().bottom);
-    check(Math.abs(o.card.r - (w - 24)) <= 1 && o.card.t >= header + 15 && o.card.t <= header + 18 && !hit(o.card, CHAT(w, h)),
-      `B1: at ${w}x${h} the card is top-right, 16 px below the page header (card ${Math.round(o.card.l)},${Math.round(o.card.t)} to ${Math.round(o.card.r)},${Math.round(o.card.b)}; header ends ${Math.round(header)})`);
-    const was = { r: o.card.r, t: o.card.t };
+    const m = o.marks;
+    const beside = Math.abs(o.card.l - (m.r + 12)) <= 2 || Math.abs(o.card.r - (m.l - 12)) <= 2;
+    check(beside && !hit(o.card, CHAT(w, h)) && o.card.t >= 0 && o.card.b <= h,
+      `B1: at ${w}x${h} the card sits beside its highlight, 12 px from the marks (card ${Math.round(o.card.l)},${Math.round(o.card.t)} to ${Math.round(o.card.r)},${Math.round(o.card.b)}; marks ${Math.round(m.l)},${Math.round(m.t)} to ${Math.round(m.r)},${Math.round(m.b)})`);
+    const was = { l: o.card.l, r: o.card.r, t: o.card.t };
     await page.locator('.card .ghost[aria-label="Shrink"]').click();
     await sleep(400);
     o = await overlay(page);
-    check(!!o.mini && Math.abs(o.mini.r - was.r) <= 1 && Math.abs(o.mini.t - was.t) <= 1 && !hit(o.mini, CHAT(w, h)), `B1: at ${w}x${h} the shrunk pill stays in the card's corner (pill right ${Math.round(o.mini?.r)}, top ${Math.round(o.mini?.t)}; card was ${Math.round(was.r)}, ${Math.round(was.t)})`);
+    check(!!o.mini && Math.abs(o.mini.t - was.t) <= 1 && (Math.abs(o.mini.r - was.r) <= 1 || Math.abs(o.mini.l - was.l) <= 1) && !hit(o.mini, CHAT(w, h)), `B1: at ${w}x${h} the shrunk pill stays in the card's corner (pill ${Math.round(o.mini?.l)}-${Math.round(o.mini?.r)}, top ${Math.round(o.mini?.t)}; card was ${Math.round(was.l)}-${Math.round(was.r)}, ${Math.round(was.t)})`);
     await page.locator('.mini').click();
     await page.locator('.card .ghost[aria-label="Close"]').click();
   }

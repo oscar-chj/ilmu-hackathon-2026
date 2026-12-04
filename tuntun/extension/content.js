@@ -450,8 +450,10 @@
   function paintBubble() {
     if (!answer) return;
     const a = answer;
-    // Voice off: the reply text is the captions, at the top centre (the same spot as a bubble with nothing to point at). The marks still show; no bubble sits beside the page.
+    // Voice off: the reply text is the captions, at the top centre, and only when the Captions setting is on. With both off, the reply shows
+    // nothing but the marks (and the card for [VIEW:card]).
     const quiet = !prefs.voice;
+    if (quiet && !prefs.captions) { bub.hide(); layoutCard(); return; }
     // With voice on, the bubble beside the marks is for [VIEW:label] only (flag at the top). [VIEW:card] shows the card alone. With a target, any other view shows the marks alone.
     if (!quiet && (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label')))) { bub.hide(); layoutCard(); return; }
     const full = quiet || prefs.captions || a.audioFailed;
@@ -593,6 +595,7 @@
   // The top bar (listening, typing, thinking) is kept clear too: the card starts below it.
   function topBarRects() { return [ui.bar, ui.typebar, ui.pill].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()); }
   function topBarBottoms() { return topBarRects().map((r) => r.bottom); }
+  //   0. Beside the highlight (the marks), on the side with more free space, when there is one.
   //   1. Top-right, 16 px below the page header, when it covers no link, heading, label or form control, and not the marks or the bubble.
   //   2. Otherwise the least-covering spot on the left side, clear of the dock and its two hover circles.
   // The shrunk pill keeps the corner the card was in: same side, same top.
@@ -626,7 +629,7 @@
 
     if (shrunk) { // the pill: the card's corner, then down that column until it is clear of the marks and the bubble
       const side = cardSpot?.side || 'right', t0 = cardSpot?.top ?? top0;
-      const l = side === 'right' ? vw - w - M : (cardSpot?.left ?? 64);
+      const l = cardSpot?.left ?? (side === 'right' ? vw - w - M : 64); // the card's own left edge: a card beside a highlight is not on the edge
       let t = t0;
       while (t + h < vh - M && keepOut.some((k) => hit(rectAt(l, t), k))) t += 24;
       Object.assign(el.style, { left: l + 'px', top: t + 'px' });
@@ -637,6 +640,27 @@
     // On the right it must also stay out of the chat-widget corner; a card too tall for that goes to the left instead of shrinking.
     const limit = Math.max(240, vh - top0 - M);
     const capRight = Math.max(240, Math.min(limit, vh - 200 - top0)); // the right column's height when the left is worse
+
+    // 0. Beside the highlight (N2): on the side with more free space, 12 px from the marks, top aligned with them, inside the viewport.
+    // A highlight within 15% of the viewport width of the middle takes the nearer edge column instead. Nothing is centred.
+    const hl = markBox();
+    if (hl) {
+      el.style.maxHeight = limit + 'px';
+      h = el.offsetHeight;
+      const cx = (hl.l + hl.r) / 2, G = 12;
+      const t = Math.max(top0, Math.min(hl.t, vh - h - M));
+      const cands = [];
+      if (Math.abs(cx - vw / 2) >= vw * 0.15) {
+        const freeR = vw - hl.r - M, freeL = hl.l - M;
+        const sides = freeR >= freeL ? ['right', 'left'] : ['left', 'right'];
+        for (const s of sides) cands.push({ side: s, l: s === 'right' ? hl.r + G : hl.l - G - w });
+      }
+      cands.push({ side: cx < vw / 2 ? 'left' : 'right', l: cx < vw / 2 ? M : vw - w - M }); // the nearer edge column
+      for (const c of cands) {
+        if (c.l < M || c.l + w > vw - M) continue;
+        if (costOf(rectAt(c.l, t), { dock: true }) < 1e4) { place(c.side, c.l, t); return; }
+      }
+    }
     const right = { l: vw - w - M, t: top0, r: vw - M, b: top0 + Math.min(h, limit) };
     const rightCost = costOf(right);
     if (rightCost < 1e4) { el.style.maxHeight = limit + 'px'; place('right', right.l, right.t); return; }
@@ -831,9 +855,9 @@
     return null;
   }
 
-  // The reply is still arriving and the user reads SPEAK (voice off or captions on): show it as it grows (S10c).
+  // The reply is still arriving and the user reads SPEAK (captions on, or voice off with captions on): show it as it grows (S10c).
   function partial(m) {
-    if (!bub || answer || core.state === 'listening' || !m.text) return;
+    if (!bub || answer || core.state === 'listening' || !m.text || !prefs.captions) return;
     bub.bubble({ kind: 'reply', text: m.text, speak: true }, null);
   }
 

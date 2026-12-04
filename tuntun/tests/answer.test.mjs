@@ -71,7 +71,7 @@ try {
   check(o?.bubble?.text === SPEAK1 && /Voice unavailable/.test(o.bubble.small), `audio failed: the bubble shows SPEAK and "${o?.bubble?.small}"`);
 
   // ---- voice off: SPEAK, and nothing is sent to TTS ----
-  await setLocal({ voiceOn: false });
+  await setLocal({ voiceOn: false, captionsOn: true }); // voice-off reply text shows only when the Captions setting is on
   const before = await ttsCount();
   const SPEAK2 = 'Press this link to begin.';
   o = await ask(`[SHOW:Start here.] ${SPEAK2} [POINT:${efiling}]`);
@@ -80,8 +80,7 @@ try {
   check((await ttsCount()) === before, 'voice off: no text-to-speech request');
   let row = await until(async () => { const r = (await latLog()).at(-1); return r?.ms.ring != null ? r : null; });
   check(row?.noAudio === true && row.ms.audioPlaying == null && row.ms.ring != null, `voice off: latency row has noAudio and a ring time (${JSON.stringify(row?.ms)})`);
-  await setLocal({ voiceOn: true });
-
+  await setLocal({ voiceOn: true, captionsOn: false });
   // ---- card: several SHOW tags + a source ----
   o = await ask(`[VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport][SRC:https://www.imi.gov.my/passport|2025-11-20] You need two documents, and I put them on screen. [POINT:${efiling}]`);
   check(o?.card?.title === 'What to bring' && o.card.items.join('|') === 'Your MyKad|Your old passport', `card shows the title as its big fact and one line per document (${JSON.stringify(o?.card?.items)})`);
