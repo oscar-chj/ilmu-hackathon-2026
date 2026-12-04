@@ -138,4 +138,6 @@ const vAmt = parseReply('[SRC:page][VIEW:highlight][SHOW:Daily limit.] Individua
 check(vAmt.viewTag === 'highlight' && vAmt.view === 'card' && vAmt.backstops === 1 && vAmt.backstopKinds.join() === 'amount' && !!vAmt.card?.items.some((x) => /RM5,?000/.test(x)), `VIEW backstop: a highlight with an amount becomes a card (view ${vAmt.view}, kinds ${vAmt.backstopKinds})`);
 const vDoc = parseReply('[SRC:page][VIEW:highlight][SHOW:Bring these][SHOW:Your MyKad] Bring your MyKad. [POINT:none]');
 check(vDoc.view === 'card' && vDoc.backstopKinds.includes('document'), 'VIEW backstop: a document word in SHOW forces the card too');
+const rdc = parseReply('[SRC:page][SHOW:Call Ahmad [redacted]][POINT:none] Call the number [redacted] to ask. [POINT:none]');
+check(rdc.show.join() === 'Call Ahmad' && !/redacted|\[|\]/.test(rdc.speak + ' ' + rdc.show.join(' ')), `a stray [redacted] never splits a SHOW tag or reaches the screen or the voice (show ${JSON.stringify(rdc.show)}, speak ${JSON.stringify(rdc.speak)})`);
 done();
