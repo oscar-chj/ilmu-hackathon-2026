@@ -103,6 +103,7 @@ const histS1Unresolved = replyForHistory(parseReply('[SRC:S1][SHOW:File via MyTa
 check(histS1Unresolved === '[SHOW:File via MyTax] Use MyTax.', `unresolved S1 does not leak S1 into history ("${histS1Unresolved}")`);
 check(/\[SRC:S1\]/.test(sys) && /\[SRC:S2\]/.test(sys) && /\[SRC:S1\]/.test(systemPrompt('ms')) && /\[SRC:S2\]/.test(systemPrompt('ms')), 'prompts instruct and exemplify [SRC:S1]/[SRC:S2]');
 check(/without "Step 1:" or "Langkah 1:"/.test(sys), 'prompt instructs against Step/Langkah prefixes in SHOW');
+check(/both SHOW and the spoken part are in English/.test(sys) && /both SHOW and the spoken part are in Bahasa Melayu/.test(systemPrompt('ms')), 'prompts remind that both SHOW and SPEAK stay in the reply language');
 const steps = parseReply('[SRC:page][SHOW:Step 1: Open MyTax][SHOW:Langkah 2. Fill form][SHOW:Step 2] Open MyTax. [POINT:5]');
 check(steps.show.join('|') === 'Open MyTax|Fill form|Step 2', `step prefixes with punctuation are stripped, bare Step 2 is kept ("${steps.show.join('|')}")`);
 const c8r = parseReply('[SRC:S1][SHOW:Replacement fee] Pay RM400 within 5 tahun with 10% penalty before 15th May.');
