@@ -5,6 +5,9 @@
   if (window.__ttLoaded) return;
   window.__ttLoaded = true;
 
+  // true: the bubble beside the corner marks is drawn, only for a reply tagged [VIEW:label]. false: no pointing bubble; the marks stay.
+  const SHOW_POINT_BUBBLE = true;
+
   const SEL = 'input:not([type=hidden]),select,textarea,button,a[href],[role],h1,h2,h3,h4,h5,h6,summary';
   const NATIVE_SEL = 'input:not([type=hidden]),select,textarea,button,a[href],h1,h2,h3,h4,h5,h6,summary';
   const INTERACTIVE_ROLE = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'checkbox', 'radio', 'switch', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'heading']);
@@ -447,6 +450,8 @@
   function paintBubble() {
     if (!answer) return;
     const a = answer;
+    // The bubble beside the marks is for [VIEW:label] only (flag at the top). [VIEW:card] shows the card alone. With a target, any other view shows the marks alone.
+    if (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label'))) { bub.hide(); layoutCard(); return; }
     const full = !prefs.voice || prefs.captions || a.audioFailed;
     let text = (full ? a.msg.speak : a.msg.showText) || a.msg.speak;
     if (!full && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;

@@ -143,7 +143,7 @@ try {
   o = await overlay(portal);
   const sel = await portal.evaluate(() => { const r = getSelection().getRangeAt(0).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
   check(!!o && Math.abs(o.marks.l - (sel.l - 6)) <= 2 && Math.abs(o.marks.r - (sel.r + 6)) <= 2 && Math.abs(o.marks.t - (sel.t - 6)) <= 2 && Math.abs(o.marks.b - (sel.b + 6)) <= 2, 'S17: the corner marks frame the selection (+6 px)');
-  check(o && !hit(o.bubble, { l: sel.l - 8, t: sel.t - 8, r: sel.r + 8, b: sel.b + 8 }), 'S17: the bubble stays off the selection');
+  check(o && (!o.bubble || !hit(o.bubble, { l: sel.l - 8, t: sel.t - 8, r: sel.r + 8, b: sel.b + 8 })), 'S17: the bubble stays off the selection');
   const asked = JSON.stringify((await local('mockChatLog')).mockChatLog[0]?.at(-1));
   check(/Explain this text/.test(asked) && /Pegawai bertugas: Ahmad bin Ali/.test(asked) && asked.includes('[redacted]') && !/900101|345 6789|ahmad@example/.test(asked), 'S17: the selected text is redacted before it is sent (the IC, phone and email are gone)');
   info(`explain question sent: ${asked.slice(0, 200)}`);

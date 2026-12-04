@@ -42,7 +42,7 @@ try {
     await askTyped(page, sw, origin, q);
     return waitOverlay(page, (o) => o.card || o.mini, 10000);
   };
-  const CARD = (id) => `[SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport][SHOW:The payment receipt][SRC:page][FOR:passport collection] Please bring these. ${id ? `[POINT:${id}]` : ''}`;
+  const CARD = (id) => `[VIEW:card][SHOW:3 documents][SHOW:Your MyKad][SHOW:Your old passport][SHOW:The payment receipt][SRC:page][FOR:passport collection] Please bring these. ${id ? `[POINT:${id}]` : ''}`;
 
   // ---- S11: what the card holds ----
   let tab = await open('pasport.html');
@@ -89,13 +89,13 @@ try {
       tab = await open(name);
       const id = await firstLink(tab, /^\d+ (link|button|textbox) /);
       o = await ask(CARD(id), `card on ${name}`);
-      await waitOverlay(page, (x) => x.marks && x.bubble?.kind === 'text', 8000);
+      await waitOverlay(page, (x) => x.marks && x.card, 8000);
       await sleep(500);
       o = await overlay(page);
       const rects = await pageRects(page);
       const covered = rects.filter((r) => hit(o.card, r)).map((r) => `${r.what} "${r.text}"`);
       const chat = { l: w - 400, t: h - 200, r: w, b: h };
-      check(covered.length === 0 && !hit(o.card, chat) && !hit(o.card, { l: o.marks.l - 8, t: o.marks.t - 8, r: o.marks.r + 8, b: o.marks.b + 8 }) && !hit(o.card, o.bubble) && o.card.l >= 0 && o.card.r <= w && o.card.t >= 0 && o.card.b <= h,
+      check(covered.length === 0 && !hit(o.card, chat) && !hit(o.card, { l: o.marks.l - 8, t: o.marks.t - 8, r: o.marks.r + 8, b: o.marks.b + 8 }) && (!o.bubble || !hit(o.card, o.bubble)) && o.card.l >= 0 && o.card.r <= w && o.card.t >= 0 && o.card.b <= h,
         `A15: on ${name} at ${w}x${h} the card (${Math.round(o.card.l)},${Math.round(o.card.t)}) covers no link, heading, control or label, nor the marks, the bubble or the bottom-right chat corner${covered.length ? `: ${covered.join('; ')}` : ''}`);
     }
   }
@@ -107,7 +107,7 @@ try {
     await page.setViewportSize({ width: w, height: h });
     tab = await open('pasport.html');
     o = await ask(CARD(await firstLink(tab, / link "Kutipan Pasport"/)), 'free top right');
-    await waitOverlay(page, (x) => x.marks && x.bubble?.kind === 'text', 8000);
+    await waitOverlay(page, (x) => x.marks && x.card, 8000);
     await sleep(400);
     o = await overlay(page);
     const header = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().bottom);
@@ -126,7 +126,7 @@ try {
     await page.setViewportSize({ width: w, height: h });
     tab = await open('pojok.html');
     o = await ask(CARD(await firstLink(tab, / link "Kutipan Pasport"/)), 'busy top right');
-    await waitOverlay(page, (x) => x.marks && x.bubble?.kind === 'text', 8000);
+    await waitOverlay(page, (x) => x.marks && x.card, 8000);
     await sleep(400);
     o = await overlay(page);
     const hard = (await pageRects(page)).filter((r) => hit(o.card, r)).map((r) => `${r.what} "${r.text}"`);
@@ -146,12 +146,12 @@ try {
   // ---- S14: a steps card ----
   tab = await open('index.html');
   const ef = await firstLink(tab, / link "Perkhidmatan e-Filing"/);
-  o = await ask(`[SHOW:Your steps][SHOW:Open e-Filing][SHOW:Pick Form BE][SHOW:Fill in income][SRC:page] Now pick the form. [POINT:${ef}] [STEP:2/3:Pick Form BE]`);
+  o = await ask(`[VIEW:card][SHOW:Your steps][SHOW:Open e-Filing][SHOW:Pick Form BE][SHOW:Fill in income][SRC:page] Now pick the form. [POINT:${ef}] [STEP:2/3:Pick Form BE]`);
   await sleep(400);
   o = await overlay(page);
   check(o.card.eyebrow.startsWith('Steps') && o.card.title === 'Step 2 of 3' && o.card.sub === '' && o.card.done.join() === 'true,false,false', `S14: a steps card shows "Step 2 of 3" as its fact, has no line under it when the reply names no task (never the portal's name), and ticks the finished step (${o.card.title}; ${o.card.sub})`);
   // N1: six rows on a 1366x768 window never scroll; the card grows to the window (card bottom <= 768 - 24) and stays out of the chat corner
-  o = await ask('[SHOW:Your steps in the long portal][SHOW:Open e-Filing][SHOW:Pick Form BE][SHOW:Fill in your income][SHOW:Add your employer details][SHOW:Check everything][SHOW:Send the form][SRC:page][FOR:Form BE] Now pick the form. [POINT:' + ef + '] [STEP:2/6:Pick Form BE]');
+  o = await ask('[VIEW:card][SHOW:Your steps in the long portal][SHOW:Open e-Filing][SHOW:Pick Form BE][SHOW:Fill in your income][SHOW:Add your employer details][SHOW:Check everything][SHOW:Send the form][SRC:page][FOR:Form BE] Now pick the form. [POINT:' + ef + '] [STEP:2/6:Pick Form BE]');
   await sleep(400);
   o = await overlay(page);
   check(o.card.items.length === 6 && o.card.listCut === 0 && !o.card.scrollHint && o.card.b <= 768 - 24 && !(o.card.r > 1366 - 400 && o.card.b > 768 - 200), `N1: 6 rows show in full with no scroll (cut ${o.card.listCut}px, card bottom ${Math.round(o.card.b)}, right ${Math.round(o.card.r)})`);
@@ -159,7 +159,7 @@ try {
   check(/Poppins/.test(nowBold), `S14: the current step row is set in the heading font (${nowBold.slice(0, 40)})`);
   const many = Array.from({ length: 8 }, (_, i) => `[SHOW:Item ${i + 1}]`).join('');
   await page.locator('.card .ghost[aria-label="Close"]').click();
-  o = await ask(`[SHOW:Papers]${many}[SRC:page] Eight things. [POINT:${ef}]`);
+  o = await ask(`[VIEW:card][SHOW:Papers]${many}[SRC:page] Eight things. [POINT:${ef}]`);
   check(o.card.items.length === 6, `a card shows at most 6 items first (${o.card.items.length})`);
   await page.locator('.card .more').click();
   check((await overlay(page)).card.items.length === 8, '"Show all 8" shows the rest');
@@ -168,7 +168,7 @@ try {
   await page.locator('.card .ghost[aria-label="Close"]').click();
   tab = await open('index.html');
   const ef2 = await firstLink(tab, / link "Perkhidmatan e-Filing"/);
-  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] Bring it. [POINT:${ef2}]`);
+  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] Bring it. [POINT:${ef2}]`);
   check(o.card.href === 'https://www.imi.gov.my/passport' && o.card.goLabel === 'Open the official page', `A17: a source from the pack on *.gov.my gives an "Open the official page" button (${o.card.href})`);
   const tabs0 = context.pages().length;
   await sleep(500);
@@ -209,7 +209,7 @@ try {
   await setLocal({ lang: 'ms', mockPack: PACK });
   tab = await open('index.html');
   const ef3 = await firstLink(tab, / link "Perkhidmatan e-Filing"/);
-  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][SHOW:3 dokumen][SHOW:MyKad anda][SHOW:Pasport lama][FOR:pasport] Bawa ini. [POINT:${ef3}]`);
+  o = await ask(`[SRC:https://www.imi.gov.my/passport|2020-01-01][VIEW:card][SHOW:3 dokumen][SHOW:MyKad anda][SHOW:Pasport lama][FOR:pasport] Bawa ini. [POINT:${ef3}]`);
   await page.locator('.card .item').nth(0).dispatchEvent('click');
   o = await overlay(page);
   check(o.card.eyebrow.startsWith('Apa perlu dibawa') && /1 daripada 2 selesai/.test(o.card.eyebrow) && o.card.sub === 'Untuk pasport anda' && o.card.shrinkLabel === 'Kecilkan' && o.card.goLabel === 'Buka laman rasmi', `Malay: eyebrow kind, progress, the "Untuk ... anda" line, icon labels and the button (${o.card.eyebrow}; ${o.card.sub}; ${o.card.goLabel})`);

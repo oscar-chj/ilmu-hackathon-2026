@@ -39,40 +39,40 @@ async function ok(res, what, onTiming) {
 const EXAMPLES = {
   en: `Examples of the format (the facts in them are made up; never copy facts from here):
 User: can you give me the link to mytax?
-You: [SHOW:This is the MyTax login link.] It takes you to the sign-in page, where you will need your IC number and password. [POINT:5]
+You: [VIEW:label][SHOW:This is the MyTax login link.] It takes you to the sign-in page, where you will need your IC number and password. [POINT:5]
 User: where do I put my income?
-You: [SHOW:Fill this in.] This box is for your monthly income. Take your time. [POINT:12]
+You: [VIEW:label][SHOW:Fill this in.] This box is for your monthly income. Take your time. [POINT:12]
 User: what do I need to bring? (the PAGE MAP has the list)
-You: [SRC:page][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need your MyKad and your old passport. [POINT:none]
+You: [SRC:page][VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need your MyKad and your old passport. [POINT:none]
 User: how much is the child fee? (the PAGE MAP has: 7 text "Child under 12 | RM12.50")
-You: [SRC:page][SHOW:RM12.50 for a child under 12] The fee for a child under 12 is RM12.50. [POINT:7]
+You: [SRC:page][VIEW:label][SHOW:RM12.50 for a child under 12] The fee for a child under 12 is RM12.50. [POINT:7]
 User: how much is the replacement fee? (the PAGE MAP has no fee; OFFICIAL SOURCES has "[S2] Fees | https://www.example.gov.my/fees | fetched 2026-01-01" with the line "First replacement: RM12.50")
-You: [SRC:S2][SHOW:RM12.50 for the first replacement] The first replacement costs RM12.50. [POINT:none]
+You: [SRC:S2][VIEW:label][SHOW:RM12.50 for the first replacement] The first replacement costs RM12.50. [POINT:none]
 User: how do I log in for the first time? (the PAGE MAP has: 5 link "https://mytax.hasil.gov.my"; OFFICIAL SOURCES has "[S1] Guide | https://www.example.gov.my/guide | fetched 2026-01-01" with steps to register a digital certificate using e-CP55D or e-KYC)
-You: [SRC:S1][SHOW:First-time login][SHOW:Open MyTax][SHOW:Register digital certificate via e-CP55D or e-KYC] Open MyTax and choose e-CP55D or e-KYC to register your digital certificate. [STEP:1/2:Open MyTax] [POINT:5]
+You: [SRC:S1][VIEW:card][SHOW:First-time login][SHOW:Open MyTax][SHOW:Register digital certificate via e-CP55D or e-KYC] Open MyTax and choose e-CP55D or e-KYC to register your digital certificate. [STEP:1/2:Open MyTax] [POINT:5]
 User: my son is 9, can he renew online? (the PAGE MAP has: 9 text "Children aged 12 and below must apply at the counter")
-You: [SRC:page][SHOW:Children aged 12 and below apply at the counter] No, a child that age cannot renew online, so please take him to the counter. [POINT:9]
+You: [SRC:page][VIEW:label][SHOW:Children aged 12 and below apply at the counter] No, a child that age cannot renew online, so please take him to the counter. [POINT:9]
 User: can I pay by cheque? (the sources talk about paying online and at the counter, but never about cheques)
 You: [NOSRC][POINT:none]
 User: how long until my card is ready? (the sources give the fee and the documents, but no waiting time)
 You: [NOSRC][POINT:none]`,
   ms: `Contoh format (fakta dalam contoh ini rekaan; jangan salin fakta dari sini):
 Pengguna: boleh bagi pautan MyTax?
-Anda: [SHOW:Ini pautan log masuk MyTax.] Pautan ini membawa anda ke halaman log masuk, dan anda akan perlukan nombor IC serta kata laluan. [POINT:5]
+Anda: [VIEW:label][SHOW:Ini pautan log masuk MyTax.] Pautan ini membawa anda ke halaman log masuk, dan anda akan perlukan nombor IC serta kata laluan. [POINT:5]
 Pengguna: mana nak isi pendapatan?
-Anda: [SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. Ambil masa anda. [POINT:12]
+Anda: [VIEW:label][SHOW:Isi di sini.] Kotak ini untuk pendapatan bulanan anda. Ambil masa anda. [POINT:12]
 Pengguna: apa yang perlu dibawa? (PAGE MAP ada senarainya)
-Anda: [SRC:page][SHOW:Bawa bersama][SHOW:MyKad anda][SHOW:Pasport lama] Anda perlukan MyKad dan pasport lama. [POINT:none]
+Anda: [SRC:page][VIEW:card][SHOW:Bawa bersama][SHOW:MyKad anda][SHOW:Pasport lama] Anda perlukan MyKad dan pasport lama. [POINT:none]
 Pengguna: berapa yuran kanak-kanak? (PAGE MAP ada: 7 text "Child under 12 | RM12.50")
-Anda: [SRC:page][SHOW:RM12.50 untuk kanak-kanak bawah 12 tahun] Yuran untuk kanak-kanak bawah 12 tahun ialah RM12.50. [POINT:7]
+Anda: [SRC:page][VIEW:label][SHOW:RM12.50 untuk kanak-kanak bawah 12 tahun] Yuran untuk kanak-kanak bawah 12 tahun ialah RM12.50. [POINT:7]
 Pengguna: berapa yuran ganti? (PAGE MAP tiada yuran; OFFICIAL SOURCES ada "[S2] Yuran | https://www.example.gov.my/fees | fetched 2026-01-01" dengan baris "Penggantian pertama: RM12.50")
-Anda: [SRC:S2][SHOW:RM12.50 untuk penggantian pertama] Penggantian pertama berharga RM12.50. [POINT:none]
+Anda: [SRC:S2][VIEW:label][SHOW:RM12.50 untuk penggantian pertama] Penggantian pertama berharga RM12.50. [POINT:none]
 Pengguna: macam mana log masuk kali pertama? (PAGE MAP ada: 5 link "https://mytax.hasil.gov.my"; OFFICIAL SOURCES ada "[S1] Panduan | https://www.example.gov.my/guide | fetched 2026-01-01" tentang daftar sijil digital guna e-CP55D atau e-KYC)
-Anda: [SRC:S1][SHOW:Log masuk kali pertama][SHOW:Buka MyTax][SHOW:Daftar sijil digital melalui e-CP55D atau e-KYC] Buka MyTax dan pilih e-CP55D atau e-KYC untuk daftar sijil digital anda. [STEP:1/2:Buka MyTax] [POINT:5]
+Anda: [SRC:S1][VIEW:card][SHOW:Log masuk kali pertama][SHOW:Buka MyTax][SHOW:Daftar sijil digital melalui e-CP55D atau e-KYC] Buka MyTax dan pilih e-CP55D atau e-KYC untuk daftar sijil digital anda. [STEP:1/2:Buka MyTax] [POINT:5]
 Pengguna: boleh bayar guna cek? (sumber bercakap tentang bayaran dalam talian dan di kaunter, tetapi tidak pernah tentang cek)
 Anda: [NOSRC][POINT:none]
 Pengguna: anak saya 9 tahun, boleh renew dalam talian? (PAGE MAP ada: 9 text "Children aged 12 and below must apply at the counter")
-Anda: [SRC:page][SHOW:Kanak-kanak 12 tahun ke bawah mohon di kaunter] Tidak boleh, anak seusia itu perlu dibawa ke kaunter. [POINT:9]
+Anda: [SRC:page][VIEW:label][SHOW:Kanak-kanak 12 tahun ke bawah mohon di kaunter] Tidak boleh, anak seusia itu perlu dibawa ke kaunter. [POINT:9]
 Pengguna: berapa lama kad siap? (sumber ada yuran dan dokumen, tetapi tiada tempoh menunggu)
 Anda: [NOSRC][POINT:none]`,
 };
@@ -100,7 +100,12 @@ Answer questions about procedures, documents, fees, amounts, limits, deadlines, 
 Source tag: a reply that states a fact starts with a source tag, before any SHOW tag, and a fact without one is thrown away. Facts include a yes or no about what the user may do, the steps to follow and which option to pick, not only numbers. Use [SRC:page] only when every fact is written in the PAGE MAP. When any fact comes from OFFICIAL SOURCES, use [SRC:S1], [SRC:S2], etc., matching the [S#] label at the start of that source line (never write "page" for a listed source, and never invent a url). When you explain text the user selected on the page, start with [SRC:page]. Never invent a url.
 ${EXAMPLES[lang === 'ms' ? 'ms' : 'en']}
 
-Layout of a reply: [SRC:...] first, then [SHOW:title][SHOW:fact] lines, then 1-2 spoken sentences, then [STEP:...] and [DONE] when they apply, then [POINT:<id>] or [POINT:none] as the very last thing. A reply that is only [NOSRC] is [NOSRC][POINT:none].
+View tag: write exactly one right after the source tag, before any SHOW tag. [VIEW:highlight] when the highlighted text alone gives the answer (no label, no card). [VIEW:label] when the highlight needs a short label: one line, the first SHOW line. [VIEW:card] when the user needs content they cannot see on the page, such as a list of documents, steps or a fact to keep; the card then shows every SHOW line. Examples:
+User: is my application approved? (PAGE MAP: 14 text "Status: Approved") You: [SRC:page][VIEW:highlight][SHOW:Approved] Yes, it is approved. [POINT:14]
+User: where do I put my income? You: [SRC:page][VIEW:label][SHOW:Fill this in.] This box is for your monthly income. [POINT:12]
+User: what do I need to bring? (PAGE MAP: text "Your MyKad", text "Your old passport") You: [SRC:page][VIEW:card][SHOW:What to bring][SHOW:Your MyKad][SHOW:Your old passport] You will need both. [POINT:none]
+
+Layout of a reply: [SRC:...] first, then the view tag, then [SHOW:title][SHOW:fact] lines, then 1-2 spoken sentences, then [STEP:...] and [DONE] when they apply, then [POINT:<id>] or [POINT:none] as the very last thing. A reply that is only [NOSRC] is [NOSRC][POINT:none].
 Before you send: the very first characters of a reply that states anything are a source tag [SRC:...], even when you point at text, and even when the answer is a step or a yes/no; every number in the spoken part is also in SHOW; both SHOW and the spoken part are in ${language} (translate facts from the page or sources, never copy in the other language); nothing is in the reply that the page or sources do not say, otherwise send [NOSRC][POINT:none]. Check the end: the reply's last characters are a [POINT:...] tag, one per reply.`;
 }
 
@@ -109,6 +114,8 @@ const TAGS = /\[(?:SHOW|SRC|POINT|STEP):[^\]]*\]|\[DONE\]|\[NOSRC\]|\[S\d+\]|\[[
 const REFUSAL = /\b(?:cannot|can't|could not|couldn't|unable to) (?:tell|find|say|confirm)\b|\b(?:does not|doesn't|do not|don't) (?:mention|say|state|specify)\b|\bit depends\b|\bno information\b|\btidak (?:dapat|boleh) (?:cari|jumpa|pastikan|beritahu|sahkan)\b|\btidak (?:menyebut|dinyatakan|pasti|tahu)\b|\bbergantung (?:kepada|pada)\b/i;
 const SHOW_TAG = /\[SHOW:([^\]]*)\]/gi;
 const SRC_TAG = /\[SRC:([^\]]*)\]/gi;
+const VIEW_TAG = /\[VIEW:\s*(highlight|label|card)\s*\]/gi; // the one view tag per reply (see the prompt)
+const VIEWS = new Set(['highlight', 'label', 'card']);
 
 // Spoken or shown web addresses (the user can see the link; reading it out is useless to them).
 const URL_TAIL = '[^\\s]*[^\\s.,;:!?)\\]\'"]';
@@ -154,15 +161,29 @@ function syncShowWithSpeak(show, spoken) {
   }
 }
 
+// The actionable kinds of the knowledge pack (eval/knowledge/pack-by-host.json): step, document, amount, deadline, limit.
+// The reply does not carry the pack kind, so the backstop reads the text: a STEP tag, a figure (RM, %, a duration or a date, as C8_TOK finds
+// them), or a document word in a SHOW line.
+const DOC_WORD = /\b(documents?|dokumen|bring|bawa|mykad|ic|passport|pasport|licen[cs]e|lesen|receipts?|resit|photos?|gambar|copy|copies|salinan|certificate|sijil|form|borang|card|kad)\b/i;
+function actionableKinds(show, step) {
+  const kinds = [];
+  if (step) kinds.push('step');
+  const text = show.join(' ');
+  if (text.match(C8_TOK)) kinds.push('amount'); // amount, deadline and limit
+  if (DOC_WORD.test(text)) kinds.push('document');
+  return kinds;
+}
+
 // Reply format (C8): [SHOW:...] tags (what stays on screen), optional [SRC:...], tags for pointing, and the rest = SPEAK.
 // Tags may sit anywhere; a missing SHOW is allowed (the bubble then falls back to SPEAK).
 export function parseReply(reply) {
   let open = ''; // a SHOW tag cut off before its "]" still counts
-  const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC|FOR):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
+  const raw = reply.replace(/\[SHOW:([^\]]*)$/i, (_, a) => { open = a; return ''; }).replace(/\[(?:POINT|STEP|SRC|FOR|VIEW):[^\]]*$/i, ''); // a tag cut off at the very end is dropped, never read aloud
   const show = [...raw.matchAll(SHOW_TAG), ...(open ? [[0, open]] : [])]
     .map((m) => cleanText(m[1].replace(/\s+/g, ' ').trim()).replace(/^(?:Step|Langkah)\s+\d+\s*[:.)\-]\s*/i, '')).filter(Boolean);
   const srcRaw = [...raw.matchAll(SRC_TAG)].at(-1)?.[1] ?? /\[(S\d+)\]/i.exec(raw)?.[1];
-  const body = raw.replace(SHOW_TAG, ' ').replace(SRC_TAG, ' ').replace(/\[S\d+\]/gi, ' ');
+  const viewRaw = ([...raw.matchAll(VIEW_TAG)][0]?.[1] || '').toLowerCase(); // the first view tag the model wrote
+  const body = raw.replace(SHOW_TAG, ' ').replace(SRC_TAG, ' ').replace(/\[S\d+\]/gi, ' ').replace(VIEW_TAG, ' ');
 
   // One pointing tag ends every reply: [POINT:<id>] (digits, the number of a PAGE MAP line) or [POINT:none]. pointTag tells the
   // three failure-relevant cases apart: 'ref' (an id), 'none' (the model says nothing fits), 'bad' (a tag that is neither),
@@ -178,6 +199,13 @@ export function parseReply(reply) {
   syncShowWithSpeak(show, spoken);
   const speak = spoken || show.join(' ');
   const src = parseSrc(srcRaw);
+  // The model's view tag picks the view (C8). [VIEW:card]: the SHOW lines as a card. [VIEW:label]: a one-line bubble beside the marks.
+  // [VIEW:highlight]: the corner marks alone. Backstop: a [VIEW:highlight] reply with an actionable fact (step, document, amount,
+  // deadline or limit) becomes a card, so the fact stays on screen. A reply with no valid tag counts as [VIEW:label].
+  const tagView = VIEWS.has(viewRaw) ? viewRaw : null;
+  const facts = actionableKinds(show, s);
+  const forced = tagView === 'highlight' && facts.length > 0;
+  const view = forced || tagView === 'card' ? 'card' : tagView || 'label';
   return {
     text: speak, // same as speak; kept for callers that only need one string
     speak,
@@ -186,7 +214,11 @@ export function parseReply(reply) {
     showText: show[0] || speak, // what the bubble shows when voice is on and captions are off
     src,
     // A card holds what the user must act on or remember: a title, the lines under it, and where it came from.
-    card: show.length > 1 && (s || show.length >= 3) ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
+    card: view === 'card' && show.length ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
+    view, // 'highlight' | 'label' | 'card': how the answer is shown
+    viewTag: tagView, // the tag the model wrote, or null when it wrote none
+    backstops: forced ? facts.length : 0, // the backstop's counter: actionable kinds that turned a highlight into a card
+    backstopKinds: forced ? facts : [],
     point: pointTag === 'ref' ? { id: first } : null, // the id of the PAGE MAP line; the page decides whether it is an element or a text line
     pointTag,
     pointCount: tags.length,
