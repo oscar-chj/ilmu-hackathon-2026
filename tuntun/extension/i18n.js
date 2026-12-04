@@ -148,6 +148,9 @@
       connOk: 'Connected to ILMU ({ms} ms).',
       connOkModel: 'Connected to ILMU, chat model {model} ({ms} ms).',
       connOpenOptions: 'Open settings',
+      submenuClick: 'Click "{name}".',
+      submenuOpen: 'Open "{name}".',
+      submenuNext: 'Next →',
     },
     ms: {
       listening: 'sedang mendengar…',
@@ -285,6 +288,9 @@
       connOk: 'Dah sambung ke ILMU ({ms} ms).',
       connOkModel: 'Dah sambung ke ILMU, model chat {model} ({ms} ms).',
       connOpenOptions: 'Buka tetapan',
+      submenuClick: 'Klik "{name}".',
+      submenuOpen: 'Buka "{name}".',
+      submenuNext: 'Seterusnya →',
     },
     // Only the Chinese label and the TTS fallback voice are set here. Every other string falls back to English (t() below).
     zh: {
