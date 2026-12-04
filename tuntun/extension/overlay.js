@@ -116,7 +116,7 @@
     .btn.primary{background:var(--tt-ink);border-color:var(--tt-ink);color:var(--tt-cream)}
 
     /* S11-S14: the checklist card and its shrunk pill */
-    .card{position:fixed;width:var(--tt-card-w);max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);overflow:hidden;display:flex;flex-direction:column;padding:14px 16px;background:var(--tt-white);border:1px solid var(--tt-gray-300);border-radius:var(--tt-radius-bubble);
+    .card{position:fixed;right:16px;bottom:16px;width:var(--tt-card-w);max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);overflow:hidden;display:flex;flex-direction:column;padding:14px 16px;background:var(--tt-white);border:1px solid var(--tt-gray-300);border-radius:var(--tt-radius-bubble);
       box-shadow:var(--tt-shadow-float);color:var(--tt-ink);animation:cardin var(--tt-dur-base) var(--tt-ease)}
     @keyframes cardin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
     .card,.card *{pointer-events:auto}
@@ -148,7 +148,7 @@
     .source{margin-top:var(--tt-space-4);padding-top:var(--tt-space-3);border-top:1px solid var(--tt-gray-300);font-family:var(--tt-font-body);font-size:var(--tt-text-sm);color:var(--tt-muted)}
     .source.first{margin-top:var(--tt-space-4);padding-top:0;border-top:0}
     .nowrap{white-space:nowrap}
-    .mini{position:fixed;height:48px;display:flex;align-items:center;gap:10px;padding:0 20px 0 12px;background:var(--tt-cream);border:1px solid var(--tt-gray-500);border-radius:var(--tt-radius-pill);
+    .mini{position:fixed;right:16px;bottom:16px;height:48px;display:flex;align-items:center;gap:10px;padding:0 20px 0 12px;background:var(--tt-cream);border:1px solid var(--tt-gray-500);border-radius:var(--tt-radius-pill);
       box-shadow:var(--tt-shadow-float);font-size:var(--tt-text-md);font-weight:var(--tt-weight-medium);white-space:nowrap;color:var(--tt-ink);pointer-events:auto;animation:cardin var(--tt-dur-settle) var(--tt-ease)}
     .mini *{pointer-events:none}
     .mini .muted{color:var(--tt-muted);font-weight:var(--tt-weight-regular)}
