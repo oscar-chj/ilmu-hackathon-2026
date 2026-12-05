@@ -35,3 +35,6 @@ tuntun/eval/.*
 
 # agent configs stay local
 .kiro/
+
+# miscellaneous
+# how-the-ai-works.md

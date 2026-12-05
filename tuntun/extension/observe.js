@@ -4,6 +4,8 @@
 // Storage is a ring buffer of the last 200 turns. Each turn is capped at 8 KB. Every call here fails soft: a storage error is logged
 // to the console and never reaches the reply.
 // Module: background.js (one record per turn) and options.js (the Diagnostics section). Classic code, no DOM.
+import './redact.js';
+const { redact } = globalThis.TT_REDACT;
 
 export const LOG_KEY = 'observeLog';
 export const ON_KEY = 'observeOn';
@@ -56,7 +58,8 @@ export function shape(turn) {
     replyLang: turn.replyLang ?? null,
     sttLang: turn.sttLang ?? null,
     speakLang: turn.speakLang ?? null,
-    input: turn.input == null ? null : String(turn.input),
+    // Redacted: the Export file can leave the device, so personal data the user typed (IC, phone, email) must not reach it.
+    input: turn.input == null ? null : redact(String(turn.input)),
     page: { host: turn.page?.host ?? null, chars: turn.page?.chars ?? null },
     intent: turn.intent ?? null,
     raw,

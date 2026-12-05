@@ -105,4 +105,10 @@ check((await getLog()).length === 1, 'the failed turn is not stored and the earl
 await clearLog();
 check((await getLog()).length === 0 && !(LOG_KEY in store), 'clearLog empties the log');
 
+// 9. The input is redacted before it is stored, so the Export file holds no IC number.
+await clearLog();
+await record(sample({ id: 'ic', input: 'my IC is 900101-14-5678' }));
+const [icRow] = await getLog();
+check(!/\d{8,}/.test(icRow.input) && icRow.input.startsWith('my IC is') && !icRow.input.includes('[redacted]'), `the input has its IC removed before it is stored (${JSON.stringify(icRow.input)})`);
+
 done();
