@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Windows, to match the platform the tests were written on (the popup shortcut text and taskkill depend on it).
+    runs-on: windows-latest
     defaults:
       run:
         working-directory: tuntun
@@ -27,7 +28,7 @@ jobs:
           cache-dependency-path: tuntun/package-lock.json
       - run: npm ci
       - run: npm ci --prefix proxy
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: npm test
 
   release:
