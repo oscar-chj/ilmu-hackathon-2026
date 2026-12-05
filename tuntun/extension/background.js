@@ -644,7 +644,7 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
     case 'tt:next-section':
       getS().then((s) => {
         if (!s || s.done || s.tabId !== tabId) return;
-        serial(() => guarded(tabId, async () => turn({ question: tr(await replyLang(), 'askNext'), tabId, mode: 'next' })));
+        serial(() => guarded(tabId, async () => turn({ question: tr(await replyLang(), 'nextPrompt'), tabId, mode: 'next' })));
       });
       return false;
     case 'tt:open-setup': chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); return false;

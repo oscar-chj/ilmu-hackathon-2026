@@ -198,6 +198,7 @@ try {
         <tr><th>Jumlah Pendapatan</th><td>RM 85,000.00</td></tr>
       </table>
       <form id="be">
+        <select id="id-type" required><option value="">Sila Pilih Jenis Pengenalan</option><option value="1">MyKad/MyPR/MyKAS</option></select>
         <label id="lbl-majikan">Majikan</label>
         <div role="combobox" aria-labelledby="lbl-majikan" tabindex="0">Syarikat Rahsia Sdn Bhd</div>
         <p>Sila semak RM 1,234.56 sebelum hantar.</p>
@@ -206,8 +207,9 @@ try {
     if (keep) document.body.append(keep);
   });
   const privMap = await getMap();
-  const privSecrets = ['Ahmad bin Ali', 'SG 12345678090', '85,000.00', 'Syarikat Rahsia Sdn Bhd', '1,234.56'];
+  const privSecrets = ['Ahmad bin Ali', 'SG 12345678090', '85,000.00', 'Syarikat Rahsia Sdn Bhd', '1,234.56', 'MyKad/MyPR/MyKAS'];
   check(privSecrets.every((x) => !privMap.text.includes(x)), `private form/profile/combobox values suppressed from map: ${privMap.text}`);
+  check(/combobox "Sila Pilih Jenis Pengenalan" empty required/.test(privMap.text), `unlabelled select uses empty-value placeholder option as name: ${privMap.text}`);
   check(/combobox "Majikan" filled/.test(privMap.text), `combobox keeps its label and filled state: ${privMap.text}`);
   check(/text "Nama"/.test(privMap.text) && /text "TIN"/.test(privMap.text), 'profile table keeps label cells');
 

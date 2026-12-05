@@ -70,6 +70,7 @@
     const wrap = el.closest('label'); const wt = wrap && textOf(wrap, 80, isCustomSelect); if (wt) return wt;
     if (!isCustomSelect && (/^(BUTTON|A|SUMMARY|H[1-6])$/.test(el.tagName) || el.hasAttribute('role'))) { const t = textOf(el); if (t) return t; }
     if (el.tagName === 'INPUT' && /^(submit|button|reset)$/.test(el.type)) return clean(el.value); // button caption, not user data
+    if (el.tagName === 'SELECT') { const o = el.querySelector('option[value=""]'); const ot = o && clean(o.textContent); if (ot) return ot; }
     const ph = clean(el.getAttribute('placeholder')); if (ph) return ph;
     const ti = clean(el.getAttribute('title')); if (ti) return ti;
     const prev = el.previousElementSibling && textOf(el.previousElementSibling, 60); if (prev) return prev;
