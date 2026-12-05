@@ -9,7 +9,8 @@ node_modules/
 **/.env.*
 !**/*.example
 
-# experiments: keep README and findings, drop third-party code and throwaway prototypes
+# experiments: not tracked in git, stay on disk only
+experiments/
 experiments/reference-extension-browser-only/vendor/
 experiments/reference-extension-browser-only/targets/
 experiments/reference-extension-browser-only/prototypes/
