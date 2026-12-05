@@ -29,6 +29,7 @@
   const PRIVATE_CONTAINER_SEL = 'form,[role="form"]';
   const PRIVATE_SUMMARY_HINT = /\b(?:nama|name|alamat|address|majikan|employer|no\.?\s*(?:cukai|kp|kad\s*pengenalan|rujukan)|tin\b|mykad|pendapatan|income|baki|balance|jumlah\s*(?:cukai|pendapatan|pelepasan)|profil|profile|maklumat\s+(?:pembayar|individu|peribadi)|ringkasan|summary)\b/i;
   const DOC = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+  const IS_TOP = window === window.top;
   let registry = new Map(); // id -> { el, frames: [iframe elements, outermost first] }
 
   const clean = (s, max = 80) => (s || '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -387,13 +388,13 @@
     addEventListener('resize', () => { placeMarks(); layoutCard(); buddy.kick(); }, { passive: true });
     Object.assign(core, { ui, buddy, bub });
     syncDock();
-    chrome.runtime.sendMessage({ type: 'tt:card-load' }).then((r) => { if (r?.state && !cardState) restoreCard(r.state); }).catch(() => {}); // a kept card follows the tab (S11)
+    if (IS_TOP) chrome.runtime.sendMessage({ type: 'tt:card-load' }).then((r) => { if (r?.state && !cardState) restoreCard(r.state); }).catch(() => {}); // a kept card follows the tab (S11)
   })();
   core.ready = ready;
   Object.assign(core, { lang: () => lang, prefs: () => prefs, reducedMotion });
 
   // The dock is the only thing at rest. The popup switch "Side button" hides it (Alt+T still works).
-  function syncDock() { if (ui) ui.dockzone.hidden = !prefs.buddy; }
+  function syncDock() { if (ui) ui.dockzone.hidden = !IS_TOP || !prefs.buddy; }
   core.syncDock = syncDock;
 
   const loadPrefs = () => getPrefs().then((p) => {
@@ -553,7 +554,7 @@
   }
 
   function paintBubble() {
-    if (!answer) return;
+    if (!IS_TOP || !answer) return;
     const a = answer;
     // Voice off: the reply text is the captions, at the top centre, and only when the Captions setting is on (unless an auth pause or cap notice needs display).
     const quiet = !prefs.voice;
@@ -596,7 +597,7 @@
 
   function showCard(msg) {
     const c = msg.card;
-    if (!c) return; // an answer without a card leaves the user's checklist where it is
+    if (!IS_TOP || !c) return; // an answer without a card leaves the user's checklist where it is
     const id = cardKey(c, msg.step);
     const same = cardState?.id === id;
     cardState = { id, card: c, step: msg.step || null, ticks: same ? cardState.ticks : new Set(), shrunk: same ? cardState.shrunk : false };
@@ -975,6 +976,6 @@
     Promise.resolve(h(msg)).then(send);
     return true;
   });
-  // Announce the new page so an active guide session can continue (background.js onNavigated).
-  chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC }).catch(() => {});
+  // Announce the new page (or subframe) so an active guide session can continue or bridge subframes.
+  chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC, top: IS_TOP }).catch(() => {});
 })();

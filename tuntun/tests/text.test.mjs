@@ -1,4 +1,5 @@
 // Point-at-text test: page map text blocks, redaction, spotlight. Mock ILMU. Run from tuntun/: node tests/text.test.mjs
+import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { launchWithExtension, serveDir } from './_harness/launch.mjs';
 import { until, sleep, reporter } from './_harness/util.mjs';
@@ -240,6 +241,39 @@ try {
   const modalId = largeLines.find((l) => /button "Simpan Bahagian"/.test(l))?.split(' ')[0];
   const modalPoint = await ask(`[SRC:page][SHOW:Simpan] Tekan Simpan. [POINT:${modalId}]`);
   check(!!modalPoint?.ok, `retained modal button [POINT:${modalId}] resolves cleanly`);
+
+  // ---- Part 5: cross-origin iframe bridging (two 127.0.0.1 ports) ----
+  const subServer = http.createServer((_req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end('<!doctype html><html lang="ms"><body><label for="sub-btn">Isi e-BE</label><button id="sub-btn">Hantar e-BE</button></body></html>');
+  });
+  await new Promise((res) => subServer.listen(0, '127.0.0.1', res));
+  const subOrigin = `http://127.0.0.1:${subServer.address().port}`;
+  try {
+    await portal.evaluate((u) => {
+      const keep = document.getElementById('__tt_overlay');
+      document.body.replaceChildren();
+      const h = document.createElement('h1'); h.textContent = 'Portal MyTax';
+      const fr = document.createElement('iframe'); fr.src = u; fr.width = 600; fr.height = 200;
+      document.body.append(h, fr);
+      if (keep) document.body.append(keep);
+    }, subOrigin);
+    await until(async () => /button "Isi e-BE"/.test((await getMap()).text), 6000);
+    const frameMap = await getMap();
+    check(/heading1 "Portal MyTax"/.test(frameMap.text) && /button "Isi e-BE"/.test(frameMap.text) && !/unreadable/.test(frameMap.text), 'cross-origin iframe elements are merged into PAGE MAP');
+    const subBtnId = frameMap.text.split('\n').find((l) => /button "Isi e-BE"/.test(l))?.split(' ')[0];
+    const subPt = await ask(`[SRC:page][SHOW:Tekan di sini.] Tekan Isi e-BE. [POINT:${subBtnId}]`);
+    check(!!subPt?.ok, `cross-origin iframe [POINT:${subBtnId}] resolves cleanly`);
+    const subMarks = await until(() => portal.frames().find((f) => f.url().startsWith(subOrigin))?.evaluate(() => {
+      const sr = document.getElementById('__tt_overlay')?.shadowRoot;
+      const m = sr?.querySelector('.marks'), d = sr?.querySelector('.dockzone');
+      return m && !m.hidden && d?.hidden ? true : null;
+    }), 4000);
+    const topOv = await overlay(portal);
+    check(!!subMarks && topOv?.bubble?.text === 'Tekan di sini.', 'corner marks render inside iframe with dock hidden, while top frame shows bubble');
+  } finally {
+    subServer.close();
+  }
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {

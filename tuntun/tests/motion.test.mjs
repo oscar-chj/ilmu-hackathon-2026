@@ -14,7 +14,8 @@ const { server, origin } = await serveDir(fixDir);
 const { context, sw } = await launchWithExtension(extDir, { extraArgs: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const setLocal = (o) => sw.evaluate((s) => chrome.storage.local.set(s), o);
 const latLog = () => sw.evaluate(async () => (await chrome.storage.session.get('latencyLog')).latencyLog || []);
-const lastRow = (ok) => until(async () => { const r = (await latLog()).at(-1); return r && ok(r) ? r : null; }, 30000);
+let prevTurnId = null;
+const lastRow = (ok) => until(async () => { const r = (await latLog()).at(-1); return r && r.turnId !== prevTurnId && ok(r) ? r : null; }, 30000);
 
 // One sample per animation frame: when, whether the buddy is in the air and where its tip is, the pill, the bubble's opacity, display and text,
 // and whether the corner marks show.
@@ -42,6 +43,7 @@ try {
   const tabId = await sw.evaluate(async (o) => (await chrome.tabs.query({})).find((t) => t.url?.startsWith(o)).id, origin);
   const efiling = (await until(() => sw.evaluate((t) => self.tt.getMap(t), tabId))).text.split('\n').find((l) => / link "Perkhidmatan e-Filing"/.test(l)).split(' ')[0];
   const ask = async (text, { tag = 'Here it is.' } = {}) => {
+    prevTurnId = (await latLog()).at(-1)?.turnId ?? null;
     await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: [`[SHOW:${tag}] This is the e-Filing link. [POINT:${efiling}]`] });
     await askTyped(portal, sw, origin, text);
   };

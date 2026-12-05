@@ -18,7 +18,9 @@ const getS = async () => (await chrome.storage.session.get('guide')).guide || nu
 const setS = (guide) => chrome.storage.session.set({ guide });
 const cleanUrl = (u) => { try { const x = new URL(u); return redactPrivate(x.origin + x.pathname); } catch { return ''; } }; // no query: may hold personal data
 const cleanAsk = (s, max = 500) => redactPrivate(String(s || '')).replace(/\s+/g, ' ').trim().slice(0, max);
-const toTab = (tabId, type, extra) => chrome.tabs.sendMessage(tabId, { type, ...extra }, { frameId: 0 }).catch(() => null);
+const toTab = (tabId, type, extra, frameId = 0) => chrome.tabs.sendMessage(tabId, { type, ...extra }, { frameId }).catch(() => null);
+const tabFrames = new Map(); // tabId -> Set<frameId> of active *.gov.my subframes (no webNavigation permission needed)
+chrome.tabs.onRemoved.addListener((tabId) => tabFrames.delete(tabId));
 
 // The thinking pill's status words (docs/ux-spec.md S07). Each is sent when its pipeline event happens, never from a timer, and logged with
 // the event's name so a test can tell the words came from real events. The page reports back what it showed (tt:word).
@@ -39,8 +41,41 @@ async function pickTab() {
 }
 
 async function getMap(tabId) {
-  try { return await chrome.tabs.sendMessage(tabId, { type: 'tt:map' }, { frameId: 0 }); }
+  let top;
+  try { top = await chrome.tabs.sendMessage(tabId, { type: 'tt:map' }, { frameId: 0 }); }
   catch (e) { throw new Error(tr(await getLang(), 'notLoaded', { msg: e.message })); }
+  const subs = [...(tabFrames.get(tabId) || [])];
+  if (!subs.length) return top;
+  const subMaps = [];
+  for (const frameId of subs) {
+    const map = await chrome.tabs.sendMessage(tabId, { type: 'tt:map' }, { frameId }).catch(() => null);
+    if (map?.text) subMaps.push({ frameId, map });
+    else tabFrames.get(tabId)?.delete(frameId);
+  }
+  if (!subMaps.length) return top;
+  const frameRoutes = new Map();
+  let nextId = (top.count || 0) + (top.textCount || 0);
+  const topLines = top.text.split('\n').filter((l) => !/^f\d+ iframe cross-origin /.test(l));
+  let budget = Math.max(0, 16000 - topLines.join('\n').length);
+  for (const { frameId, map } of subMaps) {
+    for (const line of map.text.split('\n').slice(1)) {
+      const m = /^(\d+) (.*)$/.exec(line);
+      if (!m) continue;
+      const globalId = String(++nextId);
+      const out = `${globalId} ${m[2]}`;
+      if (out.length + 1 > budget) break;
+      budget -= out.length + 1;
+      topLines.push(out);
+      frameRoutes.set(globalId, { frameId, localId: m[1] });
+    }
+  }
+  return {
+    ...top,
+    text: topLines.join('\n'),
+    authGate: !!(top.authGate || subMaps.some((x) => x.map.authGate)),
+    links: [...(top.links || []), ...subMaps.flatMap((x) => x.map.links || [])].slice(0, 400),
+    frameRoutes,
+  };
 }
 
 // One model call at a time; turns and navigation events queue here.
@@ -426,7 +461,11 @@ async function runTurn({ question, tabId, turnId, sel = false, mode }, obs) {
   // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card. With no card, src is the source line the bubble ends with.
   const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, canNext: !p.done && !sel && (!!p.step || mode === 'auto' || mode === 'next'), ...(!p.done && (p.pause || map.authGate) ? { pause: p.pause || 'auth' } : {}), ...(p.submenu && { submenu: p.submenu }), src: p.card ? null : shownSrc };
   let pointed = null;
-  if (!sel && p.point) {
+  const route = !sel && p.point ? map.frameRoutes?.get(String(p.point.id)) : null;
+  if (route) {
+    pointed = await toTab(tab.id, 'tt:point', { ...p.point, id: route.localId, ...present, voice: false, card: null, showText: '', speak: '' }, route.frameId) ?? { ok: false, error: 'no answer from the frame' };
+    await toTab(tab.id, 'tt:say', present);
+  } else if (!sel && p.point) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
     if (!pointed.ok) await toTab(tab.id, 'tt:say', present);
   } else await toTab(tab.id, 'tt:say', { ...present, sel }); // nothing to point at: show the words (and ring the selection, for an explain turn)
@@ -549,6 +588,12 @@ async function onReady(tabId, doc) {
 chrome.runtime.onMessage.addListener((m, sender, send) => {
   if (m.target === 'offscreen') return false;
   if (m.from === 'offscreen') { if (fromOffscreen(sender)) onOffscreen(m); return false; }
+  if (m.type === 'tt:ready' && sender.tab && sender.frameId != null && onHost(sender.url)) {
+    if (sender.frameId === 0) onReady(sender.tab.id, m.doc);
+    else { let s = tabFrames.get(sender.tab.id); if (!s) tabFrames.set(sender.tab.id, s = new Set()); s.add(sender.frameId); }
+    return false;
+  }
+  if (m.type === 'tt:landed' && sender.tab && onHost(sender.url)) { lat(String(m.turnId), 'ring', { at: Number.isFinite(m.at) ? m.at : Date.now() }); return false; }
   const tabId = sender.tab && sender.frameId === 0 ? sender.tab.id : null; // the rest only from the top frame of a tab (our content script)
   if (tabId == null) return false;
   switch (m.type) {
@@ -596,14 +641,12 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
         serial(() => guarded(tabId, () => turn({ ...lastAsk, tabId, turnId })));
       });
       return false;
-    case 'tt:ready': onReady(tabId, m.doc); return false;
     case 'tt:next-section':
       getS().then((s) => {
         if (!s || s.done || s.tabId !== tabId) return;
         serial(() => guarded(tabId, async () => turn({ question: tr(await replyLang(), 'askNext'), tabId, mode: 'next' })));
       });
       return false;
-    case 'tt:landed': lat(String(m.turnId), 'ring', { at: Number.isFinite(m.at) ? m.at : Date.now() }); return false;
     case 'tt:open-setup': chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); return false;
     case 'tt:open-options': chrome.runtime.openOptionsPage(); return false; // the access-code error bubble (ask.js)
   }

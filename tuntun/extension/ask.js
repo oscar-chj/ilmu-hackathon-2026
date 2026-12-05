@@ -3,6 +3,7 @@
 // Recording happens in the offscreen document, never here: getUserMedia in a content script would ask for the microphone as
 // the government site (P7 NOTES.md section 3). Loaded after content.js. docs/ux-spec.md S01-S07, S17, S20, S23-S25.
 (() => {
+  if (window !== window.top) return; // only top frame hosts the dock, keys, and radial menu
   const C = globalThis.TT_CORE;
   if (!C || globalThis.__ttAsk) return;
   globalThis.__ttAsk = true;
