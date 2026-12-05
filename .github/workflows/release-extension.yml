@@ -1,0 +1,59 @@
+name: release-extension
+
+# Runs on every push to main. Tests run first. If they pass, the extension is zipped and
+# published as a GitHub release tagged v<manifest version>. A version that already has a
+# release is skipped, so bump "version" in tuntun/extension/manifest.json to ship a new build.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tuntun
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tuntun/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read extension version
+        id: ver
+        run: echo "version=$(node -p \"require('./tuntun/extension/manifest.json').version\")" >> "$GITHUB_OUTPUT"
+
+      - name: Zip the extension
+        run: |
+          cd tuntun/extension
+          zip -r "$GITHUB_WORKSPACE/tuntun-v${{ steps.ver.outputs.version }}.zip" .
+
+      - name: Publish release if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.ver.outputs.version }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists. Bump the version in manifest.json to publish a new build."
+            exit 0
+          fi
+          gh release create "$TAG" "tuntun-$TAG.zip" \
+            --target "$GITHUB_SHA" \
+            --title "Tuntun $TAG" \
+            --generate-notes
