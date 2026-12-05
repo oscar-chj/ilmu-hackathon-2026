@@ -1,6 +1,6 @@
 # CR-03 `[FOR:]` prompt change, live grounded eval, round 3 (`ilmu-v3.1`)
 
-**Result: reverted.** `srcMisattributed` got worse by 2 (0 -> 2), more than the 1-case limit. `extension/llm.js` is back to its pre-change text (no `[FOR:` in it). The prompt as tried is saved in `eval/results/llm.r3-with-for.js`.
+**Result: reverted.** `srcMisattributed` got worse by 2 (0 -> 2), more than the 1-case limit. `extension/llm.js` is back to its pre-change text (no `[FOR:` in it). The prompt as tried is saved in `llm.js snapshot removed from the tree; see commit bba094d:tuntun/eval/results/llm.r3-with-for.js`.
 
 Change tried: one sentence after the "Steps go in SHOW too" line, plus `[FOR:...]` after the SHOW tags in the "What to bring" and "replacement fee" few-shots, en and ms (4 example lines). Nothing else touched.
 Run: same 23 cases x `en`,`ms` = 46 real calls, proxy `127.0.0.1:8787`, model `ilmu-v3.1`, same scorer. Raw: `eval/results/grounded-2026-12-03T09-30-15-331Z.json`; scorer output `eval/results/r3-scorer.md`, `eval/results/r3-rescored.md`.

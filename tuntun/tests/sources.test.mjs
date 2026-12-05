@@ -35,6 +35,9 @@ check(!r.some((x) => /evil|mytax|\.pdf|logout|ic=/.test(x.url)), 'other hosts, P
 check(rankLinks(links, 'penalty for late payment', PAGE, 2).map((x) => x.url).join() === 'https://www.hasil.gov.my/en/penalti/', 'the pick follows the question');
 check(rankLinks(links, 'the and for you', PAGE).length === 0 && rankLinks(links, 'zebra unicorn', PAGE).length === 0, 'a question that matches no link fetches nothing');
 check(rankLinks(links, 'income declaration frequently asked questions', PAGE, 5).length <= 5 && rankLinks(links, 'income declaration frequently asked questions', PAGE, 1).length === 1, 'at most the requested number of pages');
+let malformed;
+try { malformed = rankLinks([{ href: 'https://www.hasil.gov.my/%E0%A4%A', text: 'Income declaration' }, { href: 'https://www.hasil.gov.my/en/individu/lapor-pendapatan/', text: 'Income declaration' }], 'income declaration', PAGE); } catch (e) { malformed = e; }
+check(Array.isArray(malformed) && malformed.some((x) => x.url === 'https://www.hasil.gov.my/en/individu/lapor-pendapatan/'), 'a malformed percent code in a link does not throw, and the good link is still returned');
 
 // ---- htmlToText ----
 const html = `<!doctype html><html lang="ms"><head><title>Panduan &amp; dokumen</title><script>var SECRET1=1</script><style>.x{}</style></head><body>
@@ -43,7 +46,7 @@ const html = `<!doctype html><html lang="ms"><head><title>Panduan &amp; dokumen<
 const t = htmlToText(html);
 check(t.title === 'Panduan & dokumen' && t.lang === 'ms', `title and language are read (${t.title}, ${t.lang})`);
 check(/Bawa MyKad & penyata gaji\./.test(t.text) && !/SECRET1|NAVMENU|FOOTERX|OPTIONX|COMMENT/.test(t.text), 'scripts, menus, footers, options and comments are dropped, entities decoded');
-check(!/900101|ahmad@example|012-345|777000111222/.test(t.text) && (t.text.match(/\[redacted\]/g) || []).length >= 4, 'IC, e-mail, phone and long digit runs in a fetched page are redacted');
+check(!/900101|ahmad@example|777000111222/.test(t.text) && /012-345 6789/.test(t.text) && !t.text.includes('[redacted]'), 'IC, e-mail and long digit runs in a fetched page are removed; the phone number stays');
 check(htmlToText('<p>' + 'x'.repeat(50) + ' </p>\n'.repeat(400)).text.length <= 6000, 'a fetched page is capped at 6000 characters');
 
 // ---- fetchLinked, with a fake fetch ----

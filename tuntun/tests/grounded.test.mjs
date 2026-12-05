@@ -115,8 +115,8 @@ try {
   check(fetched[0]?.cookie === '', `the linked page is fetched without cookies (Cookie header: "${fetched[0]?.cookie}")`);
   const um2 = lastUser(calls[1]), at = (s) => um2.indexOf(s);
   check(at('[S1] Panduan Borang BE & dokumen | ' + DOC) > 0 && at('[S2] Late payment, HASiL') > at('[S1]') && at('PAGE MAP:') < at('[S1]'), 'source order on pass 2: the page map, the linked page, then the pack');
-  check(um2.includes('Sila sediakan MyKad, penyata gaji') && !/900101|012-345 6789|ahmad@example|777000111222|SCRIPT-SECRET|NAV-SECRET|FOOTER-SECRET/.test(JSON.stringify(calls[1])) && um2.includes('[redacted]'),
-    'the fetched page reaches the model redacted (IC, phone, e-mail, digit runs) and without its scripts, menus and footer');
+  check(um2.includes('Sila sediakan MyKad, penyata gaji') && !/900101|ahmad@example|777000111222|SCRIPT-SECRET|NAV-SECRET|FOOTER-SECRET/.test(JSON.stringify(calls[1])) && !um2.includes('[redacted]'),
+    'the fetched page reaches the model with IC, e-mail and digit runs removed, its phone number kept, and without its scripts, menus and footer');
   check(o.card?.title === 'Documents' && o.card.items.join('|') === 'MyKad|Payslip|EA form' && o.card.src === `Source: Panduan Borang BE & dokumen · ${todayText}`, `S12: the card lists the documents with the linked page as source and today's date (${o.card?.src})`);
   const sec = (await local('mockTtsLog')).mockTtsLog;
   check(sec.length === 1 && /three documents/.test(sec[0]), 'only the answer that was shown is spoken');
@@ -154,7 +154,7 @@ try {
   check(o.bubble.text === `${NF} Here is LHDN (HASiL) help.` && o.card.title === 'LHDN (HASiL) help' && o.card.eyebrow === 'Help' && o.card.src === 'Source: LHDN (HASiL)' && o.card.items.length === 0, `S15: with no help link on the page the bubble says it and a card shows the agency help, its kind and its source (${o.card?.title}; ${o.card?.eyebrow}; ${o.card?.src})`);
   await sleep(300); // the card slides in for 200 ms
   const [vw, vh] = await portal.evaluate(() => [innerWidth, innerHeight]), c2 = (await overlay(portal)).card;
-  check(Math.abs(c2.r - (vw - 24)) <= 1 && c2.t >= 24 && c2.b <= vh - 200, `S15: with no marks the card docks top-right, out of the bottom-right chat corner (right gap ${Math.round(vw - c2.r)}, top ${Math.round(c2.t)}, bottom gap ${Math.round(vh - c2.b)})`);
+  check(Math.abs(c2.r - (vw - 16)) <= 1 && Math.abs(c2.b - (vh - 16)) <= 1 && c2.l >= 0 && c2.t >= 0, `S15: with no marks the card sits in the bottom-right corner, 16 px from the right and bottom edges (card ${Math.round(c2.l)},${Math.round(c2.t)} to ${Math.round(c2.r)},${Math.round(c2.b)})`);
   const cardLink = await portal.evaluate(() => { const a = document.getElementById('__tt_overlay').shadowRoot.querySelector('.card a.go'); return { text: a?.textContent.trim(), href: a?.href, target: a?.target }; });
   check(cardLink.text === 'Open the official page' && cardLink.href === PACK.tasks[0].helpUrl && cardLink.target === '_blank', `S15: the card has an "Open the official page" button to the agency help page, opened only by a click (${cardLink.href})`);
   await setLocal({ mockPack: null });

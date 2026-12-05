@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tuntun: Lost on a government website? Tuntun shows you where.</title>
+  <meta name="description" content="A Chrome extension that guides you through Malaysian government pages. Ask out loud, and it points at the exact link or line, then says the answer.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="lockup" href="#top" aria-label="Tuntun home"><img src="assets/0882d.svg" alt="" width="28" height="28"><span>tuntun</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#trust">Trust</a>
+      <a class="btn" href="https://github.com/oscar-chj/ilmu-hackathon-2026/releases/latest" target="_blank" rel="noopener">Add to Chrome</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="section hero" aria-labelledby="hero-title">
+      <p class="eyebrow">For gov.my websites · in English and Bahasa Melayu</p>
+      <h1 id="hero-title">Lost on a government website? Tuntun shows you where.</h1>
+      <p class="lead">A Chrome extension that guides you through Malaysian government pages. Ask out loud, and it points at the exact link or line, then says the answer.</p>
+
+      <div class="cta-stack">
+        <a class="btn btn-lg" href="https://github.com/oscar-chj/ilmu-hackathon-2026/releases/latest" target="_blank" rel="noopener">Add to Chrome</a>
+        <div class="install">
+          <p>Not on the Chrome Web Store yet: download, unzip, then Load unpacked</p>
+          <ol class="steps">
+            <li class="step"><span class="step-n">1</span><span>Download the zip from the latest GitHub release.</span></li>
+            <li class="step"><span class="step-n">2</span><span>Unzip it into a folder you can find again.</span></li>
+            <li class="step"><span class="step-n">3</span><span>Open chrome://extensions, turn on Developer mode, click Load unpacked and pick that folder.</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <figure class="product">
+        <div class="mock" role="img" aria-label="Mock JPN page, Pembaharuan MyKad. Tuntun's corner marks sit on the Temu janji dalam talian link, with the bubble Book your slot here.">
+          <div class="mock-bar">
+            <img src="assets/9600a.svg" alt="" aria-hidden="true"><img src="assets/9600a.svg" alt="" aria-hidden="true"><img src="assets/9600a.svg" alt="" aria-hidden="true">
+            <span class="mock-url">jpn.gov.my  (mock page)</span>
+          </div>
+          <div class="gov-head">
+            <span class="gov-brand"><img src="assets/53a27.svg" alt="" aria-hidden="true">JPN · Jabatan Pendaftaran Negara</span>
+            <span class="gov-nav"><span>Utama</span><span>Perkhidmatan</span><span>Muat turun</span><span>Hubungi</span><span class="login">Log masuk</span></span>
+          </div>
+          <div class="product-body">
+            <div>
+              <p class="crumb">Utama  ›  Perkhidmatan  ›  Pembaharuan MyKad</p>
+              <h3>Pembaharuan MyKad</h3>
+              <p class="intro">Warganegara berumur 12 dan 18 tahun wajib memperbaharui MyKad. Sila semak kelayakan dan sediakan dokumen sokongan.</p>
+              <div class="panel">
+                <h4>Semakan kelayakan</h4>
+                <label>No. MyKad</label>
+                <div class="field"></div>
+                <label>Tarikh lahir</label>
+                <div class="field"></div>
+                <span class="mock-btn">Semak kelayakan</span>
+              </div>
+            </div>
+            <aside class="panel quick-links">
+              <h4>Pautan pantas</h4>
+              <a href="#">Senarai dokumen diperlukan</a>
+              <a href="#">Bayaran perkhidmatan</a>
+              <a href="#">Cawangan JPN berhampiran</a>
+              <span class="target">
+                <a href="#">Temu janji dalam talian</a>
+                <img class="corner tl" src="assets/a15c0.svg" alt="" aria-hidden="true">
+                <img class="corner tr" src="assets/4f22d.svg" alt="" aria-hidden="true">
+                <img class="corner bl" src="assets/0a406.svg" alt="" aria-hidden="true">
+                <img class="corner br" src="assets/f6dbe.svg" alt="" aria-hidden="true">
+                <span class="bubble">Book your slot here.</span>
+              </span>
+              <a href="#">Soalan lazim (FAQ)</a>
+            </aside>
+          </div>
+          <div class="gov-foot">Hak cipta © 2026 Jabatan Pendaftaran Negara (mock)</div>
+          <div class="dock" aria-hidden="true"><img src="assets/5b988.svg" alt=""></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="section pain" aria-labelledby="pain-title">
+      <p class="eyebrow">The problem</p>
+      <h2 class="h2" id="pain-title">Makcik Rosnah, 62, just wants to renew her MyKad.</h2>
+      <p class="lead">The page has dozens of links, three menus and a notice about maintenance. Nothing says where to start, so her cursor wanders.</p>
+
+      <div class="pain-row">
+        <div class="dense" role="img" aria-label="A dense mock government portal with many links and a maintenance notice. A dotted line shows a cursor wandering across it.">
+          <div class="mock-bar">
+            <img src="assets/67dc8.svg" alt="" aria-hidden="true"><img src="assets/67dc8.svg" alt="" aria-hidden="true"><img src="assets/67dc8.svg" alt="" aria-hidden="true">
+            <span class="mock-url">jpn.gov.my  (mock page)</span>
+          </div>
+          <div class="gov-head">
+            <span class="gov-brand"><img src="assets/e27cb.svg" alt="" aria-hidden="true">JPN  ·  Jabatan Pendaftaran Negara</span>
+            <span class="gov-nav"><span>Utama</span><span>Profil</span><span>Perkhidmatan</span><span>Borang</span><span>Muat turun</span><span>Media</span><span>Soalan lazim</span><span>Hubungi</span><span class="login">Log masuk</span></span>
+          </div>
+          <div class="notice">NOTIS: Sistem temu janji akan diselenggara pada 12/12, 10 malam hingga 2 pagi. Harap maklum.</div>
+          <div class="dense-body">
+            <h3>Perkhidmatan Kad Pengenalan</h3>
+            <div class="tabs"><span class="on">Semua</span><span>MyKad</span><span>MyKid</span><span>MyPR</span><span>MyKAS</span><span>Lain-lain</span></div>
+            <div class="dense-cols">
+              <div>
+                <h4>Permohonan</h4>
+                <a href="#">Permohonan MyKad baharu</a>
+                <a href="#">Pembaharuan MyKad (12 tahun)</a>
+                <a href="#">Pembaharuan MyKad (18 tahun)</a>
+                <a href="#">Penggantian MyKad hilang</a>
+                <a href="#">Penggantian MyKad rosak</a>
+                <a href="#">Pindaan butiran MyKad</a>
+                <a href="#">Semakan status permohonan</a>
+                <a href="#">Borang JPN.KP01</a>
+                <a href="#">Borang JPN.KP02</a>
+                <a href="#">Garis panduan gambar</a>
+              </div>
+              <div>
+                <h4>Bayaran dan caj</h4>
+                <a href="#">Jadual fi perkhidmatan</a>
+                <a href="#">Bayaran dalam talian</a>
+                <a href="#">Pengecualian bayaran</a>
+                <a href="#">Kaedah bayaran di kaunter</a>
+                <a href="#">Resit dan pembatalan</a>
+                <a href="#">Caj penggantian kali kedua</a>
+                <a href="#">Caj penghantaran</a>
+                <a href="#">Bayaran warga emas</a>
+                <a href="#">Bayaran OKU</a>
+                <a href="#">Soalan lazim bayaran</a>
+              </div>
+              <div>
+                <h4>Maklumat lanjut</h4>
+                <a href="#">Senarai cawangan JPN</a>
+                <a href="#">Waktu operasi kaunter</a>
+                <a href="#">Temu janji dalam talian</a>
+                <a href="#">UTC dan pejabat bergerak</a>
+                <a href="#">Aduan dan maklum balas</a>
+                <a href="#">Akta Pendaftaran Negara 1959</a>
+                <a href="#">Peraturan-peraturan 1990</a>
+                <a href="#">Pekeliling terkini</a>
+                <a href="#">Muat turun borang</a>
+                <a href="#">Hubungi kami</a>
+              </div>
+            </div>
+          </div>
+          <div class="dense-foot">Hak cipta © 2026 Jabatan Pendaftaran Negara (mock)  ·  Dasar privasi  ·  Penafian  ·  Peta laman</div>
+          <img class="dense-path" src="assets/134fb.svg" alt="" aria-hidden="true">
+          <img class="dense-cursor" src="assets/7e2c3.svg" alt="" aria-hidden="true">
+        </div>
+
+        <div class="pain-cards">
+          <article class="card">
+            <h3>Call the hotline</h3>
+            <p>She waits on hold, then writes the steps on the back of an envelope.</p>
+          </article>
+          <article class="card">
+            <h3>Ask the kids</h3>
+            <p>Her son talks her through it on WhatsApp after work. Maybe tomorrow.</p>
+          </article>
+          <article class="card">
+            <h3>Queue at the counter</h3>
+            <p>She takes half a day off to stand in line for something she could do at home.</p>
+          </article>
+        </div>
+      </div>
+      <p class="pain-close">Every workaround costs someone else’s time. Tuntun gives her the next step, right on the page, in her own words.</p>
+    </section>
+
+    <section class="section what" id="how" aria-labelledby="what-title">
+      <p class="eyebrow">What Tuntun does</p>
+      <h2 class="h2" id="what-title">It points. It speaks. You stay in charge.</h2>
+
+      <div class="tiles">
+        <article class="tile">
+          <div class="visual">
+            <p class="tile-quote">“Macam mana nak tukar MyKad?”</p>
+            <div class="speak" style="top:100px">
+              <span class="wave" aria-hidden="true">
+                <span style="height:6px"></span><span style="height:10px"></span><span style="height:17px"></span><span style="height:13px"></span><span style="height:22px"></span><span style="height:24px"></span><span style="height:19px"></span><span style="height:14px"></span>
+              </span>
+              <span>listening…</span>
+              <img class="done" src="assets/f90cc.svg" alt="" aria-hidden="true">
+            </div>
+          </div>
+          <div class="tile-text">
+            <span class="n">01</span>
+            <h3>Ask out loud</h3>
+            <p>Press Alt + T or the button on the left, then just ask, in Malay, English or a mix.</p>
+          </div>
+        </article>
+
+        <article class="tile">
+          <div class="visual">
+            <div class="mini-paper" aria-hidden="true"></div>
+            <span class="mini-link" style="top:44px">Bayaran perkhidmatan</span>
+            <span class="target" style="position:absolute;left:36px;top:76px">
+              <span class="mini-link" style="position:static">Temu janji dalam talian</span>
+              <img class="corner tl" style="width:12px;height:12px;top:-6px;left:-6px" src="assets/372af.svg" alt="" aria-hidden="true">
+              <img class="corner tr" style="width:12px;height:12px;top:-6px;right:-6px" src="assets/1f55a.svg" alt="" aria-hidden="true">
+              <img class="corner bl" style="width:12px;height:12px;bottom:-6px;left:-6px" src="assets/bcf5a.svg" alt="" aria-hidden="true">
+              <img class="corner br" style="width:12px;height:12px;bottom:-6px;right:-6px" src="assets/f876d.svg" alt="" aria-hidden="true">
+            </span>
+            <span class="bubble-small" style="left:30px;top:115px">Book your slot here.</span>
+          </div>
+          <div class="tile-text">
+            <span class="n">02</span>
+            <h3>It points at the spot</h3>
+            <p>Corner marks land on the exact link, field or line, with a short note beside it.</p>
+          </div>
+        </article>
+
+        <article class="tile">
+          <div class="visual">
+            <div class="tile-card">
+              <span class="k">What to bring</span>
+              <span class="big">3 documents</span>
+              <span class="src">Source: jpn.gov.my</span>
+            </div>
+            <div class="speak" style="top:144px;left:83px;padding:8px 14px;gap:10px">
+              <span class="wave" aria-hidden="true">
+                <span style="height:4px"></span><span style="height:6.7px"></span><span style="height:11.3px"></span><span style="height:8.7px"></span><span style="height:14.7px"></span><span style="height:16px"></span><span style="height:12.7px"></span><span style="height:15.3px"></span><span style="height:9.3px"></span><span style="height:12px"></span>
+              </span>
+              <span style="font-weight:500;font-size:16px">speaking…</span>
+            </div>
+          </div>
+          <div class="tile-text">
+            <span class="n">03</span>
+            <h3>It reads the answer aloud</h3>
+            <p>One or two short sentences, spoken and shown, with the official source underneath.</p>
+          </div>
+        </article>
+
+        <article class="tile">
+          <div class="visual">
+            <span class="mini-blue">Hantar permohonan</span>
+            <img class="corner tl" style="width:12px;height:12px;top:28px;left:22px" src="assets/511a8.svg" alt="" aria-hidden="true">
+            <img class="corner tr" style="width:12px;height:12px;top:28px;left:194px" src="assets/233cc.svg" alt="" aria-hidden="true">
+            <img class="corner bl" style="width:12px;height:12px;top:65px;left:22px" src="assets/55838.svg" alt="" aria-hidden="true">
+            <img class="corner br" style="width:12px;height:12px;top:65px;left:194px" src="assets/1ae6b.svg" alt="" aria-hidden="true">
+            <span class="bubble-small" style="left:24px;top:91px;width:210px;white-space:normal">Press it when you’re ready.</span>
+          </div>
+          <div class="tile-text">
+            <span class="n">04</span>
+            <h3>It never clicks for you</h3>
+            <p>Tuntun points and speaks. You press the button yourself, so you stay in charge.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section trust" id="trust" aria-labelledby="trust-title">
+      <p class="eyebrow">Trust</p>
+      <h2 class="h2" id="trust-title">Answers come from the page, or it says it couldn’t find one.</h2>
+
+      <div class="columns">
+        <div class="column">
+          <div class="visual-card">
+            <span class="source-chip">Source: JPN · official page · 3 Dec 2026</span>
+          </div>
+          <h3>From the page or an official source</h3>
+          <p>Tuntun answers from the page you’re on or from official agency pages, and shows which one.</p>
+        </div>
+
+        <div class="column">
+          <div class="visual-card">
+            <span class="bubble-small" style="position:static;white-space:normal;max-width:312px">Sorry, I couldn’t find that. Try JPN’s help page, here.</span>
+          </div>
+          <h3>Honest when it doesn’t know</h3>
+          <p>If the answer isn’t on the page or an official source, it says so and points to the agency’s own help.</p>
+        </div>
+
+        <div class="column">
+          <div class="visual-card">
+            <div class="redact">
+              <span class="k">What Tuntun sends:</span>
+              <span>No. MyKad: [redacted]</span>
+              <span>Tel: [redacted]</span>
+              <span>No. MyKad field: filled</span>
+            </div>
+          </div>
+          <h3>Private details stay private</h3>
+          <p>IC numbers, phone numbers, emails and long digit runs are redacted before anything is sent. What you type in a form is never sent.</p>
+        </div>
+      </div>
+
+      <div class="built">
+        <strong>Built on ILMU.</strong>
+        <span>Speech, answers and voice run on ILMU’s models through Tuntun’s own proxy, so no API key lives in the extension.</span>
+      </div>
+    </section>
+
+    <section class="section final" aria-labelledby="final-title">
+      <div class="lockup"><img src="assets/bd116.svg" alt="" aria-hidden="true"><span>tuntun</span></div>
+      <h2 id="final-title">Next time, she can do it herself.</h2>
+      <p class="sub">Free. Made for the ILMU Hackathon 2026.</p>
+      <div class="cta-stack">
+        <a class="btn btn-lg" href="https://github.com/oscar-chj/ilmu-hackathon-2026/releases/latest" target="_blank" rel="noopener">Add to Chrome</a>
+        <div class="install">
+          <p>Not on the Chrome Web Store yet: download, unzip, then Load unpacked</p>
+          <ol class="steps">
+            <li class="step"><span class="step-n">1</span><span>Download the zip from the latest GitHub release.</span></li>
+            <li class="step"><span class="step-n">2</span><span>Unzip it into a folder you can find again.</span></li>
+            <li class="step"><span class="step-n">3</span><span>Open chrome://extensions, turn on Developer mode, click Load unpacked and pick that folder.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="lockup"><img src="assets/4a19f.svg" alt="" aria-hidden="true"><span>tuntun</span></div>
+    <a class="repo" href="https://github.com/oscar-chj/ilmu-hackathon-2026" target="_blank" rel="noopener">github.com/oscar-chj/ilmu-hackathon-2026</a>
+  </footer>
+</body>
+</html>

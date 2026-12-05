@@ -22,6 +22,8 @@ export function allowedFetch(href, pageUrl) {
 const STOP = new Set(('the and for you your how what when where which who with from that this are can does did not any have has will would about into over need want please tell show give get '
   + 'yang dan untuk dengan dari ini itu boleh nak macam mana apa bila bagaimana adakah saya anda kita tak tidak ada pada ke di satu').split(' '));
 const words = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
+// A malformed percent code such as /%E0%A4%A makes decodeURIComponent throw. Keep the raw path instead of failing the turn.
+const unpct = (p) => { try { return decodeURIComponent(p); } catch { return p; } };
 const SKIP_LINK = /\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|jpe?g|png|gif|svg|mp[34]|csv)(?:[?#]|$)|log-?(?:in|out)|sign-?(?:in|out)|logout|keluar|daftar-masuk/i;
 
 // The links worth fetching for this question: same host, not the current page, scored by the question's words found in the link text
@@ -39,7 +41,7 @@ export function rankLinks(links, question, pageUrl, max = MAX_LINKED) {
     if (!allowedFetch(u.href, pageUrl)) continue;
     if (redact(u.search) !== u.search) continue; // a query with personal data in it is never fetched
     seen.add(u.href);
-    const hay = new Set(words(`${String(l.text || '').slice(0, 120)} ${decodeURIComponent(u.pathname)}`));
+    const hay = new Set(words(`${String(l.text || '').slice(0, 120)} ${unpct(u.pathname)}`));
     const score = [...q].filter((w) => hay.has(w)).length;
     if (score) scored.push({ url: u.href, text: String(l.text || '').slice(0, 80), score });
   }
@@ -75,13 +77,14 @@ export function htmlToText(html, cap = PAGE_CHARS) {
 }
 
 // Fetch up to MAX_LINKED relevant linked pages in parallel. No cookies are sent (credentials omit), so a logged-in user's personal
-// version of a page is never what we read. Each response must stay on the same host after redirects and be HTML or plain text.
+// version of a page is never what we read. Redirects are refused, and each response must be HTML or plain text.
 // Returns sources: [{ kind: 'linked', title, url, date, lang, lines }]. A page that fails is skipped.
 export async function fetchLinked(links, question, pageUrl, { fetchFn = fetch, today = new Date().toISOString().slice(0, 10) } = {}) {
   const picks = rankLinks(links, question, pageUrl);
   const got = await Promise.all(picks.map(async ({ url }) => {
     try {
-      const res = await fetchFn(url, { credentials: 'omit', redirect: 'follow', signal: AbortSignal.timeout(FETCH_MS), headers: { accept: 'text/html,text/plain;q=0.8' } });
+      // 'error' refuses any redirect before the target is requested, so an off-host hop never leaves the browser.
+      const res = await fetchFn(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(FETCH_MS), headers: { accept: 'text/html,text/plain;q=0.8' } });
       if (!res.ok || !allowedFetch(res.url || url, pageUrl)) return null;
       if (!/text\/(?:html|plain)|xhtml/i.test(res.headers.get('content-type') || '')) return null;
       const html = await readCapped(res, FETCH_BYTES);

@@ -7,7 +7,7 @@ import { prepare, overlay as readOverlay } from './_harness/onpage.mjs';
 const { check, info, done } = reporter();
 const extDir = fileURLToPath(new URL('../extension', import.meta.url));
 const fixDir = fileURLToPath(new URL('./fixtures', import.meta.url));
-const SECRETS = ['900101', '14-5678', '345 6789', 'ahmad@example.my', '777000111222', 'ZXQ-EDIT'];
+const SECRETS = ['900101', '14-5678', 'ahmad@example.my', '777000111222', 'ZXQ-EDIT'];
 
 const { server, origin } = await serveDir(fixDir);
 const { context, sw } = await launchWithExtension(extDir);
@@ -76,7 +76,7 @@ try {
   const firstOff = order.findIndex((l) => !/ inview$/.test(l)), lastIn = order.map((l) => / inview$/.test(l)).lastIndexOf(true);
   check(firstOff === -1 || lastIn < firstOff, `in-view text lines come before off-screen ones (last in-view #${lastIn}, first off-screen #${firstOff})`);
   const contact = lines.find((l) => /Pegawai bertugas/.test(l));
-  check(!!contact && contact.includes('[redacted]') && /Ahmad bin Ali/.test(contact), `contact line keeps the words, redacts the numbers: ${contact?.slice(0, 120)}`);
+  check(!!contact && contact.includes('345 6789') && !contact.includes('900101') && /Ahmad bin Ali/.test(contact), `contact line keeps the words and the phone number, drops the IC: ${contact?.slice(0, 120)}`);
   check(SECRETS.every((x) => !map.text.includes(x)), 'no fake IC, phone, email, textarea text or contenteditable text in the map');
   check(!map.text.includes('9876'), 'the typed/prefilled input value is not in the map');
   check(map.text.length <= 8300, `map stays near the cap (${map.text.length} chars)`);
@@ -87,7 +87,7 @@ try {
   let pointed = await ask(`[SRC:page]Had individu ialah RM5,000 sehari. [POINT:${limitId}]`);
   check(pointed?.ok && !!pointed.rect, `[POINT:${limitId}] points at the text line (rect=${JSON.stringify(pointed?.rect)})`);
   const chat = JSON.stringify((await local('mockChatLog')).mockChatLog);
-  check(SECRETS.every((x) => !chat.includes(x)) && chat.includes('[redacted]'), 'mock chat request has no fake IC, phone, email or field text, and shows [redacted]');
+  check(SECRETS.every((x) => !chat.includes(x)) && !chat.includes('[redacted]'), 'mock chat request has no fake IC, e-mail or field text, and no [redacted] marker');
   check(/Reply in English/.test((await local('mockChatLog')).mockChatLog[0][0].content) && /\[POINT:<id>\] or \[POINT:none\]/.test((await local('mockChatLog')).mockChatLog[0][0].content), 'system prompt says English and documents the one POINT tag');
   let ov = await settled(portal);
   let q = await quoteRects(portal, '#limit', 'RM5,000 sehari');
