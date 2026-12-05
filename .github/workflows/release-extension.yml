@@ -26,6 +26,7 @@ jobs:
           cache: npm
           cache-dependency-path: tuntun/package-lock.json
       - run: npm ci
+      - run: npm ci --prefix proxy
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
