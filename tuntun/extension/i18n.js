@@ -151,6 +151,7 @@
       submenuClick: 'Click "{name}".',
       submenuOpen: 'Open "{name}".',
       submenuNext: 'Next →',
+      authPause: 'Complete sign-in, then press Next →',
     },
     ms: {
       listening: 'sedang mendengar…',
@@ -291,6 +292,7 @@
       submenuClick: 'Klik "{name}".',
       submenuOpen: 'Buka "{name}".',
       submenuNext: 'Seterusnya →',
+      authPause: 'Selesaikan log masuk, kemudian tekan Seterusnya →',
     },
     // Only the Chinese label and the TTS fallback voice are set here. Every other string falls back to English (t() below).
     zh: {

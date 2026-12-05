@@ -269,6 +269,18 @@
     return items.length ? { items, container } : null;
   }
 
+  const AUTH_OTP_HINT = /\b(?:otp|tac|verification.?code|kod.?pengesahan)\b/i;
+  const AUTH_CAPTCHA_SEL = '[class*="captcha"],[id*="captcha"],iframe[src*="recaptcha"],iframe[src*="hcaptcha"],iframe[src*="turnstile"]';
+  function hasAuthGate() {
+    for (const el of document.querySelectorAll('input[type="password"],input:not([type=hidden])')) {
+      if (!isVisibleEl(el)) continue;
+      if (el.type === 'password') return true;
+      const sig = `${el.name || ''} ${el.id || ''} ${el.placeholder || ''} ${nameOf(el)}`;
+      if (AUTH_OTP_HINT.test(sig)) return true;
+    }
+    return [...document.querySelectorAll(AUTH_CAPTCHA_SEL)].some(isVisibleEl);
+  }
+
   function buildMap() {
     const items = [];
     collect(document, [], items);
@@ -346,7 +358,7 @@
     }
     const text = header + lines.concat(textLines).join('\n');
     // doc: one random token per page load, so the worker can tell a new page from a repeat event.
-    return { text, count: n, textCount: textLines.length, crossOriginFrames: f, title: redact(document.title), url: location.href, doc: DOC, links: collectLinks() };
+    return { text, count: n, textCount: textLines.length, crossOriginFrames: f, title: redact(document.title), url: location.href, doc: DOC, authGate: hasAuthGate(), links: collectLinks() };
   }
 
 
@@ -543,19 +555,21 @@
   function paintBubble() {
     if (!answer) return;
     const a = answer;
-    // Voice off: the reply text is the captions, at the top centre, and only when the Captions setting is on. With both off, the reply shows
-    // nothing but the marks (and the card for [VIEW:card]).
+    // Voice off: the reply text is the captions, at the top centre, and only when the Captions setting is on (unless an auth pause or cap notice needs display).
     const quiet = !prefs.voice;
-    if (quiet && !prefs.captions) { bub.hide(); layoutCard(); return; }
-    // With voice on, the bubble beside the marks is for [VIEW:label] only (flag at the top). [VIEW:card] shows the card alone. With a target, any other view shows the marks alone.
-    if (!quiet && (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label')))) { bub.hide(); layoutCard(); return; }
+    if (quiet && !prefs.captions && a.msg.pause !== 'auth' && !a.msg.notice) { bub.hide(); layoutCard(); return; }
+    const canNext = !!(a.msg.pause === 'auth' || a.msg.canNext);
+    const buttons = a.submenuWatch && !a.submenuWatch.done
+      ? [{ label: 'submenuNext', onClick: () => advanceSubmenu() }]
+      : canNext ? [{ label: 'submenuNext', onClick: () => chrome.runtime.sendMessage({ type: 'tt:next-section' }).catch(() => {}) }] : null;
+    // With voice on, the bubble beside the marks is for [VIEW:label] only (flag at the top), unless a Next button needs to stay clickable.
+    if (!quiet && !buttons?.length && (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label')))) { bub.hide(); layoutCard(); return; }
     const full = quiet || prefs.captions || a.audioFailed;
     let text = (full ? a.msg.speak : a.msg.showText) || a.msg.speak;
     if (!full && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;
     if (!text) { bub.hide(); return; }
     const box = !quiet && a.marksUp ? markBox() : null;
     const foot = a.msg.src ? sourceLine(a.msg.src, { link: true }) : null; // S12: a grounded answer with no card names its source here
-    const buttons = a.submenuWatch && !a.submenuWatch.done ? [{ label: 'submenuNext', onClick: () => advanceSubmenu() }] : null;
     bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, buttons, foot },
       box ? { box, blockers: pageRects(box), follow: markBox } : null);
     layoutCard(); // the card keeps off the bubble
@@ -801,7 +815,8 @@
     a.went = true; a.why = why;
     clearTimeout(a.armTimer);
     showCard(a.msg);
-    if (!a.voice || a.audioFailed) a.fadeMs = FADE_AFTER_MS;
+    if (a.msg.pause === 'auth') a.fadeMs = null;
+    else if (!a.voice || a.audioFailed) a.fadeMs = FADE_AFTER_MS;
     else if (why === 'late') { a.provisionalFade = true; a.fadeMs = FADE_AFTER_MS; } // audio never started: cancelled if it does start
     if (!a.target) { showBubble(a); return; } // nothing to point at: the pill turns into the bubble in place (S10b)
     const from = bub.origin();
@@ -832,7 +847,7 @@
     const a = answer;
     a.fadeTimer = setTimeout(() => scheduleFade(FADE_AFTER_MS), 45000); // safety: 'ended' never came
   }
-  function audioEnded(m) { if (!mine(m)) return rememberEarly(m, 'ended'); if (answer.went) scheduleFade(FADE_AFTER_MS); }
+  function audioEnded(m) { if (!mine(m)) return rememberEarly(m, 'ended'); if (answer.went && answer.msg.pause !== 'auth') scheduleFade(FADE_AFTER_MS); }
   function audioFailed(m) {
     if (!mine(m)) return rememberEarly(m, 'failed');
     answer.audioFailed = true;
@@ -904,9 +919,9 @@
   // Esc ends what is on screen, except the user's checklist; ArrowRight advances a submenu step; clicking the target clears marks unless waiting on a submenu.
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && (answer || marksShown)) clearAnswer();
-    else if (e.key === 'ArrowRight' && answer?.submenuWatch && !answer.submenuWatch.done && !e.target?.closest?.('input,textarea,select,[contenteditable]')) {
-      e.preventDefault();
-      advanceSubmenu();
+    else if (e.key === 'ArrowRight' && !e.target?.closest?.('input,textarea,select,[contenteditable]')) {
+      if (answer?.submenuWatch && !answer.submenuWatch.done) { e.preventDefault(); advanceSubmenu(); }
+      else if (answer && (answer.msg.pause === 'auth' || answer.msg.canNext)) { e.preventDefault(); chrome.runtime.sendMessage({ type: 'tt:next-section' }).catch(() => {}); }
     }
   }, true);
   addEventListener('click', (e) => {

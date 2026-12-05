@@ -145,4 +145,10 @@ check(!/SUBMENU/.test(replyForHistory(vSub)), 'SUBMENU tag is stripped from repl
 check(groundCheck(vSub, []).ok, 'SUBMENU pointing reply passes groundCheck');
 const vSubCut = parseReply('[VIEW:label][SHOW:Hover Pusat Media] Hover over Pusat Media. [SUBMENU:Bor');
 check(vSubCut.submenu === null && !/SUBMENU|Bor$/.test(vSubCut.speak), 'cut-off SUBMENU tag at stream end is dropped');
+// ---- PAUSE: [PAUSE:auth] is parsed, stripped from SPEAK/history, and passes groundCheck ----
+const vAuth = parseReply('[VIEW:label][SHOW:Complete sign-in] Complete sign-in, then press Next. [PAUSE:auth] [POINT:none]');
+check(vAuth.pause === 'auth' && !/PAUSE/.test(vAuth.speak) && !/PAUSE/.test(replyForHistory(vAuth)), 'PAUSE:auth is parsed and stripped from SPEAK and history');
+check(groundCheck(vAuth, []).ok, 'PAUSE:auth reply passes groundCheck');
+const vAuthCut = parseReply('[VIEW:label][SHOW:Complete sign-in] Complete sign-in. [PAUSE:au');
+check(vAuthCut.pause === null && !/PAUSE/.test(vAuthCut.speak), 'cut-off PAUSE tag at stream end is dropped');
 done();

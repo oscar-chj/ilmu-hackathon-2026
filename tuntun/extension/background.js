@@ -11,7 +11,7 @@ const { redact, redactPrivate } = globalThis.TT_REDACT;
 
 const HOSTS = [/^http:\/\/127\.0\.0\.1[:/]/, /^https:\/\/([a-z0-9-]+\.)*gov\.my\//i]; // = content_scripts matches
 const onHost = (u) => !!u && HOSTS.some((r) => r.test(u));
-const HISTORY = 10;
+const HISTORY = 10, AUTO_CAP = 5;
 
 // Memory: chrome.storage.session (in memory, survives worker restarts, cleared when the browser closes).
 const getS = async () => (await chrome.storage.session.get('guide')).guide || null;
@@ -320,7 +320,7 @@ function parsedForLog(p, grounded, mapText) {
   };
 }
 
-async function runTurn({ question, tabId, turnId, sel = false }, obs) {
+async function runTurn({ question, tabId, turnId, sel = false, mode }, obs) {
   const lang = await getLang();
   const reply = await replyLang(); // the reply text, the reply voice (replyLang, popup); the menu language `lang` stays for the UI strings
   const prefs = await getPrefs();
@@ -334,12 +334,21 @@ async function runTurn({ question, tabId, turnId, sel = false }, obs) {
   obs.page = { host, chars: map.text.length };
   let s = await getS();
   if (!s || s.done) {
-    s = { goal: question, turns: s?.turns ?? [], step: null, done: false }; // new goal keeps earlier turns as history
+    s = { goal: question, turns: s?.turns ?? [], step: null, done: false, autoCount: 0 }; // new goal keeps earlier turns as history
   }
   // Asks from the page bring their own turnId and release time.
   if (!turnId) { turnId = newTurnId(); lat(turnId, 'release', { kind: sel ? 'explain' : 'direct' }); }
   obs.id = turnId;
   s.tabId = tab.id;
+  s.lastDoc = map.doc;
+  if (mode !== 'auto') s.autoCount = 0;
+  if ((mode === 'auto' || mode === 'next') && map.authGate) {
+    const msg = tr(lang, 'authPause');
+    await setS(s);
+    await toTab(tab.id, 'tt:say', { turnId, voice: false, view: 'label', showText: msg, speak: msg, pause: 'auth', step: s.step, src: null });
+    lat(turnId, 'noAudio'); lat(turnId, 'noRing');
+    return { paused: 'auth' };
+  }
   const url = cleanUrl(map.url), title = map.title;
   const text = question;
   if (!sel) await toTab(tab.id, 'tt:status', { kind: 'thinking' });
@@ -415,7 +424,7 @@ async function runTurn({ question, tabId, turnId, sel = false }, obs) {
   if (p.done) s.done = true;
   await setS(s);
   // What the page draws: SHOW or SPEAK in the bubble (content.js picks by the voice and captions settings), and a card. With no card, src is the source line the bubble ends with.
-  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, ...(p.submenu && { submenu: p.submenu }), src: p.card ? null : shownSrc };
+  const present = { turnId, voice: prefs.voice && !!p.speak, showText: p.showText, speak: p.speak, card: p.card, view: p.view, step: p.step, canNext: !p.done && !sel && (!!p.step || mode === 'auto' || mode === 'next'), ...(!p.done && (p.pause || map.authGate) ? { pause: p.pause || 'auth' } : {}), ...(p.submenu && { submenu: p.submenu }), src: p.card ? null : shownSrc };
   let pointed = null;
   if (!sel && p.point) {
     pointed = await toTab(tab.id, 'tt:point', { ...p.point, ...present }) ?? { ok: false, error: 'no answer from the page' };
@@ -516,6 +525,26 @@ chrome.storage.onChanged.addListener(async (ch, area) => {
   if (area === 'local' && ch.lang) chrome.contextMenus.update(MENU, { title: tr(await getLang(), 'explainMenu') }).catch(() => {});
 });
 
+async function onReady(tabId, doc) {
+  const s = await getS();
+  if (!s || s.done || s.tabId !== tabId || !doc || doc === s.lastDoc) return false;
+  s.lastDoc = doc;
+  const [lang, reply] = await Promise.all([getLang(), replyLang()]);
+  if ((s.autoCount || 0) >= AUTO_CAP) {
+    await setS(s);
+    const msg = tr(lang, 'autoCap', { max: AUTO_CAP });
+    await toTab(tabId, 'tt:say', { turnId: newTurnId(), voice: false, view: 'label', showText: msg, speak: msg, notice: true, step: s.step, src: null });
+    return false;
+  }
+  s.autoCount = (s.autoCount || 0) + 1;
+  await setS(s);
+  sayWord(tabId, 'newpage', 'tt:ready');
+  return serial(() => guarded(tabId, async () => {
+    const tab = await chrome.tabs.get(tabId);
+    return turn({ question: tr(reply, 'autoPrompt', { title: redact(tab.title || ''), url: cleanUrl(tab.url) }), tabId, mode: 'auto' });
+  }));
+}
+
 // ---------- messages ----------
 chrome.runtime.onMessage.addListener((m, sender, send) => {
   if (m.target === 'offscreen') return false;
@@ -567,6 +596,13 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
         serial(() => guarded(tabId, () => turn({ ...lastAsk, tabId, turnId })));
       });
       return false;
+    case 'tt:ready': onReady(tabId, m.doc); return false;
+    case 'tt:next-section':
+      getS().then((s) => {
+        if (!s || s.done || s.tabId !== tabId) return;
+        serial(() => guarded(tabId, async () => turn({ question: tr(await replyLang(), 'askNext'), tabId, mode: 'next' })));
+      });
+      return false;
     case 'tt:landed': lat(String(m.turnId), 'ring', { at: Number.isFinite(m.at) ? m.at : Date.now() }); return false;
     case 'tt:open-setup': chrome.tabs.create({ url: chrome.runtime.getURL('setup.html') }); return false;
     case 'tt:open-options': chrome.runtime.openOptionsPage(); return false; // the access-code error bubble (ask.js)
@@ -574,4 +610,4 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
   return false;
 });
 
-self.tt = { getMap, pickTab, turn, getS, onCommand, reset, ensureOffscreen, audioEvents, speeches, wordLog, altLog }; // for tests through sw.evaluate
+self.tt = { getMap, pickTab, turn, getS, onCommand, onReady, reset, ensureOffscreen, audioEvents, speeches, wordLog, altLog }; // for tests through sw.evaluate
