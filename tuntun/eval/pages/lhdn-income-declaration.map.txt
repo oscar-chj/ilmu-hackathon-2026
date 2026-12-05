@@ -16,9 +16,9 @@ viewport 1280x800 scroll 0,0
 15 link "Rebates" @0,8543 1280x48
 16 link "Donations / Gifts" @0,8592 1280x48
 17 link "Tax Rate" @0,8641 1280x48
-18 link "Fee" @0,8690 1280x48
+18 link "Fee" submenu:"Payment Method; Balance of Tax Payment; Tax Refund; Penalty on Late Payment; Tax Estimation Advance Payment" @0,8690 1280x48
 19 link "Amended Assessment" @0,8739 1280x48
-20 link "Appeal" @0,8788 1280x48
+20 link "Appeal" submenu:"Application for Relief Under the ITA; Dispute Resolution Proceedings (DRP)" @0,8788 1280x48
 21 link "Review and Update" @0,8837 1280x48
 22 link "Termination of Service / Employment" @0,8886 1280x48
 23 link "Offences" @0,8935 1280x48
@@ -63,38 +63,38 @@ viewport 1280x800 scroll 0,0
 62 link "Sitemap" @6,16559 51x16
 63 link "HASiLIAN" @6,16583 66x16
 64 text "🌐 BM | ENG" @0,29 78x14 inview
-69 text "Hardcopy submission (manually) to Tax Information and Record Management Section, HASiL" @0,12609 609x17
-70 text "Inland Revenue Board of MalaysiaTax Information & Record Management SectionTax Operation DepartmentKarung Berkunci [redacted] Bandar Baru BangiSelangor Darul Ehsan" @0,12657 331x137
-71 text "Kindly refer guide notes / explanatory notes which can be accessed from HASiL official portal before filling up" @0,12825 714x17
-72 text "Tax Return Form and guide notes / explanatory notes may be accessed from HASiL official portal www.hasil.gov.my > Forms > Download Forms > Individual > Year of Assesment. Next, refer to the Guidebook / Explanatory Notes according to the relevant form type" @0,12873 1272x41
-73 text "Online submission via MyTax at https://mytax.hasil.gov.my." @0,13001 386x17
-74 text "Below are steps to activate MyTax account HASiL:" @0,13049 330x17
-75 text "First Time Login Registered taxpayers without digital certificate" @0,13097 419x17
-76 text "Choose Identification Number." @40,13145 209x17
-77 text "Enter Identification Number." @40,13185 196x17
-78 text "Click Submit." @40,13225 92x17
-79 text "System will display “Digital Certificate does not exist”." @40,13265 369x17
-80 text "Select one 1 method to continue registration of digital certificate:" @40,13305 417x17
-81 text "e-CP55D - to continue digital certificate registration via web" @80,13345 390x17
-82 text "e-KYC - to continue digital certificate registration via face identification" @80,13385 466x17
-83 text "MANUAL" @0,13489 72x17
-84 text "Employment income (BE Form) – on or before 30th April" @40,13537 371x17
-85 text "Business income (B Form) – on or before 30th June" @40,13577 332x17
-86 text "ONLINE" @0,13625 63x17
-87 text "Employment income (e-BE) – on or before 15th May" @40,13673 341x17
-88 text "Business income (e-B) – on or before 15th July" @40,13713 303x17
-89 text "(Date of online submission may subject to change. For further information, kindly refer the Return Form (RF) Program on the HASiL Official Portal)" @0,13761 957x17
-65 text "STR" @624,3169 31x17
-66 text "EduZone" @610,3186 59x16
-67 text "Ask HAFY" @604,3202 71x16
-68 text "Home Individual Income Declaration" @0,3361 282x17
+65 text "Hardcopy submission (manually) to Tax Information and Record Management Section, HASiL" @0,12609 609x17
+66 text "Inland Revenue Board of MalaysiaTax Information & Record Management SectionTax Operation DepartmentKarung Berkunci  Bandar Baru BangiSelangor Darul Ehsan" @0,12657 331x137
+67 text "Kindly refer guide notes / explanatory notes which can be accessed from HASiL official portal before filling up" @0,12825 714x17
+68 text "Tax Return Form and guide notes / explanatory notes may be accessed from HASiL official portal www.hasil.gov.my > Forms > Download Forms > Individual > Year of Assesment. Next, refer to the Guidebook / Explanatory Notes according to the relevant form type" @0,12873 1272x41
+69 text "Online submission via MyTax at https://mytax.hasil.gov.my." @0,13001 386x17
+70 text "Below are steps to activate MyTax account HASiL:" @0,13049 330x17
+71 text "First Time Login Registered taxpayers without digital certificate" @0,13097 419x17
+72 text "Choose Identification Number." @40,13145 209x17
+73 text "Enter Identification Number." @40,13185 196x17
+74 text "Click Submit." @40,13225 92x17
+75 text "System will display “Digital Certificate does not exist”." @40,13265 369x17
+76 text "Select one 1 method to continue registration of digital certificate:" @40,13305 417x17
+77 text "e-CP55D - to continue digital certificate registration via web" @80,13345 390x17
+78 text "e-KYC - to continue digital certificate registration via face identification" @80,13385 466x17
+79 text "MANUAL" @0,13489 72x17
+80 text "Employment income (BE Form) – on or before 30th April" @40,13537 371x17
+81 text "Business income (B Form) – on or before 30th June" @40,13577 332x17
+82 text "ONLINE" @0,13625 63x17
+83 text "Employment income (e-BE) – on or before 15th May" @40,13673 341x17
+84 text "Business income (e-B) – on or before 15th July" @40,13713 303x17
+85 text "(Date of online submission may subject to change. For further information, kindly refer the Return Form (RF) Program on the HASiL Official Portal)" @0,13761 957x17
+86 text "STR" @624,3169 31x17
+87 text "EduZone" @610,3186 59x16
+88 text "Ask HAFY" @604,3202 71x16
+89 text "Home Individual Income Declaration" @0,3361 282x17
 90 text "Last updated on: 25/05/2026 11:35 AM" @515,13810 250x16
 91 text "Inland Revenue Board of Malaysia (IRBM)" @6,13897 316x17
 92 text "Ibu Pejabat Lembaga Hasil Dalam Negeri Malaysia, Menara Hasil, Persiaran Rimba Permai, Cyber 8, 63000 Cyberjaya Selangor." @6,13938 321x64
 93 text "HASiL Contact Centre" @7,15886 161x17
-94 text "[redacted]" @7,15921 89x16
+94 text "603-8911 1000" @7,15921 89x16
 95 text "Government's Special Aid Helpline" @7,15955 220x16
-96 text "[redacted]" @7,15987 83x16
+96 text "1800-88-2747" @7,15987 83x16
 97 text "Operating Hours" @7,16052 106x16
 98 text "9:00 morning - 5:00 afternoon" @7,16086 188x16
 99 text "Monday - Friday (except public holidays)" @7,16120 139x36

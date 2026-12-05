@@ -13,6 +13,8 @@
   const INTERACTIVE_ROLE = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'checkbox', 'radio', 'switch', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'heading']);
   const CONTROL_TAG = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
   const CHROME_SEL = 'nav,footer,header,[role="navigation"],[role="contentinfo"],[role="banner"]';
+  const MODAL_SEL = '[role="dialog"],[aria-modal="true"],.modal.show';
+  const ACTIVE_SCOPE_SEL = 'form,[role="form"],[role="tabpanel"]:not([hidden]),.tab-pane.active';
   const NAV_FOOTER_SEL = 'nav,footer,[role="navigation"],[role="contentinfo"]';
   const MENU_SCOPE_SEL = 'nav,header,[role="navigation"],[role="menu"]';
   const MENU_PARENT_SEL = 'li,[aria-haspopup],[role="menuitem"]';
@@ -268,30 +270,55 @@
   function buildMap() {
     const items = [];
     collect(document, [], items);
+    const blocks = collectTextBlocks();
     registry = new Map();
     textRegistry = new Map();
-    const lines = [];
-    let n = 0, f = 0;
-    for (const it of items) {
-      const r = liveRect(it);
+    const header = `viewport ${innerWidth}x${innerHeight} scroll ${Math.round(scrollX)},${Math.round(scrollY)}\n`;
+    const elemCap = MAP_CAP - header.length - (blocks.length ? MIN_TEXT_BUDGET : 0);
+
+    const cands = [];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i], r = liveRect(it);
       const inView = r.top < innerHeight && r.top + r.height > 0 && r.left < innerWidth && r.left + r.width > 0;
       const pos = `@${Math.round(r.left + scrollX)},${Math.round(r.top + scrollY)} ${Math.round(r.width)}x${Math.round(r.height)}${inView ? ' inview' : ''}`;
-      if (it.crossOrigin) { lines.push(`f${++f} iframe cross-origin "${redact(clean(it.el.title, 60))}" unreadable ${pos}`); continue; }
-      const el = it.el;
-      const scrub = isPrivateContainer(el) ? redactPrivate : redact;
+      if (it.crossOrigin) {
+        cands.push({ domIdx: i, tier: inView ? 0 : 3, crossOrigin: true, body: `iframe cross-origin "${redact(clean(it.el.title, 60))}" unreadable ${pos}` });
+        continue;
+      }
+      const el = it.el, scrub = isPrivateContainer(el) ? redactPrivate : redact;
       const name = nameOf(el), hint = scrub(hintOf(el, name)).replace(/"/g, "'");
       if (!CONTROL_TAG.has(el.tagName) && !name && !hint) continue; // skip nameless links/buttons/headings (e.g. icon links)
-      const id = String(++n);
       const sub = hiddenSubmenuOf(el);
       if (sub) it.menuContainer = sub.container;
-      registry.set(id, it);
       const flags = [stateOf(el), el.required && 'required', el.disabled && 'disabled', it.where].filter(Boolean).join(' ');
-      lines.push(`${id} ${roleOf(el)} "${scrub(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''}${sub ? ` submenu:"${sub.items.join('; ')}"` : ''} ${pos}`);
+      const body = `${roleOf(el)} "${scrub(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''}${sub ? ` submenu:"${sub.items.join('; ')}"` : ''} ${pos}`;
+      const tier = inView
+        ? (el.closest(MODAL_SEL) ? 0 : el.closest(CHROME_SEL) ? 3 : el.closest(ACTIVE_SCOPE_SEL) ? 1 : 2)
+        : (el.closest(CHROME_SEL) ? 5 : 4);
+      cands.push({ domIdx: i, tier, it, body });
     }
-    const header = `viewport ${innerWidth}x${innerHeight} scroll ${Math.round(scrollX)},${Math.round(scrollY)}\n`;
 
-    // Text lines: in-view first, and main-body content before nav/header/footer chrome, until the map reaches about MAP_CAP characters.
-    const blocks = collectTextBlocks().map((b, i) => ({ ...b, id: String(n + i + 1) })); // text lines continue the numbering after the elements
+    // Prioritize active modal/form & in-view elements when over budget, then restore DOM order so small pages have zero ID churn.
+    const kept = [];
+    let elemUsed = 0;
+    for (const c of [...cands].sort((a, b) => a.tier - b.tier || a.domIdx - b.domIdx)) {
+      const est = (c.crossOrigin ? 4 : 5) + c.body.length;
+      if (elemUsed + est > elemCap) break;
+      elemUsed += est;
+      kept.push(c);
+    }
+    kept.sort((a, b) => a.domIdx - b.domIdx);
+
+    const lines = [];
+    let n = 0, f = 0;
+    for (const c of kept) {
+      if (c.crossOrigin) { lines.push(`f${++f} ${c.body}`); continue; }
+      const id = String(++n);
+      registry.set(id, c.it);
+      lines.push(`${id} ${c.body}`);
+    }
+
+    // Text lines: in-view first, and main-body content before nav/header/footer chrome, until the map reaches MAP_CAP characters.
     for (const b of blocks) {
       b.inView = b.rect.t < innerHeight && b.rect.b > 0 && b.rect.l < innerWidth && b.rect.r > 0;
       b.chrome = !!b.el.closest(CHROME_SEL);
@@ -303,15 +330,17 @@
       ...blocks.filter((b) => !b.inView && !b.chrome).sort(byPos),
       ...blocks.filter((b) => !b.inView && b.chrome).sort(byPos),
     ];
-    let budget = Math.max(MIN_TEXT_BUDGET, MAP_CAP - header.length - lines.join('\n').length);
+    const linesLen = lines.length ? lines.join('\n').length + 1 : 0;
+    let budget = Math.max(0, MAP_CAP - header.length - linesLen);
     const textLines = [];
     for (const b of ordered) {
+      const id = String(n + textLines.length + 1); // text lines continue numbering after kept elements
       const w = Math.round(b.rect.r - b.rect.l), h = Math.round(b.rect.b - b.rect.t);
-      const line = `${b.id} text "${b.R.slice(0, SNIPPET).replace(/"/g, "'")}" @${Math.round(b.rect.l + scrollX)},${Math.round(b.rect.t + scrollY)} ${w}x${h}${b.inView ? ' inview' : ''}`;
+      const line = `${id} text "${b.R.slice(0, SNIPPET).replace(/"/g, "'")}" @${Math.round(b.rect.l + scrollX)},${Math.round(b.rect.t + scrollY)} ${w}x${h}${b.inView ? ' inview' : ''}`;
       if (line.length + 1 > budget) break;
       budget -= line.length + 1;
       textLines.push(line);
-      textRegistry.set(b.id, b);
+      textRegistry.set(id, b);
     }
     const text = header + lines.concat(textLines).join('\n');
     // doc: one random token per page load, so the worker can tell a new page from a repeat event.

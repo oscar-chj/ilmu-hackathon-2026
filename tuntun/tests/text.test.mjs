@@ -215,6 +215,31 @@ try {
   await askTyped(portal, sw, origin, 'Gaji saya RM 5,432.10 TIN IG 123456780');
   const privLog = await until(async () => { const c = (await local('mockChatLog')).mockChatLog; return c.length ? JSON.stringify(c) : null; });
   check(!!privLog && !privLog.includes('5,432.10') && !privLog.includes('IG 123456780'), 'typed question redacts currency and TIN before chat()');
+
+  // ---- Part 2: large-form element cap & MAP_CAP budgeting (150+ fields) ----
+  await portal.evaluate(() => {
+    const keep = document.getElementById('__tt_overlay');
+    document.body.replaceChildren();
+    const nav = document.createElement('nav');
+    nav.innerHTML = Array.from({ length: 40 }, (_, i) => `<a href="#n${i}">Menu Navigasi Panjang Item ${i}</a>`).join('');
+    const main = document.createElement('main');
+    const fields = Array.from({ length: 150 }, (_, i) =>
+      `<div style="margin-top:${i > 12 ? 900 : 8}px"><label for="f${i}">Pelepasan Cukai Bahagian Khas Tahun Taksiran Semasa Medan ${i}</label><input id="f${i}" type="text"></div>`
+    ).join('');
+    main.innerHTML = `<p id="guide-note">Had pelepasan gaya hidup ialah RM2,500 setahun.</p><form id="big-be">${fields}</form><div role="dialog" aria-modal="true" style="position:fixed;top:16px;right:16px;background:#fff"><button id="modal-save">Simpan Bahagian</button></div>`;
+    document.body.append(nav, main);
+    if (keep) document.body.append(keep);
+  });
+  const largeMap = await getMap();
+  const largeLines = largeMap.text.split('\n');
+  const largeIds = largeLines.map((l) => l.split(' ')[0]).filter((x) => /^\d+$/.test(x));
+  check(largeMap.text.length <= 16000, `large e-BE map stays within MAP_CAP 16000 (got ${largeMap.text.length})`);
+  check(new Set(largeIds).size === largeIds.length, 'large map keeps unique sequential IDs');
+  check(/button "Simpan Bahagian"/.test(largeMap.text) && /Medan 0/.test(largeMap.text) && !/Medan 149/.test(largeMap.text), 'active modal and in-view form controls are prioritized over off-screen fields');
+  check(/text "Had pelepasan gaya hidup ialah RM2,500 setahun\."/.test(largeMap.text), 'guidance text budget is preserved on large forms');
+  const modalId = largeLines.find((l) => /button "Simpan Bahagian"/.test(l))?.split(' ')[0];
+  const modalPoint = await ask(`[SRC:page][SHOW:Simpan] Tekan Simpan. [POINT:${modalId}]`);
+  check(!!modalPoint?.ok, `retained modal button [POINT:${modalId}] resolves cleanly`);
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {

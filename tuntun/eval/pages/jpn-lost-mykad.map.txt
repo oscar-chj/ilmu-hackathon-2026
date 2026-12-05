@@ -14,12 +14,12 @@ viewport 1280x800 scroll 0,0
 13 link "Supplier" @1236,352 44x42 inview
 14 link "NRD Staff" @1236,400 44x42 inview
 15 link "Home" @30,170 71x47 inview
-16 link "Corporate" @101,170 105x47 inview
-17 link "Services" @206,170 97x47 inview
-18 link "Information" @303,170 112x47 inview
+16 link "Corporate" submenu:"Introduction; History; Identity Documents; Agency Policy; Code of Ethics; Anti-Corruption Policy; National Registration Day; NRD Top Management Organization Chart; Division Information; Chief Digital Officer (CDO)" @101,170 105x47 inview
+17 link "Services" submenu:"Birth; Identity Card; Adoption; Marriage; Divorce; Death; Citizenship; MEKAR" @206,170 97x47 inview
+18 link "Information" submenu:"MyKAD; MyKid; MyPR; MyKAS; State Code; Country Code; Statistics; Open Data; Publication; Reports; Client Charter; Client Charter Achievement" @303,170 112x47 inview
 19 link "E-SERVICES" @415,170 115x47 inview
-20 link "FAQ" @529,170 73x47 inview
-21 link "Contact Us" @603,170 111x47 inview
+20 link "FAQ" submenu:"Identity Card; Birth; Marriage and Divorce; Adopted Child; Death; Citizenship; Customer Service Office" @529,170 73x47 inview
+21 link "Contact Us" submenu:"Officer Directory; NRD Branches; Integrity Complaint Channel; Counter Operating Hours; List of JPN Offices" @603,170 111x47 inview
 22 link "Home" @40,227 28x28 inview
 23 link "Identity Card" @190,232 68x20 inview
 24 heading1 "Replacement Application for Lost Identity Card (MyKad, MyTentera, MyPR or MyKAS)" @220,305 840x115 inview
@@ -94,10 +94,10 @@ viewport 1280x800 scroll 0,0
 93 text "Lost identity cards resulting from burglary, robbery, theft, catastrophe and the like require submission of a police report clearly stating details of the incident and the lost identity card." @244,1117 775x41
 94 text "For the verification of address, it is required to submit the electricity bill/ water bill / sewerage bill / utility bill /Property assessment tax/ assessment tax / income tax’s assessment form / sale and purchase agreement / tenancy agreement / supporting document from Headman / Village Head / Tuai Rumah (Longhouse Head) / ADUN (State Legislative Assembly Members) / MP (Member of Parliament) / Employer / Malaysian Armed Forces (ATM) or other equivalent documents. (ORIGINAL OR CERTIFIED COPY)" @244,1174 796x92
 95 text "CitizensFee for loss MyKad and MyTenteraPayment Schedule 4A" @220,1350 217x66
-96 text "Loss | Application Fee (RM) | Processing Fee (RM) | Total (RM)" @234,1451 779x15
-97 text "First Instance | 10.00 | 100.00 | 110.00" @234,1492 755x15
-98 text "Second Instance | 10.00 | 300.00 | 310.00" @234,1535 756x15
-99 text "Third and subsequent instances | 10.00 | 1,000.00 | 1,010.00" @234,1577 767x15
+96 text "Loss" @234,1451 30x15
+97 text "First Instance" @234,1492 78x15
+98 text "Second Instance" @234,1535 97x15
+99 text "Third and subsequent instances" @234,1577 184x15
 100 text "Non-CitizensFee for loss MyPR and MyKasPayment Schedule 4B" @220,1661 189x66
 101 text "Loss | Application Fee (RM) | Processing Fee (RM) | Total (RM)" @234,1761 779x15
 102 text "First Instance | 40.00 | 100.00 | 140.00" @234,1803 756x15
