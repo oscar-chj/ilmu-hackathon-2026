@@ -1,7 +1,7 @@
 // Unit test for the redactor. Run from tuntun/: node tests/redact.test.mjs
 import '../extension/redact.js';
 
-const { redact } = globalThis.TT_REDACT;
+const { redact, redactPrivate } = globalThis.TT_REDACT;
 let failures = 0;
 const check = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if (!cond) failures++; };
 
@@ -42,6 +42,23 @@ for (const s of mustSurvive) check(redact(s) === s, `survives unchanged: "${s}"`
 
 check(redact('A 900101-14-5678 B 012-345 6789 C RM5,000') === 'A  B 012-345 6789 C RM5,000', 'mixed sentence: the IC goes, the phone and the amount stay');
 check(redact(null) === '' && redact(undefined) === '', 'null and undefined give an empty string');
+
+// redactPrivate: strips currency/decimals, LHDN TINs, spaced/hyphenated numbers, and personal phone numbers too.
+const privateRemove = {
+  'RM amount': ['Gaji RM 5,432.10 sebulan', 'RM 5,432.10'],
+  'MYR amount': ['Jumlah MYR 1200.50 sahaja', 'MYR 1200.50'],
+  'decimal amount': ['Pendapatan 75000.00 setahun', '75000.00'],
+  'TIN SG': ['No cukai SG 12345678090 sah', 'SG 12345678090'],
+  'TIN IG': ['TIN IG-9876543210.', 'IG-9876543210'],
+  'TIN OG': ['Rujukan OG1234567 kini', 'OG1234567'],
+  'phone in private': ['Telefon 012-345 6789 atau 03-8888 1234', '012-345 6789'],
+};
+for (const [name, [input, secret]] of Object.entries(privateRemove)) {
+  const out = redactPrivate(input);
+  check(!out.includes(secret) && !out.includes('[redacted]'), `private ${name}: "${input}" -> "${out}"`);
+}
+check(redactPrivate('Pendapatan saya RM 75,000.00 dan TIN SG 123456780') === 'Pendapatan saya  dan TIN ', 'private mixed utterance strips amount and TIN');
+check(redactPrivate(null) === '' && redactPrivate(undefined) === '', 'redactPrivate handles null and undefined');
 
 console.log(failures ? `FAIL (${failures})` : 'PASS');
 process.exit(failures ? 1 : 0);

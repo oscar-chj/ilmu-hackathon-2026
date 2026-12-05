@@ -15,12 +15,25 @@
   // Accepted gap: a bank account of 9 to 11 digits that starts with 0 or 60 is let through the same way.
   const PHONE_RUN = /^(?:60|0)[1-9]\d{7,9}$|^1[38]00\d{6}$/;
 
+  // Private-context patterns: currency/decimals, LHDN TINs, spaced/hyphenated tax/account numbers, and personal phone numbers.
+  const PRIVATE_PATTERNS = [
+    /(?:RM|MYR)\s?\d[\d,]*(?:\.\d{1,2})?/gi,
+    /\b\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?\b/g,
+    /\b\d+\.\d{2}\b/g,
+    /\b(?:SG|IG|OG|TA|TC|TP|TR|TN|C|D|E|F|J)\s*-?\s*\d{6,11}(?:-\d+)?\b/gi,
+    /\b\d{6,}\b/g,
+    /\b\d{5}\s+(?:Kuala Lumpur|Selangor|Johor|Penang|Pulau Pinang|Perak|Pahang|Kedah|Kelantan|Terengganu|Negeri Sembilan|Melaka|Perlis|Sabah|Sarawak|Putrajaya|Labuan)\b/gi,
+    /(?<!\d)(?:\+?60|0)\d{1,2}[- ]\d{3,4}[- ]?\d{4}(?!\d)/g,
+    /(?<!\d)\d{2,4}[- ]\d{3,4}[- ]\d{3,4}(?!\d)/g,
+  ];
+
   // [start, end) spans of personal data in s, merged and sorted.
-  function spans(s) {
+  function spans(s, { strict = false } = {}) {
     const found = [];
-    for (const re of PATTERNS) {
+    const list = strict ? [...PATTERNS, ...PRIVATE_PATTERNS] : PATTERNS;
+    for (const re of list) {
       for (const m of s.matchAll(re)) {
-        if (/^\d+$/.test(m[0]) && PHONE_RUN.test(m[0])) continue;
+        if (!strict && /^\d+$/.test(m[0]) && PHONE_RUN.test(m[0])) continue;
         found.push([m.index, m.index + m[0].length]);
       }
     }
@@ -34,12 +47,14 @@
     return out;
   }
 
-  function redact(s) {
+  function applySpans(s, opts) {
     s = String(s ?? '');
     let out = '', at = 0;
-    for (const [a, b] of spans(s)) { out += s.slice(at, a) + MARK; at = b; }
+    for (const [a, b] of spans(s, opts)) { out += s.slice(at, a) + MARK; at = b; }
     return out + s.slice(at);
   }
+  const redact = (s) => applySpans(s);
+  const redactPrivate = (s) => applySpans(s, { strict: true });
 
-  globalThis.TT_REDACT = { redact, spans, MARK };
+  globalThis.TT_REDACT = { redact, redactPrivate, spans, MARK };
 })();

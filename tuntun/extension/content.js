@@ -22,39 +22,55 @@
   const SKIP = new Set(['SELECT', 'OPTION', 'TEXTAREA', 'INPUT', 'SCRIPT', 'STYLE', 'NOSCRIPT']);
   const HOST_ID = '__tt_overlay';
   const { t, getLang, onLang, getPrefs, fmtDate } = globalThis.TT_I18N;
-  const { redact, spans, MARK } = globalThis.TT_REDACT;
+  const { redact, redactPrivate, spans, MARK } = globalThis.TT_REDACT;
+  const CUSTOM_SELECT_SEL = '[role="combobox"],[role="listbox"]';
+  const PRIVATE_CONTAINER_SEL = 'form,[role="form"]';
+  const PRIVATE_SUMMARY_HINT = /\b(?:nama|name|alamat|address|majikan|employer|no\.?\s*(?:cukai|kp|kad\s*pengenalan|rujukan)|tin\b|mykad|pendapatan|income|baki|balance|jumlah\s*(?:cukai|pendapatan|pelepasan)|profil|profile|maklumat\s+(?:pembayar|individu|peribadi)|ringkasan|summary)\b/i;
   const DOC = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
   let registry = new Map(); // id -> { el, frames: [iframe elements, outermost first] }
 
   const clean = (s, max = 80) => (s || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-  // Visible text of a node, skipping form controls so typed values can never leak in.
-  function textOf(node, max = 80) {
+  // Visible text of a node, skipping form controls (and optionally custom dropdowns) so values never leak in.
+  function textOf(node, max = 80, skipCustom = false) {
     let out = '';
     const walk = (n) => {
       if (out.length > max * 2) return;
       if (n.nodeType === 3) { out += n.nodeValue + ' '; return; }
-      if (n.nodeType !== 1 || SKIP.has(n.tagName)) return;
+      if (n.nodeType !== 1 || SKIP.has(n.tagName) || (skipCustom && n.matches?.(CUSTOM_SELECT_SEL))) return;
       for (const c of n.childNodes) walk(c);
     };
     walk(node);
     return clean(out, max);
   }
 
+  function isPrivateContainer(el) {
+    if (!el?.closest) return false;
+    if (el.closest(PRIVATE_CONTAINER_SEL)) return true;
+    for (let box = el.closest('table,dl,section,article,[class*="profile"],[class*="summary"],[class*="card"]'); box; box = box.parentElement?.closest('table,dl,section,article,[class*="profile"],[class*="summary"],[class*="card"]')) {
+      for (const h of box.querySelectorAll('h1,h2,h3,h4,h5,h6,caption,legend,summary,th,dt')) {
+        if (PRIVATE_SUMMARY_HINT.test(textOf(h, 120))) return true;
+      }
+      if (box.previousElementSibling && PRIVATE_SUMMARY_HINT.test(textOf(box.previousElementSibling, 120))) return true;
+    }
+    return false;
+  }
+
   function nameOf(el) {
     const root = el.getRootNode(); // Document or ShadowRoot: ids resolve inside the same tree
     const byId = (id) => root.getElementById?.(id) || null;
+    const isCustomSelect = el.matches?.(CUSTOM_SELECT_SEL);
     const lb = el.getAttribute('aria-labelledby');
     if (lb) { const t = clean(lb.split(/\s+/).map((id) => (byId(id) ? textOf(byId(id)) : '')).join(' ')); if (t) return t; }
     const al = clean(el.getAttribute('aria-label')); if (al) return al;
-    if (el.id) { const l = root.querySelector(`label[for="${CSS.escape(el.id)}"]`); const t = l && textOf(l); if (t) return t; }
-    const wrap = el.closest('label'); const wt = wrap && textOf(wrap); if (wt) return wt;
-    if (/^(BUTTON|A|SUMMARY|H[1-6])$/.test(el.tagName) || el.hasAttribute('role')) { const t = textOf(el); if (t) return t; }
+    if (el.id) { const l = root.querySelector(`label[for="${CSS.escape(el.id)}"]`); const t = l && textOf(l, 80, isCustomSelect); if (t) return t; }
+    const wrap = el.closest('label'); const wt = wrap && textOf(wrap, 80, isCustomSelect); if (wt) return wt;
+    if (!isCustomSelect && (/^(BUTTON|A|SUMMARY|H[1-6])$/.test(el.tagName) || el.hasAttribute('role'))) { const t = textOf(el); if (t) return t; }
     if (el.tagName === 'INPUT' && /^(submit|button|reset)$/.test(el.type)) return clean(el.value); // button caption, not user data
     const ph = clean(el.getAttribute('placeholder')); if (ph) return ph;
     const ti = clean(el.getAttribute('title')); if (ti) return ti;
     const prev = el.previousElementSibling && textOf(el.previousElementSibling, 60); if (prev) return prev;
-    return el.parentElement ? textOf(el.parentElement, 60) : '';
+    return el.parentElement ? textOf(el.parentElement, 60, isCustomSelect) : '';
   }
 
   function roleOf(el) {
@@ -70,6 +86,11 @@
     const t = el.tagName;
     if (t === 'INPUT' && /^(checkbox|radio)$/.test(el.type)) return el.checked ? 'checked' : 'unchecked';
     if (t === 'SELECT' || t === 'TEXTAREA' || (t === 'INPUT' && !/^(submit|button|reset)$/.test(el.type))) return el.value ? 'filled' : 'empty';
+    if (el.matches?.(CUSTOM_SELECT_SEL)) {
+      const val = el.getAttribute('aria-valuenow') || textOf(el);
+      const ph = clean(el.getAttribute('placeholder') || el.dataset?.placeholder);
+      return val && val !== ph ? 'filled' : 'empty';
+    }
     return '';
   }
 
@@ -137,7 +158,7 @@
   // Each block is one line in the map (`12 text "..."`). Text is redacted before it goes anywhere.
   const BLOCK = 'p,li,dd,dt,caption,figcaption,blockquote,tr,div';
   // Never read: scripts, form controls and their options, anything editable, headings/summaries (already e-lines).
-  const NO_TEXT = 'script,style,noscript,template,textarea,select,option,input,button,h1,h2,h3,h4,h5,h6,summary,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[type="password"]';
+  const NO_TEXT = 'script,style,noscript,template,textarea,select,option,input,button,h1,h2,h3,h4,h5,h6,summary,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="listbox"],[type="password"]';
   // C6: a text line carries up to SNIPPET characters (was 160, which cut most gov.my paragraphs); the whole map is about MAP_CAP characters.
   const MAX_TEXT_NODES = 4000, MAX_DIV_CHARS = 600, SNIPPET = 600, MAP_CAP = 16000, MIN_TEXT_BUDGET = 4000;
   let textRegistry = new Map(); // id -> block. One id space with `registry`: every map line has its own number, so an id never means two things
@@ -149,11 +170,17 @@
   //   src[i]  = { node, off } of the i-th char of the normalised text N, or null for characters Tuntun added (" | ").
   //   map2[j] = [start, end) in N that the j-th char of R came from (one char, or a whole redacted span).
   function buildBlock(el, nodes) {
+    const priv = isPrivateContainer(el);
+    if (priv && el.tagName === 'DD') return null; // suppress personal definition values in private containers
     const chars = [], src = [];
     const rects = [];
     let lastCell = null;
     const range = document.createRange();
     for (const node of nodes) {
+      if (priv && el.tagName === 'TR') {
+        const cell = node.parentElement.closest('td,th');
+        if (cell?.previousElementSibling) continue; // keep label cell only in private tables
+      }
       const v = node.nodeValue;
       if (v.trim()) {
         range.selectNodeContents(node);
@@ -180,7 +207,7 @@
     if (N.length < 2 || (el.tagName === 'DIV' && N.length > MAX_DIV_CHARS)) return null;
     let R = '', at = 0;
     const map2 = [];
-    for (const [a, b] of spans(N)) {
+    for (const [a, b] of spans(N, priv ? { strict: true } : undefined)) {
       for (; at < a; at++) { R += N[at]; map2.push([at, at + 1]); }
       for (const ch of MARK) { R += ch; map2.push([a, b]); }
       at = b;
@@ -251,14 +278,15 @@
       const pos = `@${Math.round(r.left + scrollX)},${Math.round(r.top + scrollY)} ${Math.round(r.width)}x${Math.round(r.height)}${inView ? ' inview' : ''}`;
       if (it.crossOrigin) { lines.push(`f${++f} iframe cross-origin "${redact(clean(it.el.title, 60))}" unreadable ${pos}`); continue; }
       const el = it.el;
-      const name = nameOf(el), hint = redact(hintOf(el, name)).replace(/"/g, "'");
+      const scrub = isPrivateContainer(el) ? redactPrivate : redact;
+      const name = nameOf(el), hint = scrub(hintOf(el, name)).replace(/"/g, "'");
       if (!CONTROL_TAG.has(el.tagName) && !name && !hint) continue; // skip nameless links/buttons/headings (e.g. icon links)
       const id = String(++n);
       const sub = hiddenSubmenuOf(el);
       if (sub) it.menuContainer = sub.container;
       registry.set(id, it);
       const flags = [stateOf(el), el.required && 'required', el.disabled && 'disabled', it.where].filter(Boolean).join(' ');
-      lines.push(`${id} ${roleOf(el)} "${redact(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''}${sub ? ` submenu:"${sub.items.join('; ')}"` : ''} ${pos}`);
+      lines.push(`${id} ${roleOf(el)} "${scrub(name).replace(/"/g, "'")}"${flags ? ' ' + flags : ''}${hint ? ` hint:"${hint}"` : ''}${sub ? ` submenu:"${sub.items.join('; ')}"` : ''} ${pos}`);
     }
     const header = `viewport ${innerWidth}x${innerHeight} scroll ${Math.round(scrollX)},${Math.round(scrollY)}\n`;
 

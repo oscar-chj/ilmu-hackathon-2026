@@ -7,7 +7,7 @@ import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
 import './i18n.js';
 import './redact.js';
 const { t: tr, getLang, getPrefs } = globalThis.TT_I18N; // named tr: t is used as a tab variable below
-const { redact } = globalThis.TT_REDACT;
+const { redact, redactPrivate } = globalThis.TT_REDACT;
 
 const HOSTS = [/^http:\/\/127\.0\.0\.1[:/]/, /^https:\/\/([a-z0-9-]+\.)*gov\.my\//i]; // = content_scripts matches
 const onHost = (u) => !!u && HOSTS.some((r) => r.test(u));
@@ -16,7 +16,8 @@ const HISTORY = 10;
 // Memory: chrome.storage.session (in memory, survives worker restarts, cleared when the browser closes).
 const getS = async () => (await chrome.storage.session.get('guide')).guide || null;
 const setS = (guide) => chrome.storage.session.set({ guide });
-const cleanUrl = (u) => { try { const x = new URL(u); return redact(x.origin + x.pathname); } catch { return ''; } }; // no query: may hold personal data
+const cleanUrl = (u) => { try { const x = new URL(u); return redactPrivate(x.origin + x.pathname); } catch { return ''; } }; // no query: may hold personal data
+const cleanAsk = (s, max = 500) => redactPrivate(String(s || '')).replace(/\s+/g, ' ').trim().slice(0, max);
 const toTab = (tabId, type, extra) => chrome.tabs.sendMessage(tabId, { type, ...extra }, { frameId: 0 }).catch(() => null);
 
 // The thinking pill's status words (docs/ux-spec.md S07). Each is sent when its pipeline event happens, never from a timer, and logged with
@@ -243,9 +244,9 @@ function voiceTurn(tabId, m) {
   lat(turnId, 'release', { at: m.tStop, kind: 'voice' });
   serial(() => guarded(tabId, async () => {
     sayWord(tabId, 'hearing', 'stt-request');
-    const text = await transcribe(b64ToBlob(m.base64, m.mime), { onTiming: upTo(turnId) });
+    const text = cleanAsk(await transcribe(b64ToBlob(m.base64, m.mime), { onTiming: upTo(turnId) }), Infinity);
     lat(turnId, 'transcript');
-    if (!text?.trim()) return void (await toTab(tabId, 'tt:error', { kind: 'nospeech' }));
+    if (!text) return void (await toTab(tabId, 'tt:error', { kind: 'nospeech' }));
     await toTab(tabId, 'tt:status', { kind: 'thinking' });
     await remember({ question: text, tabId, mode: 'voice' });
     return turn({ question: text, tabId, turnId, mode: 'voice' });
@@ -534,7 +535,7 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
     case 'tt:rec-stop': recSerial(() => toOff({ type: 'stop', reason: String(m.reason || 'release') })); return false;
     case 'tt:rec-cancel': recSerial(() => { rec = null; return toOff({ type: 'cancel' }); }); return false;
     case 'tt:ask-text': {
-      const text = String(m.text || '').trim().slice(0, 500);
+      const text = cleanAsk(m.text);
       if (!text) return false;
       const turnId = newTurnId();
       lat(turnId, 'release', { kind: 'typed' });
@@ -542,7 +543,7 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
       return false;
     }
     case 'tt:ask-selection': {
-      const text = redact(String(m.text || '')).slice(0, 500); // redacted again here: never trust the sender
+      const text = redact(String(m.text || '')).replace(/\s+/g, ' ').trim().slice(0, 500); // redacted again here: never trust the sender
       if (!text) return false;
       serial(() => guarded(tabId, async () => {
         const ask = { question: tr(await getLang(), 'explainPrompt', { text }), tabId, sel: true };

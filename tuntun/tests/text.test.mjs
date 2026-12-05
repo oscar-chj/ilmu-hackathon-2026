@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { launchWithExtension, serveDir } from './_harness/launch.mjs';
 import { until, sleep, reporter } from './_harness/util.mjs';
-import { prepare, overlay as readOverlay } from './_harness/onpage.mjs';
+import { prepare, askTyped, overlay as readOverlay } from './_harness/onpage.mjs';
 
 const { check, info, done } = reporter();
 const extDir = fileURLToPath(new URL('../extension', import.meta.url));
@@ -183,6 +183,38 @@ try {
   // ---- stale id: reports an error, does not throw ----
   const stale = await ask('[SRC:page]Ya. [POINT:999]');
   check(stale && stale.ok === false && /999/.test(stale.error), `unknown id gives a clear error (${stale?.error})`);
+
+  // ---- Part 1: strict form privacy mode (custom dropdowns, profile/summary tables, typed questions) ----
+  await portal.evaluate(() => {
+    const keep = document.getElementById('__tt_overlay');
+    document.body.replaceChildren();
+    const wrap = document.createElement('main');
+    wrap.innerHTML = `
+      <h1>Maklumat Pembayar Cukai</h1>
+      <table id="prof">
+        <tr><th>Nama</th><td>Ahmad bin Ali</td></tr>
+        <tr><th>TIN</th><td>SG 12345678090</td></tr>
+        <tr><th>Jumlah Pendapatan</th><td>RM 85,000.00</td></tr>
+      </table>
+      <form id="be">
+        <label id="lbl-majikan">Majikan</label>
+        <div role="combobox" aria-labelledby="lbl-majikan" tabindex="0">Syarikat Rahsia Sdn Bhd</div>
+        <p>Sila semak RM 1,234.56 sebelum hantar.</p>
+      </form>`;
+    document.body.append(wrap);
+    if (keep) document.body.append(keep);
+  });
+  const privMap = await getMap();
+  const privSecrets = ['Ahmad bin Ali', 'SG 12345678090', '85,000.00', 'Syarikat Rahsia Sdn Bhd', '1,234.56'];
+  check(privSecrets.every((x) => !privMap.text.includes(x)), `private form/profile/combobox values suppressed from map: ${privMap.text}`);
+  check(/combobox "Majikan" filled/.test(privMap.text), `combobox keeps its label and filled state: ${privMap.text}`);
+  check(/text "Nama"/.test(privMap.text) && /text "TIN"/.test(privMap.text), 'profile table keeps label cells');
+
+  await sw.evaluate((s) => chrome.storage.local.set(s), { provider: 'mock', mockIndex: 0, mockChatLog: [], mockScript: ['[SRC:page][SHOW:Isi] Isi di sini. [POINT:none]'] });
+  await sw.evaluate(() => chrome.storage.session.clear());
+  await askTyped(portal, sw, origin, 'Gaji saya RM 5,432.10 TIN IG 123456780');
+  const privLog = await until(async () => { const c = (await local('mockChatLog')).mockChatLog; return c.length ? JSON.stringify(c) : null; });
+  check(!!privLog && !privLog.includes('5,432.10') && !privLog.includes('IG 123456780'), 'typed question redacts currency and TIN before chat()');
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {
