@@ -108,15 +108,17 @@
     return [...new Set(out.filter((x) => x && x !== name))].join(' / ').slice(0, 220);
   }
 
-  // Links on this page to its own host, for the worker to pick from (C6 source 2). The worker checks the host again.
+  // Links on this page to its own agency (*.gov.my), for the worker to pick from (C6 source 2). The worker checks the host again.
+  const siteOf = (h) => h.toLowerCase().split('.').filter(Boolean).slice(-3).join('.');
   function collectLinks() {
     const out = [], seen = new Set();
+    const sameAgency = (h) => h === location.hostname || (/(^|\.)gov\.my$/i.test(h) && /(^|\.)gov\.my$/i.test(location.hostname) && siteOf(h) === siteOf(location.hostname));
     for (const a of document.querySelectorAll('a[href]')) {
       if (out.length >= 400) break;
       if (a.closest(HIDDEN_SEL)) continue;
       let u;
       try { u = new URL(a.href, location.href); } catch { continue; }
-      if (u.hostname !== location.hostname || !/^https?:$/.test(u.protocol) || seen.has(u.href)) continue;
+      if (!sameAgency(u.hostname) || !/^https?:$/.test(u.protocol) || seen.has(u.href)) continue;
       seen.add(u.href);
       out.push({ href: u.href, text: redact(clean(a.getAttribute('aria-label') || textOf(a, 80) || a.getAttribute('title'), 80)) });
     }

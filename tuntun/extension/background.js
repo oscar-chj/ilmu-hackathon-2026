@@ -3,7 +3,7 @@
 // recording and playback ported from p7-onpage-voice/extension/background.js.
 import { chat, speech, speechStreamRequest, transcribe, pack, parseReply, replyForHistory, systemPrompt, sourcesBlock, groundCheck, firstSentence, SPEED, replyLang, PINNED_CHAT, PROXY_REASONING_EFFORT } from './llm.js';
 import { record } from './observe.js';
-import { fetchLinked, rankLinks, packSources, packHelp } from './sources.js';
+import { fetchLinked, rankLinks, packSources, packHelp, site } from './sources.js';
 import './i18n.js';
 import './redact.js';
 const { t: tr, getLang, getPrefs } = globalThis.TT_I18N; // named tr: t is used as a tab variable below
@@ -271,9 +271,16 @@ async function getPackFor(host, onFetch) {
   if (hit && Date.now() - hit.at < (hit.pk ? 600000 : 60000)) return hit.pk;
   // The status word is for a real fetch: against the mock provider, only a run that has a mock pack to load.
   if (!mock || (await chrome.storage.local.get({ mockPack: null })).mockPack) onFetch();
-  let pk = null;
+  let pk = null, fromFallback = false;
   try { pk = await pack(host); } catch (e) { console.warn('[tuntun] knowledge pack:', e.message); }
-  if (!mock) {
+  if (!mock && site(host) === 'hasil.gov.my' && !pk?.entries?.some((e) => e.id === 'lhdn-be-reliefs')) {
+    try {
+      const fb = await (await fetch(chrome.runtime.getURL('pack-fallback.json'))).json();
+      if (!pk?.entries?.length) { pk = fb; fromFallback = true; }
+      else { const have = new Set(pk.entries.map((e) => e.id)); pk.entries.push(...fb.entries.filter((e) => !have.has(e.id))); }
+    } catch (e) { console.warn('[tuntun] pack fallback:', e.message); }
+  }
+  if (!mock && !fromFallback) {
     const cur = (await chrome.storage.session.get('packCache')).packCache || {};
     cur[host] = { at: Date.now(), pk };
     await chrome.storage.session.set({ packCache: cur });

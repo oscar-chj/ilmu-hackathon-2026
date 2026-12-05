@@ -1,7 +1,7 @@
 {
  "www.hasil.gov.my": {
   "schema": 1,
-  "builtAt": "2026-12-03",
+  "builtAt": "2026-12-05",
   "host": "hasil.gov.my",
   "tasks": [
    {
@@ -162,6 +162,111 @@
       "id": "lhdn.contact.centre",
       "kind": "contact",
       "text": "HASiL Contact Centre: 03-8911 1000, Monday to Friday, 9:00 a.m. to 5:00 p.m., except public holidays."
+     }
+    ]
+   },
+   {
+    "id": "lhdn-be-reliefs",
+    "task": "lhdn-be",
+    "url": "https://www.hasil.gov.my/en/individu/pelepasan-cukai/",
+    "fetchedAt": "2026-12-05",
+    "title": "Tax Relief (Pelepasan Cukai), HASiL",
+    "lang": "en",
+    "facts": [
+     {
+      "id": "lhdn.relief.individual",
+      "kind": "limit",
+      "text": "YA 2025 Individual and dependent relatives relief: RM9,000 (Disabled individual: RM7,000)."
+     },
+     {
+      "id": "lhdn.relief.parents",
+      "kind": "limit",
+      "text": "YA 2025 Parents and grandparents medical, dental, special needs and carer expenses: up to RM8,000 (complete medical examination up to RM1,000)."
+     },
+     {
+      "id": "lhdn.relief.education-self",
+      "kind": "limit",
+      "text": "YA 2025 Education fees (self): up to RM7,000 (upskilling or self-enhancement course up to RM2,000)."
+     },
+     {
+      "id": "lhdn.relief.medical-self",
+      "kind": "limit",
+      "text": "YA 2025 Medical expenses for self, spouse or child (serious diseases, fertility, vaccination up to RM1,000, dental up to RM1,000): up to RM10,000."
+     },
+     {
+      "id": "lhdn.relief.lifestyle",
+      "kind": "limit",
+      "text": "YA 2025 Lifestyle relief (books, PC, smartphone, tablet, internet bill, skill course): up to RM2,500. Additional sports lifestyle relief (equipment, facility, competition, gym): up to RM1,000."
+     },
+     {
+      "id": "lhdn.relief.family",
+      "kind": "limit",
+      "text": "YA 2025 Family reliefs: spouse or alimony up to RM4,000 (disabled spouse RM6,000); unmarried child under 18: RM2,000; unmarried child 18+ in diploma/degree: RM8,000; childcare/kindergarten (aged 6 and below): up to RM3,000; SSPN net deposit: up to RM8,000."
+     },
+     {
+      "id": "lhdn.relief.epf-ins",
+      "kind": "limit",
+      "text": "YA 2025 EPF and life insurance: up to RM7,000 total (mandatory/voluntary EPF up to RM4,000; life insurance/takaful/additional EPF up to RM3,000). Education or medical insurance: up to RM4,000. PRS/Deferred Annuity: up to RM3,000. SOCSO: up to RM350."
+     },
+     {
+      "id": "lhdn.relief.ev-home",
+      "kind": "limit",
+      "text": "YA 2025 EV charging facility or domestic food waste composting machine: up to RM2,500. First home loan interest (SPA 1 Jan 2025 to 31 Dec 2027): up to RM7,000 (house up to RM500,000) or RM5,000 (over RM500,000 up to RM750,000)."
+     },
+     {
+      "id": "lhdn.relief.breastfeeding",
+      "kind": "limit",
+      "text": "YA 2025 Breastfeeding equipment (own use for child aged 2 years and below, once every 2 years of assessment): up to RM1,000."
+     }
+    ]
+   },
+   {
+    "id": "lhdn-be-rebates",
+    "task": "lhdn-be",
+    "url": "https://www.hasil.gov.my/en/individu/rebat/",
+    "fetchedAt": "2026-12-05",
+    "title": "Rebates (Rebat Cukai), HASiL",
+    "lang": "en",
+    "facts": [
+     {
+      "id": "lhdn.rebate.under35k",
+      "kind": "amount",
+      "text": "Resident individuals with chargeable income below RM35,000 get an income tax rebate of RM400 (separate assessment) or RM800 total (joint assessment)."
+     },
+     {
+      "id": "lhdn.rebate.zakat",
+      "kind": "rule",
+      "text": "Zakat or Fitrah payments qualify as a tax rebate up to the maximum of tax charged."
+     }
+    ]
+   },
+   {
+    "id": "lhdn-be-flow",
+    "task": "lhdn-be",
+    "url": "https://www.hasil.gov.my/en/individu/soalan-lazim-individu/",
+    "fetchedAt": "2026-12-05",
+    "title": "Form e-BE Filing Flow & Glossary, HASiL",
+    "lang": "en",
+    "facts": [
+     {
+      "id": "lhdn.flow.step1-tin",
+      "kind": "step",
+      "text": "Step 1 (Profile & TIN): Confirm your Tax Identification Number (TIN, automatic for citizens/PRs 18+ or via e-Daftar at MyTax) and keep address, email, phone, marital status, and bank account updated."
+     },
+     {
+      "id": "lhdn.flow.step2-income",
+      "kind": "step",
+      "text": "Step 2 (Income & Form BE): Use Form BE / e-BE for resident individuals with no business income; report annual income (using your EA/EC form), deductions, and rebates."
+     },
+     {
+      "id": "lhdn.flow.step3-submit",
+      "kind": "step",
+      "text": "Step 3 (Submit & Keep Records): Submit e-Filing once (a confirmation notification appears) and keep receipts/records for 7 years; if income or reliefs were wrong after submitting, file an Amended Return Form (ARF) or appeal letter."
+     },
+     {
+      "id": "lhdn.glossary.terms",
+      "kind": "rule",
+      "text": "e-BE glossary: TIN = Tax Identification Number; MTD/PCB = Monthly Tax Deduction by your employer; ITRF = Income Tax Return Form (Form BE for non-business individuals); ARF = Amended Return Form."
      }
     ]
    }

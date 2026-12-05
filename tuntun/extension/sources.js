@@ -9,14 +9,16 @@ export const MAX_LINKED = 2, PAGE_CHARS = 6000, FETCH_MS = 4000, FETCH_BYTES = 4
 
 const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
 export const isGovHost = (h) => /(^|\.)gov\.my$/i.test(h);
+// Agency domain (last 3 labels of *.gov.my, e.g. hasil.gov.my) matching proxy/src/index.js site().
+export const site = (h) => String(h || '').toLowerCase().split('.').filter(Boolean).slice(-3).join('.');
 
-// May the worker fetch `href` while the user is on `pageUrl`? Only https, on the page's own *.gov.my host. The local test host
+// May the worker fetch `href` while the user is on `pageUrl`? Only https, on the same *.gov.my agency. The local test host
 // (http://127.0.0.1, same origin only) mirrors the manifest's local-testing entry and goes away with it before release.
 export function allowedFetch(href, pageUrl) {
   let u, p;
   try { u = new URL(href); p = new URL(pageUrl); } catch { return false; }
   if (u.origin === p.origin && p.protocol === 'http:' && p.hostname === '127.0.0.1') return true;
-  return u.protocol === 'https:' && p.protocol === 'https:' && isGovHost(u.hostname) && u.hostname.toLowerCase() === p.hostname.toLowerCase() && !u.username && !u.password;
+  return u.protocol === 'https:' && p.protocol === 'https:' && isGovHost(u.hostname) && isGovHost(p.hostname) && site(u.hostname) === site(p.hostname) && !u.username && !u.password;
 }
 
 const STOP = new Set(('the and for you your how what when where which who with from that this are can does did not any have has will would about into over need want please tell show give get '

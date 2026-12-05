@@ -1,15 +1,17 @@
-// Unit tests (no browser) for C6 sources and C3 stream parsing: link choice, same-host rule, page-to-text, redaction of fetched pages,
+// Unit tests (no browser) for C6 sources and C3 stream parsing: link choice, same-agency rule, page-to-text, redaction of fetched pages,
 // source checks, server-sent events and first-sentence detection. Run from tuntun/: node tests/sources.test.mjs
 import { reporter } from './_harness/util.mjs';
-import { allowedFetch, rankLinks, htmlToText, fetchLinked, packSources, packHelp } from '../extension/sources.js';
+import { allowedFetch, rankLinks, htmlToText, fetchLinked, packSources, packHelp, site } from '../extension/sources.js';
 import { parseReply, groundCheck, sourcesBlock, firstSentence, readSse, systemPrompt } from '../extension/llm.js';
 
 const { check, done } = reporter();
 const PAGE = 'https://www.hasil.gov.my/en/individu/';
 
-// ---- allowedFetch: https, the page's own *.gov.my host, nothing else ----
+// ---- allowedFetch: https, same-agency *.gov.my host, nothing else ----
+check(site('mytax.hasil.gov.my') === 'hasil.gov.my' && site('www.hasil.gov.my') === 'hasil.gov.my', 'site() normalizes subdomains to agency domain');
 check(allowedFetch('https://www.hasil.gov.my/en/x', PAGE), 'same host over https is allowed');
-check(!allowedFetch('https://mytax.hasil.gov.my/en/x', PAGE), 'another host of the same agency is not (same host only)');
+check(allowedFetch('https://mytax.hasil.gov.my/en/x', PAGE) && allowedFetch('https://www.hasil.gov.my/en/x', 'https://mytax.hasil.gov.my/') && allowedFetch('https://ez.hasil.gov.my/x', 'https://mytax.hasil.gov.my/'), 'another host of the same agency (*.hasil.gov.my) is allowed');
+check(!allowedFetch('https://www.jpn.gov.my/en/x', PAGE), 'a host of a different gov.my agency is not allowed');
 check(!allowedFetch('https://evil.example.com/x', PAGE) && !allowedFetch('https://www.hasil.gov.my.evil.com/x', PAGE), 'a host outside gov.my, or one that only starts like it, is not');
 check(!allowedFetch('http://www.hasil.gov.my/en/x', PAGE), 'plain http is not allowed on a real host');
 check(!allowedFetch('https://user:pw@www.hasil.gov.my/x', PAGE) && !allowedFetch('javascript:alert(1)', PAGE) && !allowedFetch('not a url', PAGE), 'credentials in the URL, javascript: and junk are not allowed');
@@ -32,6 +34,12 @@ const links = [
 let r = rankLinks(links, 'How do I do my income declaration?', PAGE);
 check(r.length === 1 && r[0].url === 'https://www.hasil.gov.my/en/individu/lapor-pendapatan/', `only the relevant same-host page is picked (${JSON.stringify(r.map((x) => x.url))})`);
 check(!r.some((x) => /evil|mytax|\.pdf|logout|ic=/.test(x.url)), 'other hosts, PDFs, logout links and URLs with personal data are never picked');
+const subLinks = [
+  { href: 'https://www.hasil.gov.my/en/individu/tax-reliefs/', text: 'Tax reliefs guide' },
+  { href: 'https://www.jpn.gov.my/en/tax-reliefs/', text: 'Tax reliefs JPN' },
+];
+const sr = rankLinks(subLinks, 'What are the tax reliefs?', 'https://mytax.hasil.gov.my/be');
+check(sr.length === 1 && sr[0].url === 'https://www.hasil.gov.my/en/individu/tax-reliefs/', 'rankLinks picks same-agency www.hasil.gov.my link from mytax.hasil.gov.my');
 check(rankLinks(links, 'penalty for late payment', PAGE, 2).map((x) => x.url).join() === 'https://www.hasil.gov.my/en/penalti/', 'the pick follows the question');
 check(rankLinks(links, 'the and for you', PAGE).length === 0 && rankLinks(links, 'zebra unicorn', PAGE).length === 0, 'a question that matches no link fetches nothing');
 check(rankLinks(links, 'income declaration frequently asked questions', PAGE, 5).length <= 5 && rankLinks(links, 'income declaration frequently asked questions', PAGE, 1).length === 1, 'at most the requested number of pages');
@@ -62,12 +70,18 @@ let got = await fetchLinked(links, 'income declaration', PAGE, { fetchFn: fakeFe
 check(got.length === 1 && got[0].kind === 'linked' && got[0].date === '2026-12-03' && got[0].url.endsWith('/lapor-pendapatan/') && got[0].lines.length > 1, 'a linked page becomes a source with its URL, the fetch date and its text lines');
 check(calls.every((c) => c.init.credentials === 'omit'), 'pages are fetched without cookies (credentials: omit)');
 calls.length = 0;
+got = await fetchLinked(subLinks, 'What are the tax reliefs?', 'https://mytax.hasil.gov.my/be', { fetchFn: async (url, init) => { calls.push({ url, init }); return page(html, { url }); } });
+check(got.length === 1 && got[0].url === 'https://www.hasil.gov.my/en/individu/tax-reliefs/' && calls[0].init.credentials === 'omit', 'fetchLinked fetches same-agency subdomain with credentials: omit');
+calls.length = 0;
 got = await fetchLinked(links, 'late payment penalty', PAGE, { fetchFn: fakeFetch });
 check(got.length === 0, 'a page that redirects to another host is dropped');
 got = await fetchLinked(links, 'income declaration', PAGE, { fetchFn: async (url) => page('<p>' + 'a long enough paragraph of text '.repeat(5) + '</p>', { url, type: 'application/pdf' }) });
 check(got.length === 0, 'a response that is not HTML or text is dropped');
 got = await fetchLinked(links, 'income declaration', PAGE, { fetchFn: async () => { throw new TypeError('network down'); } });
 check(got.length === 0, 'a failed fetch is skipped, not thrown');
+calls.length = 0;
+got = await fetchLinked(subLinks, 'What are the tax reliefs?', 'https://mytax.hasil.gov.my/be', { fetchFn: async (url, init) => { calls.push({ url, init }); return page(html, { url }); } });
+check(got.length === 1 && got[0].url === 'https://www.hasil.gov.my/en/individu/tax-reliefs/' && calls[0].init.credentials === 'omit', 'fetchLinked fetches same-agency subdomain with credentials: omit');
 calls.length = 0;
 await fetchLinked(links, 'zebra', PAGE, { fetchFn: fakeFetch });
 check(calls.length === 0, 'with no relevant link, nothing is fetched');
