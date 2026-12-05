@@ -816,7 +816,7 @@
     a.went = true; a.why = why;
     clearTimeout(a.armTimer);
     showCard(a.msg);
-    if (a.msg.pause === 'auth') a.fadeMs = null;
+    if (a.msg.pause === 'auth' || a.msg.canNext || a.submenuWatch) a.fadeMs = null;
     else if (!a.voice || a.audioFailed) a.fadeMs = FADE_AFTER_MS;
     else if (why === 'late') { a.provisionalFade = true; a.fadeMs = FADE_AFTER_MS; } // audio never started: cancelled if it does start
     if (!a.target) { showBubble(a); return; } // nothing to point at: the pill turns into the bubble in place (S10b)
@@ -848,7 +848,7 @@
     const a = answer;
     a.fadeTimer = setTimeout(() => scheduleFade(FADE_AFTER_MS), 45000); // safety: 'ended' never came
   }
-  function audioEnded(m) { if (!mine(m)) return rememberEarly(m, 'ended'); if (answer.went && answer.msg.pause !== 'auth') scheduleFade(FADE_AFTER_MS); }
+  function audioEnded(m) { if (!mine(m)) return rememberEarly(m, 'ended'); if (answer.went && answer.msg.pause !== 'auth' && !answer.msg.canNext && !answer.submenuWatch) scheduleFade(FADE_AFTER_MS); }
   function audioFailed(m) {
     if (!mine(m)) return rememberEarly(m, 'failed');
     answer.audioFailed = true;
@@ -976,6 +976,18 @@
     Promise.resolve(h(msg)).then(send);
     return true;
   });
-  // Announce the new page (or subframe) so an active guide session can continue or bridge subframes.
+  // Announce the new page (or SPA route change / subframe) so an active guide session can continue or bridge subframes.
   chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC, top: IS_TOP }).catch(() => {});
+  if (IS_TOP) {
+    let lastHref = location.href, spaSeq = 0, spaTimer = 0;
+    const checkSpa = () => {
+      if (location.href === lastHref) return;
+      lastHref = location.href;
+      clearTimeout(spaTimer);
+      spaTimer = setTimeout(() => chrome.runtime.sendMessage({ type: 'tt:ready', doc: `${DOC}:${++spaSeq}`, top: true }).catch(() => {}), 500);
+    };
+    addEventListener('popstate', checkSpa);
+    addEventListener('hashchange', checkSpa);
+    setInterval(checkSpa, 500);
+  }
 })();

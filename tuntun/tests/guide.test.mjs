@@ -194,6 +194,21 @@ try {
   });
   await until(async () => (await local('mockIndex')).mockIndex >= 8);
   check((await local('mockIndex')).mockIndex === 8, '(g) clicking Next -> after sign-in resumes turn()');
+
+  // Bug 2: active step bubble ("Next ->") stays visible >4s while filling login, and SPA pushState triggers tt:ready
+  await sleep(4300);
+  const stillUp = await portal.evaluate(() => {
+    const b = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.bubble');
+    return b && !b.hidden && /Next/.test(b.textContent);
+  });
+  check(!!stillUp, '(g) bubble with Next -> does not auto-fade after 4s while user fills in form');
+  await sw.evaluate((s) => chrome.storage.local.set(s), {
+    provider: 'mock', mockIndex: 0, mockChatLog: [],
+    mockScript: [`[SRC:page][SHOW:SPA Next] Continued on SPA route. [POINT:${ids.efiling}]`],
+  });
+  await portal.evaluate(() => history.pushState({}, '', '/spa-step-2'));
+  await until(async () => (await local('mockIndex')).mockIndex >= 1, 4000);
+  check((await local('mockIndex')).mockIndex === 1, '(g) SPA pushState route change triggers tt:ready auto-continue');
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {

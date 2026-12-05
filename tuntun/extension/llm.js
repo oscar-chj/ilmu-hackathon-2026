@@ -217,6 +217,8 @@ export function parseReply(input) {
   const facts = actionableKinds(show, s);
   const forced = tagView === 'highlight' && facts.length > 0;
   const view = forced || tagView === 'card' ? 'card' : tagView || 'label';
+  const card = view === 'card' && show.length ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null;
+  const step = s ? { n: +s[1], total: card && card.items.length > +s[2] ? card.items.length : +s[2], text: s[3].trim() } : null;
   return {
     text: speak, // same as speak; kept for callers that only need one string
     speak,
@@ -225,7 +227,7 @@ export function parseReply(input) {
     showText: show[0] || speak, // what the bubble shows when voice is on and captions are off
     src,
     // A card holds what the user must act on or remember: a title, the lines under it, and where it came from.
-    card: view === 'card' && show.length ? { title: show[0] || '', items: show.slice(1), src, ...(task && { task }) } : null,
+    card,
     view, // 'highlight' | 'label' | 'card': how the answer is shown
     viewTag: tagView, // the tag the model wrote, or null when it wrote none
     intent, // the [INTENT:...] line, or null when the model wrote none (diagnostics only)
@@ -234,7 +236,7 @@ export function parseReply(input) {
     point: pointTag === 'ref' ? { id: first } : null, // the id of the PAGE MAP line; the page decides whether it is an element or a text line
     pointTag,
     pointCount: tags.length,
-    step: s ? { n: +s[1], total: +s[2], text: s[3].trim() } : null,
+    step,
     submenu: sub ? cleanText(sub[1]).slice(0, 80) : null,
     pause: /\[PAUSE:auth\]/i.test(body) ? 'auth' : null,
     done: /\[DONE\]/i.test(body),

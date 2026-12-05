@@ -151,4 +151,6 @@ check(vAuth.pause === 'auth' && !/PAUSE/.test(vAuth.speak) && !/PAUSE/.test(repl
 check(groundCheck(vAuth, []).ok, 'PAUSE:auth reply passes groundCheck');
 const vAuthCut = parseReply('[VIEW:label][SHOW:Complete sign-in] Complete sign-in. [PAUSE:au');
 check(vAuthCut.pause === null && !/PAUSE/.test(vAuthCut.speak), 'cut-off PAUSE tag at stream end is dropped');
+const stepMismatch = parseReply('[SRC:page][VIEW:card][SHOW:Steps][SHOW:A][SHOW:B][SHOW:C][SHOW:D][SHOW:E][SHOW:F][SHOW:G] Follow these. [STEP:1/5:A] [POINT:none]');
+check(stepMismatch.step?.total === 7 && stepMismatch.card?.items.length === 7, `step.total syncs to card.items.length when SHOW has more items (got ${stepMismatch.step?.total})`);
 done();
