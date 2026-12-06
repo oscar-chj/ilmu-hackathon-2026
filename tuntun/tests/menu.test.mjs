@@ -174,7 +174,9 @@ try {
   await sleep(1200);
   await command(sw, origin);
   o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking', 5000);
-  check(!!o, 'Alt+T while listening stops the recording and sends it');
+  const snap = o ?? await overlay(page);
+  const sttSent = (await local('mockLastStt')).mockLastStt !== undefined;
+  check(!!o, `Alt+T while listening stops the recording and sends it (after 5 s: bubble ${JSON.stringify(snap.bubble ?? null)}, speech-to-text request sent: ${sttSent})`);
   await until(async () => (await local('mockLastStt')).mockLastStt?.size > 0, 5000);
   check(!(await noStt()), 'and that recording did go to speech-to-text');
   await sleep(1500);
