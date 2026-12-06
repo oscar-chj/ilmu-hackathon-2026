@@ -122,7 +122,7 @@ try {
 
   // ---- no pointer: words alone, card still shown ----
   o = await ask('[VIEW:card][SHOW:Steps][SHOW:Open the menu][SHOW:Pick a form][SRC:page] Here are the steps.', { pointed: false });
-  check(!o?.marks && o?.card?.items.length === 2 && !o.bubble, 'a card reply with no pointer shows the card, no marks and no bubble');
+  check(!o?.marks && o?.card?.items.length === 2 && !o.bubble, `a card reply with no pointer shows the card, no marks and no bubble (${JSON.stringify({ marks: !!o?.marks, items: o?.card?.items.length, bubble: o?.bubble ?? null })})`);
 
   // ---- L1: latency log of full turns (typed, then spoken) ----
   const QTEXT = 'latency question zxq-' + Date.now();
