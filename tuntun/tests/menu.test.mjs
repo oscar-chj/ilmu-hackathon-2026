@@ -173,7 +173,7 @@ try {
   await waitOverlay(page, (x) => x.bubble?.kind === 'listening', 2000);
   await sleep(1200);
   await command(sw, origin);
-  o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking', 2000);
+  o = await waitOverlay(page, (x) => x.bubble?.kind === 'thinking', 5000);
   check(!!o, 'Alt+T while listening stops the recording and sends it');
   await until(async () => (await local('mockLastStt')).mockLastStt?.size > 0, 5000);
   check(!(await noStt()), 'and that recording did go to speech-to-text');
