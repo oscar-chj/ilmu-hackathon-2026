@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tuntun v0.1",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A voice and text guide that points at the next step on Malaysian government websites. English by default, Bahasa Melayu as a setting.",
   "action": { "default_title": "Tuntun", "default_popup": "popup.html" },
   "background": { "service_worker": "background.js", "type": "module" },
