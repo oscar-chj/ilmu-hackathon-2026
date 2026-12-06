@@ -27,6 +27,7 @@ try {
   // ---- options page: the voice field is under Advanced, and Advanced is closed ----
   const opts = await context.newPage();
   await opts.goto(ext('options.html'));
+  await opts.evaluate(() => chrome.storage.local.get({})); // the page fills its fields from storage after load: wait for that read first
   check(await opts.locator('details#advanced').evaluate((d) => !d.open), 'options: Advanced is closed by default');
   check((await opts.locator('details#advanced #voice').count()) === 1 && (await opts.locator('.prefs #voice').count()) === 0, 'options: the TTS voice field is inside Advanced, not in the main preferences');
   check((await opts.locator('details#advanced label[for=voice]').textContent()) === 'TTS voice', 'options: the TTS voice label is in English under Advanced');
@@ -36,6 +37,7 @@ try {
   const saved = await until(async () => (await sw.evaluate(() => chrome.storage.local.get({ voice: '' }))).voice === 'test-voice-id');
   check(!!saved, 'options: the TTS voice still saves with Save (voice = test-voice-id)');
   await opts.reload();
+  await opts.evaluate(() => chrome.storage.local.get({})); // wait for the page's storage read after the reload
   check((await opts.locator('#voice').inputValue()) === 'test-voice-id', 'options: the TTS voice loads back after a reload');
   await opts.close();
 
