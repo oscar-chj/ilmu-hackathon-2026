@@ -39,7 +39,9 @@ jobs:
 
       - name: Read extension version
         id: ver
-        run: echo "version=$(node -p \"require('./tuntun/extension/manifest.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(node -p "require('./tuntun/extension/manifest.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Zip the extension
         run: |
