@@ -45,7 +45,7 @@ try {
   const w = await pop.evaluate(() => document.body.offsetWidth);
   check(w === 320 && await pop.locator('#unsupported').isHidden(), `S18: the popup is 320 px wide and shows no warning on a .gov.my tab (${w} px)`);
   check((await pop.locator('select').count()) === 3 && (await pop.locator('input').count()) === 0, 'S18: the popup holds three selects (Voice, Reply language, Voice speed) and no other inputs');
-  check((await pop.inputValue('#voice')) === 'on' && (await pop.inputValue('#replyLang')) === 'en' && (await pop.inputValue('#voiceSpeed')) === 'fast', 'S18: defaults are Voice on, Reply language English, Voice speed Fast');
+  check(!!(await until(async () => (await pop.inputValue('#voice')) === 'on' && (await pop.inputValue('#replyLang')) === 'en' && (await pop.inputValue('#voiceSpeed')) === 'fast', 5000)), 'S18: defaults are Voice on, Reply language English, Voice speed Fast (the popup fills them from storage after load)');
   const smallText = await pop.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((f) => f < 16));
   check(smallText.length === 0, 'S18: no popup text is smaller than 16 px');
   check((await pop.locator('#shortcuts li').allInnerTexts()).join('|') === 'Press Alt + T: Talk|Hold Alt + T: More options', 'S18: the shortcut lines are built from chrome.commands: "Press Alt + T: Talk" and "Hold Alt + T: More options"');
