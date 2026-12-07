@@ -50,7 +50,7 @@ try {
   // ---- C8: voice on, captions off: the bubble shows SHOW; the voice says SPEAK ----
   const SPEAK1 = 'This box is for the monthly income.';
   let o = await ask(`[SHOW:Fill this in.] ${SPEAK1} [POINT:${efiling}]`);
-  check(o?.bubble?.text === 'Fill this in.' && o.bubble.small === '', `voice on, captions off: the bubble shows SHOW ("${o?.bubble?.text}")`);
+  check(o?.bubble?.text === 'Click this' && o.bubble.small === '', `voice on, captions off: an element pointer's bubble is its label (D7): ("${o?.bubble?.text}")`);
   check(o?.marks?.corners === 4 && !o.card, 'the four corner marks are drawn and a single SHOW makes no card');
   check(!hit(o.bubble, o.marks), 'the bubble does not cover the marks');
   await until(async () => (await ttsCount()) >= 1);
@@ -59,23 +59,23 @@ try {
 
   // ---- captions on: the bubble shows SPEAK, live, even with voice on ----
   await setLocal({ captionsOn: true });
-  o = await waitOverlay(portal, (x) => x.bubble?.text === SPEAK1);
-  check(!!o, 'captions on: the bubble switches to SPEAK without a new question');
+  o = await waitOverlay(portal, (x) => x.bubble?.text === 'Click this');
+  check(!!o, 'captions on: an element pointer keeps its label, and no SPEAK text replaces it (D7)');
   await setLocal({ captionsOn: false });
-  o = await waitOverlay(portal, (x) => x.bubble?.text === 'Fill this in.');
-  check(!!o, 'captions off again: back to SHOW');
+  o = await waitOverlay(portal, (x) => x.bubble?.text === 'Click this');
+  check(!!o, 'captions off again: the label stays (D7)');
 
   // ---- audio failed: SPEAK plus a note ----
   await sw.evaluate((t) => chrome.tabs.sendMessage(t, { type: 'tt:audio-failed' }, { frameId: 0 }), tabId);
-  o = await waitOverlay(portal, (x) => x.bubble?.text === SPEAK1);
-  check(o?.bubble?.text === SPEAK1 && /Voice unavailable/.test(o.bubble.small), `audio failed: the bubble shows SPEAK and "${o?.bubble?.small}"`);
+  o = await waitOverlay(portal, (x) => x.bubble?.text === 'Click this');
+  check(o?.bubble?.text === 'Click this' && /Voice unavailable/.test(o.bubble.small), `audio failed: the label shows, with "${o?.bubble?.small}"`);
 
   // ---- voice off: SPEAK, and nothing is sent to TTS ----
   await setLocal({ voiceOn: false, captionsOn: true }); // voice-off reply text shows only when the Captions setting is on
   const before = await ttsCount();
   const SPEAK2 = 'Press this link to begin.';
   o = await ask(`[SHOW:Start here.] ${SPEAK2} [POINT:${efiling}]`);
-  check(o?.bubble?.text === SPEAK2 && o.bubble.small === '', `voice off: the bubble shows SPEAK ("${o?.bubble?.text}")`);
+  check(o?.bubble?.text === 'Click this' && o.bubble.small === '', `voice off, captions on: the element label shows (D7) ("${o?.bubble?.text}")`);
   await sleep(800);
   check((await ttsCount()) === before, 'voice off: no text-to-speech request');
   let row = await until(async () => { const r = (await latLog()).at(-1); return r?.ms.ring != null ? r : null; });
@@ -87,7 +87,7 @@ try {
   check(o.card.src === 'Source: Passport · 20 Nov 2025' && o.card.href === 'https://www.imi.gov.my/passport' && o.card.goLabel === 'Open the official page', `card names its source and date in a quiet line, and offers the official page as a button (${o.card.src}; ${o.card.goLabel})`);
   const dateWrap = await portal.evaluate(() => { const d = document.getElementById('__tt_overlay').shadowRoot.querySelector('.card .source .nowrap'); return d && { text: d.textContent, ws: getComputedStyle(d).whiteSpace }; });
   check(dateWrap?.text === '20 Nov 2025' && dateWrap.ws === 'nowrap', `the date in the source line cannot wrap (${JSON.stringify(dateWrap)})`);
-  check(!o.bubble && o.card.title === 'What to bring', 'a card reply ([VIEW:card]) draws no bubble: the documents are in the card, not only in the voice (the bubble naming the marks is for [VIEW:label])');
+  check(o.bubble?.text === 'Click this' && o.card.title === 'What to bring', 'an element pointer with [VIEW:card]: the card holds the documents, and the label bubble shows beside the marks (D7)');
   check(!hit(o.card, o.marks) && (!o.bubble || !hit(o.card, o.bubble)), 'the card covers neither the marks nor the bubble');
   check(o.fonts.every((f) => f >= 16), `all overlay text is 16 px or more (${[...new Set(o.fonts)]})`);
 

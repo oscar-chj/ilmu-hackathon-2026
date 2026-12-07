@@ -12,6 +12,7 @@
   const NATIVE_SEL = 'input:not([type=hidden]),select,textarea,button,a[href],h1,h2,h3,h4,h5,h6,summary';
   const INTERACTIVE_ROLE = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'listbox', 'option', 'checkbox', 'radio', 'switch', 'slider', 'spinbutton', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'heading']);
   const CONTROL_TAG = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
+  const CLICKABLE_SEL = 'a[href],button,[role=button],[role=link],input[type=submit]'; // a click here stops Tuntun's speech and turn (D2)
   const CHROME_SEL = 'nav,footer,header,[role="navigation"],[role="contentinfo"],[role="banner"]';
   const MODAL_SEL = '[role="dialog"],[aria-modal="true"],.modal.show';
   const ACTIVE_SCOPE_SEL = 'form,[role="form"],[role="tabpanel"]:not([hidden]),.tab-pane.active';
@@ -372,6 +373,11 @@
   let lang = 'en', prefs = { voice: true, captions: false, buddy: true };
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const core = (globalThis.TT_CORE = { state: 'idle', selection: null, prefsListeners: [] }); // state: idle | listening | busy
+  // When the user's key or click came. The replay and the tests read these two stamps from the page's DOM (the worker logs keyAt too).
+  core.stamp = () => { const t = Date.now(); document.documentElement.dataset.ttKeyAt = t; return t; };
+  core.clearedStamp = () => requestAnimationFrame(() => { document.documentElement.dataset.ttClearedAt = Date.now(); });
+  // Tell the worker the user stopped or changed the turn (D1). The page clears itself first and never waits for the reply.
+  core.sendCancel = (reason, keyAt = null) => chrome.runtime.sendMessage({ type: 'tt:cancel', reason, keyAt }).catch(() => {});
 
   const ARM_MS = 1200, MARKS_MS = 20000, FADE_AFTER_MS = 4000, PAD = 6, SETTLE_PAD = 8, SETTLE_MS = 250;
   let target = null; // what the marks are on: { kind: 'el', entry } | { kind: 'text', ranges, id } | { kind: 'sel', range }
@@ -383,13 +389,15 @@
     const [c, l, p, assets] = await Promise.all([chrome.storage.local.get({ ttTest: false }), getLang(), getPrefs(), chrome.runtime.sendMessage({ type: 'tt:assets' }).catch(() => null)]);
     lang = l; prefs = p;
     ui = globalThis.TT_OVERLAY.build(c.ttTest === true, assets || {}); // ttTest: tests ask for an open shadow root; real users never set it
+    ui.flowX.onclick = dismissFlow;
     buddy = globalThis.TT_BUDDY.create(ui);
     bub = globalThis.TT_BUBBLE.create(ui, { lang: () => lang, buddy, onBar: () => layoutCard(), report: (m) => chrome.runtime.sendMessage({ type: 'tt:word', ...m }).catch(() => {}) });
-    buddy.tick(() => { if (marksShown) { placeMarks(); return true; } return false; }); // the marks follow layout shifts that fire no event
-    addEventListener('resize', () => { placeMarks(); layoutCard(); buddy.kick(); }, { passive: true });
+    buddy.tick(() => { if (marksShown) { placeMarks(); placeFlow(); return true; } return false; }); // the marks follow layout shifts that fire no event
+    addEventListener('resize', () => { placeMarks(); placeFlow(); layoutCard(); buddy.kick(); }, { passive: true });
     Object.assign(core, { ui, buddy, bub });
     syncDock();
     if (IS_TOP) chrome.runtime.sendMessage({ type: 'tt:card-load' }).then((r) => { if (r?.state && !cardState) restoreCard(r.state); }).catch(() => {}); // a kept card follows the tab (S11)
+    if (IS_TOP) chrome.runtime.sendMessage({ type: 'tt:flow-load' }).then(paintFlow).catch(() => {}); // the chip after a reload (D4)
   })();
   core.ready = ready;
   Object.assign(core, { lang: () => lang, prefs: () => prefs, reducedMotion });
@@ -406,7 +414,7 @@
     for (const fn of core.prefsListeners) fn(p);
   });
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.voiceOn || ch.captionsOn || ch.buddyOn)) loadPrefs(); });
-  onLang((l) => { lang = l; if (!bub) return; bub.relang(); paintCard(); });
+  onLang((l) => { lang = l; if (!bub) return; bub.relang(); paintCard(); if (flowShown) chrome.runtime.sendMessage({ type: 'tt:flow-load' }).then(paintFlow).catch(() => {}); });
 
   // ---------- targets ----------
   // The target's box in viewport coordinates, or null when it is gone.
@@ -500,6 +508,7 @@
     if (!ui) return;
     ui.marks.classList.remove('on'); ui.marks.hidden = true;
     if (answer) clearTimeout(answer.marksTimer);
+    placeFlow();
   }
 
   // ---------- bubble (C8) ----------
@@ -557,23 +566,21 @@
   function paintBubble() {
     if (!IS_TOP || !answer) return;
     const a = answer;
-    // Voice off: the reply text is the captions, at the top centre, and only when the Captions setting is on (unless an auth pause or cap notice needs display).
+    // Voice off: the reply text is the captions, at the top centre, and only when the Captions setting is on (unless a cap notice needs display).
     const quiet = !prefs.voice;
-    if (quiet && !prefs.captions && a.msg.pause !== 'auth' && !a.msg.notice) { bub.hide(); layoutCard(); return; }
-    const canNext = !!(a.msg.pause === 'auth' || a.msg.canNext);
-    const buttons = a.submenuWatch && !a.submenuWatch.done
-      ? [{ label: 'submenuNext', onClick: () => advanceSubmenu() }]
-      : canNext ? [{ label: 'submenuNext', onClick: () => chrome.runtime.sendMessage({ type: 'tt:next-section' }).catch(() => {}) }] : null;
-    // With voice on, the bubble beside the marks is for [VIEW:label] only (flag at the top), unless a Next button needs to stay clickable.
-    if (!quiet && !buttons?.length && (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label')))) { bub.hide(); layoutCard(); return; }
-    const full = quiet || prefs.captions || a.audioFailed;
-    let text = (full ? a.msg.speak : a.msg.showText) || a.msg.speak;
-    if (!full && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;
+    if (quiet && !prefs.captions && !a.msg.notice) { bub.hide(); layoutCard(); return; }
+    const buttons = a.submenuWatch && !a.submenuWatch.done ? [{ label: 'submenuNext', onClick: () => advanceSubmenu() }] : null;
+    const label = a.msg.label; // an element pointer shows its label beside the marks, whatever the view (D7)
+    // With voice on, the bubble beside the marks is for [VIEW:label] only (flag at the top), unless a submenu step needs its button.
+    if (!label && !quiet && !buttons && (a.msg.view === 'card' || (a.target && !(SHOW_POINT_BUBBLE && a.msg.view === 'label')))) { bub.hide(); layoutCard(); return; }
+    const full = !label && (quiet || prefs.captions || a.audioFailed);
+    let text = label || (full ? a.msg.speak : a.msg.showText) || a.msg.speak;
+    if (!full && !label && a.msg.card?.items?.length && text === a.msg.card.title) text = targetName() || text;
     if (!text) { bub.hide(); return; }
     const box = !quiet && a.marksUp ? markBox() : null;
     const foot = a.msg.src ? sourceLine(a.msg.src, { link: true }) : null; // S12: a grounded answer with no card names its source here
     bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, buttons, foot },
-      box ? { box, blockers: pageRects(box), follow: markBox } : null);
+      box ? { box, blockers: [...pageRects(box), ...flowBlock()], follow: markBox } : null);
     layoutCard(); // the card keeps off the bubble
   }
 
@@ -702,6 +709,39 @@
   }
   core.layoutCard = layoutCard;
 
+  // ---------- the flow chip (D4) ----------
+  // A strip at the left edge, under the dock: the step or the label of the element Tuntun points at, and ✕. It is hidden while the marks cover its spot.
+  let flowShown = false, flowSize = { w: 0, h: 0 }; // size when last drawn (kept while hidden, so the blocker still knows the spot)
+  const overlaps = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  const flowBox = () => {
+    const dock = parseFloat(getComputedStyle(ui.root).getPropertyValue('--tt-dock-h')) || 64;
+    const top = innerHeight / 2 + dock / 2 + 8;
+    return { l: 0, t: top, r: flowSize.w, b: top + flowSize.h };
+  };
+  const flowBlock = () => (flowShown && flowSize.w ? [flowBox()] : []); // a bubble never lands on the chip (hard blocker)
+  function placeFlow() {
+    if (!ui || !flowShown) return;
+    if (ui.flow.style.display !== 'none') flowSize = { w: ui.flow.offsetWidth, h: ui.flow.offsetHeight };
+    const mb = marksShown ? markBox() : null;
+    ui.flow.style.display = mb && overlaps(mb, flowBox()) ? 'none' : '';
+  }
+  function paintFlow(m) {
+    if (!ui || !IS_TOP) return;
+    if (!m?.active) { flowShown = false; ui.flow.hidden = true; clearStep(); return; }
+    flowShown = true;
+    ui.flowText.textContent = m.text || '';
+    ui.flowX.setAttribute('aria-label', t(lang, 'stopGuiding'));
+    ui.flow.style.display = '';
+    ui.flow.hidden = false;
+    placeFlow();
+  }
+  // ✕ stops the guide: the flow ends, the chip and the checklist card go. The page clears itself first; the worker ends the flow.
+  function dismissFlow() {
+    paintFlow({ active: false });
+    clearAnswer({ dropCard: true });
+    core.sendCancel('dismiss', null);
+  }
+
   // ---------- one answer, start to end (C2: voice leads, the cursor follows) ----------
   // The reply arrives (arm). When the audio starts playing, or after 1.2 s, the buddy flies out of the pill (go). When it lands, the corner
   // marks and the bubble appear. The bubble fades 4 s after the speech ends; the marks stay 20 s.
@@ -817,7 +857,7 @@
     a.went = true; a.why = why;
     clearTimeout(a.armTimer);
     showCard(a.msg);
-    if (a.msg.pause === 'auth' || a.msg.canNext || a.submenuWatch) a.fadeMs = null;
+    if (a.submenuWatch) a.fadeMs = null;
     else if (!a.voice || a.audioFailed) a.fadeMs = FADE_AFTER_MS;
     else if (why === 'late') { a.provisionalFade = true; a.fadeMs = FADE_AFTER_MS; } // audio never started: cancelled if it does start
     if (!a.target) { showBubble(a); return; } // nothing to point at: the pill turns into the bubble in place (S10b)
@@ -843,19 +883,61 @@
   function audioPlaying(m) {
     if (!mine(m)) return rememberEarly(m, 'playing');
     answer.audioStarted = true;
+    answer.speaking = true;
     answer.provisionalFade = false;
     clearTimeout(answer.fadeTimer); answer.fadeMs = null;
     if (!answer.went) go('playing');
     const a = answer;
     a.fadeTimer = setTimeout(() => scheduleFade(FADE_AFTER_MS), 45000); // safety: 'ended' never came
   }
-  function audioEnded(m) { if (!mine(m)) return rememberEarly(m, 'ended'); if (answer.went && answer.msg.pause !== 'auth' && !answer.msg.canNext && !answer.submenuWatch) scheduleFade(FADE_AFTER_MS); }
+  function audioEnded(m) { if (!mine(m)) return rememberEarly(m, 'ended'); answer.speaking = false; if (answer.went && !answer.submenuWatch) scheduleFade(FADE_AFTER_MS); }
   function audioFailed(m) {
     if (!mine(m)) return rememberEarly(m, 'failed');
     answer.audioFailed = true;
+    answer.speaking = false;
     if (!answer.went) go('audio failed');
     else { if (answer.bubbleUp) paintBubble(); scheduleFade(FADE_AFTER_MS); }
   }
+
+  // ---------- the kind of an element: its label (D7), whether it is a step (D4), and what finishes it (D5) ----------
+  const KIND_CLICK = 'a[href],button,[role=button],[role=link],[role=tab],[role=menuitem],summary,input[type=submit],input[type=button],input[type=reset]';
+  const KIND_TYPE = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=hidden]):not([type=file]),textarea,[role=textbox],[role=searchbox]';
+  const KIND_TICK = 'input[type=checkbox],input[type=radio],[role=checkbox],[role=radio],[role=switch]';
+  const kindOf = (el) => (el.matches(KIND_CLICK) ? 'click' : el.matches(KIND_TYPE) ? 'type' : el.matches(CUSTOM_SELECT_SEL) || el.tagName === 'SELECT' ? 'choose' : el.matches(KIND_TICK) ? 'tick' : 'look');
+  const LABEL_KEY = { click: 'lblClick', type: 'lblType', choose: 'lblChoose', tick: 'lblTick', look: 'lblLook' };
+
+  // ---------- step done (D5) ----------
+  // The element of the last interactive pointer. Using it (click, change, Enter, a listbox option) tells the worker the step is done.
+  // The page listens on the document and matches the event's path, so a page that re-renders the element does not break it.
+  let stepTarget = null; // { entry, name, href, sent, enterAt, timer, refound }
+  let unloading = false; // the page is going away: a step that is waiting for its navigation is dropped
+  const makeStep = (entry) => ({ entry, name: clean(redact(nameOf(entry.el)), 80), href: location.href, sent: false, enterAt: 0, timer: 0, refound: false });
+  const clearStep = () => { if (stepTarget) clearTimeout(stepTarget.timer); stepTarget = null; };
+  // The step's element when the event's path holds it. A re-rendered element is looked up once more, by tag and name; not found, the watch stops.
+  function stepHit(e) {
+    const st = stepTarget;
+    if (!st) return null;
+    let el = st.entry.el;
+    if (!el.isConnected) {
+      if (st.refound) return null;
+      st.refound = true;
+      const again = [...document.getElementsByTagName(el.tagName)].find((c) => c.isConnected && clean(redact(nameOf(c)), 80) === st.name);
+      if (!again) { clearStep(); return null; }
+      st.entry.el = again;
+      el = again;
+    }
+    return e.composedPath().includes(el) ? el : null;
+  }
+  function sendStep() {
+    const st = stepTarget;
+    if (!st || st.sent || unloading || location.href !== st.href) return; // a navigation cancels a pending step-done
+    st.sent = true;
+    clearTimeout(st.timer);
+    chrome.runtime.sendMessage({ type: 'tt:step-done' }).catch(() => {});
+  }
+  // A button or a link: the step is done when the page does not navigate within 1.5 s after the click (D5).
+  const waitNav = (st) => { clearTimeout(st.timer); st.timer = setTimeout(sendStep, 1500); };
+  const newTabClick = (e) => e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1 || !!e.target.closest?.('a[target="_blank"]');
 
   // ---------- point at an element ----------
   // The id is a bare number from the model's [POINT:<id>]. Elements and text lines share one numbering, so at most one of the two knows it.
@@ -871,8 +953,14 @@
     if (r.top < 0 || r.top + r.height > innerHeight || r.left < 0 || r.left + r.width > innerWidth) {
       entry.el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     }
-    begin(msg, { kind: 'el', entry, more });
-    return { ok: true, rect: liveRect(entry), at: Date.now() };
+    const kind = kindOf(entry.el);
+    const label = msg.plain ? null : t(lang, LABEL_KEY[kind]); // the not-found help link keeps its own text (D7)
+    begin({ ...msg, label }, { kind: 'el', entry, more }); // the bubble shows the label (D7), whatever the reply's view
+    if (kind !== 'look' && !msg.plain) { // an interactive pointer is a step: its element is what finishes it (D5)
+      stepTarget = makeStep(entry);
+      watchStepDoc(entry.frames?.at(-1)?.contentDocument); // a same-origin frame: its clicks reach that frame's document, not this one
+    }
+    return { ok: true, rect: liveRect(entry), at: Date.now(), interactive: kind !== 'look', label, name: clean(redact(nameOf(entry.el)), 80) };
   }
 
   // ---------- point at text ----------
@@ -919,14 +1007,64 @@
   }
 
   // Esc ends what is on screen, except the user's checklist; ArrowRight advances a submenu step; clicking the target clears marks unless waiting on a submenu.
+  // The Esc cancel itself is sent by ask.js, which owns Esc in the top frame (hunt A11).
+  // Following: a click or Enter on the element Tuntun pointed at tells the worker, before the page can unload, so a navigation may continue the flow (D3).
+  const pointedAt = (e) => target?.kind === 'el' && e.composedPath().includes(target.entry.el);
+  const followedVia = (e, newTab = false) => chrome.runtime.sendMessage({ type: 'tt:followed', href: target.entry.el.closest?.('a[href]')?.href || '', ...(newTab && { newTab: true }) }).catch(() => {});
+  // A click on a link or button stops Tuntun's speech and turn while it speaks or thinks (D2, hunt B12). A submenu still being walked keeps its marks.
+  // A click on any button in the top frame counts as a followed navigation, so a page that moves on after it can continue the flow (D5).
+  function pageClick(e) {
+    if (pointedAt(e)) followedVia(e, newTabClick(e));
+    else if (e.target.closest?.('button,[role=button],input[type=submit]')) chrome.runtime.sendMessage({ type: 'tt:followed', href: '' }).catch(() => {});
+    if (!(core.state === 'busy' || answer?.speaking) || !e.target.closest?.(CLICKABLE_SEL)) return;
+    const keyAt = core.stamp();
+    if (!answer?.submenuWatch || answer.submenuWatch.done) clearAnswer();
+    core.clearedStamp();
+    core.sendCancel('click', keyAt);
+  }
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (answer || marksShown)) clearAnswer();
+    if (e.key === 'Escape') { if (IS_TOP && (answer || marksShown)) clearAnswer(); else if (!IS_TOP) core.sendCancel('esc', core.stamp()); } // a subframe has no Esc owner (ask.js is top only)
+    else if (e.key === 'Enter' && IS_TOP && pointedAt(e)) followedVia(e);
     else if (e.key === 'ArrowRight' && !e.target?.closest?.('input,textarea,select,[contenteditable]')) {
       if (answer?.submenuWatch && !answer.submenuWatch.done) { e.preventDefault(); advanceSubmenu(); }
-      else if (answer && (answer.msg.pause === 'auth' || answer.msg.canNext)) { e.preventDefault(); chrome.runtime.sendMessage({ type: 'tt:next-section' }).catch(() => {}); }
     }
   }, true);
+  addEventListener('auxclick', (e) => { if (IS_TOP && pointedAt(e)) followedVia(e, true); }, true); // a middle click opens the link in a new tab (D3 additions)
+  addEventListener('submit', () => { if (IS_TOP) chrome.runtime.sendMessage({ type: 'tt:followed', href: '' }).catch(() => {}); }, true); // a submit may navigate (D5)
+  // Step done (D5): the step's element was used. Matched by the event path. The listeners sit on this document, and on the document
+  // of a same-origin frame the step's element is in (a click in that frame never reaches this document).
+  const onStepClick = (e) => {
+    const st = stepTarget;
+    if (!st) return;
+    const opt = e.composedPath().find((n) => n.getAttribute?.('role') === 'option');
+    if (opt && (st.entry.el.contains(opt) || (st.entry.el.getAttribute('aria-controls') || '').split(/\s+/).includes(opt.closest('[role=listbox]')?.id))) return void sendStep(); // a listbox option counts at once
+    const el = stepHit(e);
+    if (el && kindOf(el) === 'click' && !(el.tagName === 'A' && (el.target === '_blank' || newTabClick(e)))) waitNav(st); // a new tab is not a navigation of this page
+  };
+  const onStepChange = (e) => {
+    const st = stepTarget, el = st && stepHit(e);
+    if (!el) return;
+    const k = kindOf(el);
+    if (el.tagName === 'SELECT' || k === 'tick') sendStep();
+    else if (k === 'type' && el.value.length > 0 && Date.now() - st.enterAt > 1500) sendStep(); // a field's length only; Enter has its own timer
+  };
+  const onStepKey = (e) => {
+    const st = stepTarget;
+    if (e.key !== 'Enter' || !st) return;
+    const el = stepHit(e);
+    if (el && kindOf(el) === 'type') { st.enterAt = Date.now(); waitNav(st); }
+  };
+  const stepDocs = new WeakSet();
+  function watchStepDoc(doc) {
+    if (!doc || stepDocs.has(doc)) return;
+    stepDocs.add(doc);
+    doc.addEventListener('click', onStepClick, true);
+    doc.addEventListener('change', onStepChange, true);
+    doc.addEventListener('keydown', onStepKey, true);
+  }
+  watchStepDoc(document);
   addEventListener('click', (e) => {
+    if (IS_TOP && e.target !== ui?.host) pageClick(e);
     if (!marksShown || e.target === ui?.host) return;
     if (target?.kind === 'el' && e.composedPath().includes(target.entry.el)) {
       if (answer?.submenuWatch && !answer.submenuWatch.done) requestAnimationFrame(() => advanceSubmenu());
@@ -970,6 +1108,7 @@
     'tt:speech-end': async (m) => { await ready; audioEnded(m); return { ok: true }; },
     'tt:audio-failed': async (m) => { await ready; audioFailed(m); return { ok: true }; },
     'tt:clear': async (m) => { await ready; clearAnswer({ dropCard: !!m.all }); return { ok: true }; },
+    'tt:flow': async (m) => { await ready; paintFlow(m); return { ok: true }; },
   };
   chrome.runtime.onMessage.addListener((msg, _sender, send) => {
     const h = HANDLERS[msg?.type];
@@ -978,14 +1117,26 @@
     return true;
   });
   // Announce the new page (or SPA route change / subframe) so an active guide session can continue or bridge subframes.
-  chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC, top: IS_TOP }).catch(() => {});
+  chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC, top: IS_TOP, url: location.href }).catch(() => {});
+  if (IS_TOP) {
+    // Leaving the page (reload, link, close) cancels its turn. The worker also cancels when the tab starts loading [B2].
+    addEventListener('pagehide', () => { unloading = true; core.sendCancel('navigate'); });
+    // Back to a page kept in the back-forward cache: its answer is stale. Clear it, announce the page again, and read the chip again.
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      unloading = false;
+      clearAnswer();
+      chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC, top: true, url: location.href }).catch(() => {});
+      chrome.runtime.sendMessage({ type: 'tt:flow-load' }).then(paintFlow).catch(() => {});
+    });
+  }
   if (IS_TOP) {
     let lastHref = location.href, spaSeq = 0, spaTimer = 0;
     const checkSpa = () => {
       if (location.href === lastHref) return;
       lastHref = location.href;
       clearTimeout(spaTimer);
-      spaTimer = setTimeout(() => chrome.runtime.sendMessage({ type: 'tt:ready', doc: `${DOC}:${++spaSeq}`, top: true }).catch(() => {}), 500);
+      spaTimer = setTimeout(() => chrome.runtime.sendMessage({ type: 'tt:ready', doc: `${DOC}:${++spaSeq}`, top: true, url: location.href }).catch(() => {}), 500);
     };
     addEventListener('popstate', checkSpa);
     addEventListener('hashchange', checkSpa);

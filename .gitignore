@@ -39,3 +39,13 @@ tuntun/eval/.*
 
 # miscellaneous
 # how-the-ai-works.md
+
+# demo video: media stays local, scripts and plan are tracked
+video/raw/
+video/ref/
+video/vo/*.mp3
+video/build/
+video/out/
+
+# replay videos from Phase 1 QA: local only
+tuntun/qa/*.mp4

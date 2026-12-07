@@ -18,6 +18,12 @@ const { context, sw } = await launchWithExtension(extDir, {
 });
 const local = (keys) => sw.evaluate((k) => chrome.storage.local.get(k), keys);
 const session = () => sw.evaluate(() => chrome.storage.session.get(null));
+// Stand in for a followed pointer (D3): the worker expects one navigation from `fromUrl` within the TTL.
+const expectFollow = (tabId, fromUrl) => sw.evaluate(async ([t, from]) => {
+  const { guide } = await chrome.storage.session.get('guide');
+  guide.expectNav = { at: Date.now(), ttl: 30000, href: '', fromUrl: from, tabId: t };
+  await chrome.storage.session.set({ guide });
+}, [tabId, fromUrl]);
 
 // Distance between the overlay's corner marks and the element, in px. The marks sit 6 px outside the element (ux-spec S09); for a field it
 // surrounds the field and its label together.
@@ -120,7 +126,7 @@ try {
   const s = await session();
   const sJson = JSON.stringify(s);
   const lastReq = JSON.stringify((await local('mockLastChat')).mockLastChat);
-  check(s.guide.goal === Q1 && s.guide.turns.length === 8 && s.guide.step?.n === 3, `(d) session: goal, ${s.guide.turns.length} turns, step ${JSON.stringify(s.guide.step)}`);
+  check(s.guide.goal === Q1 && s.guide.turns.length === 8 && s.guide.step === null, `(d) session: goal, ${s.guide.turns.length} turns, step ${JSON.stringify(s.guide.step)} (the last reply has no [STEP], so the step is null: Phase 2 D4)`);
   check(s.guide.turns.every((t) => (t.role !== 'user' && t.role !== 'assistant') || (t.text && t.url && t.title && t.ts)), '(d) each turn has role, text, url, title, ts');
   check(!/PAGE MAP|viewport \d|@\d+,\d+ \d+x\d+/.test(sJson), '(d) no page map text in storage.session');
   check(!sJson.includes(FAKE_IC) && !lastReq.includes(FAKE_IC), '(d) typed IC absent from storage.session and from the last chat request');
@@ -158,16 +164,18 @@ try {
   // (g) Part 4: AUTO_CAP = 5, lastDoc dedupe, and auth-gate Next -> pause/resume
   await sw.evaluate((s) => chrome.storage.local.set(s), {
     provider: 'mock', mockIndex: 0, mockChatLog: [],
-    mockScript: Array.from({ length: 8 }, (_, i) => `[SRC:page][SHOW:Step ${i + 1}] Step ${i + 1}. [POINT:${ids.efiling}]`),
+    mockScript: Array.from({ length: 8 }, (_, i) => `[SRC:page][SHOW:Step ${i + 1}] Step ${i + 1}. [POINT:${ids.efiling}] [STEP:${i + 1}/8:Step ${i + 1}]`),
   });
   await askTyped(portal, sw, origin, Q1);
   await until(async () => (await local('mockIndex')).mockIndex >= 1);
   const firstDoc = (await session()).guide?.lastDoc;
-  await sw.evaluate(([t, d]) => self.tt.onReady(t, d), [tabId, firstDoc]);
+  await expectFollow(tabId, origin + '/index.html');
+  await sw.evaluate(([t, d, u]) => self.tt.onReady(t, d, u), [tabId, firstDoc, origin + '/index.html']);
   await sleep(300);
   check((await local('mockIndex')).mockIndex === 1, '(g) duplicate tt:ready with same doc is ignored');
   for (let i = 1; i <= 6; i++) {
-    await sw.evaluate(([t, d]) => self.tt.onReady(t, d), [tabId, `doc-${i}`]);
+    await expectFollow(tabId, origin + '/index.html'); // each automatic turn needs its own followed navigation (D3)
+    await sw.evaluate(([t, d, u]) => self.tt.onReady(t, d, u), [tabId, `doc-${i}`, origin + `/page-${i}.html`]);
     if (i <= 5) await until(async () => (await local('mockIndex')).mockIndex >= 1 + i);
   }
   await sleep(300);
@@ -181,34 +189,35 @@ try {
     pw.id = 'pw'; pw.type = 'password';
     document.body.append(pw);
   });
-  await sw.evaluate(([t, d]) => self.tt.onReady(t, d), [tabId, 'doc-auth']);
+  await expectFollow(tabId, origin + '/index.html');
+  await sw.evaluate(([t, d, u]) => self.tt.onReady(t, d, u), [tabId, 'doc-auth', origin + '/page-auth.html']);
   await until(() => portal.evaluate(() => {
-    const b = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.bubble');
-    return b && !b.hidden && /Complete sign-in/.test(b.textContent);
+    const sr = document.getElementById('__tt_overlay')?.shadowRoot;
+    const f = sr?.querySelector('.flow'), b = sr?.querySelector('.bubble');
+    return f && !f.hidden && /Waiting for you to sign in/.test(f.textContent) && (!b || b.hidden);
   }));
-  check((await local('mockIndex')).mockIndex === 7, '(g) auth gate pauses deterministically without calling chat()');
+  check((await local('mockIndex')).mockIndex === 7, '(g) auth gate pauses deterministically without calling chat(); the chip says "Waiting for you to sign in" and no bubble shows (Phase 2 D6)');
   await portal.evaluate(() => document.getElementById('pw')?.remove());
-  await portal.evaluate(() => {
-    const btns = [...document.getElementById('__tt_overlay').shadowRoot.querySelectorAll('.bubble .btn')];
-    btns.find((b) => /Next/.test(b.textContent))?.click();
-  });
+  // Phase 2 D6: no Next button. Leaving the sign-in page to a page with no sign-in resumes the flow with one automatic turn.
+  await sw.evaluate(([t, u]) => self.tt.onReady(t, 'doc-resume', u), [tabId, origin + '/efiling.html']);
   await until(async () => (await local('mockIndex')).mockIndex >= 8);
-  check((await local('mockIndex')).mockIndex === 8, '(g) clicking Next -> after sign-in resumes turn()');
+  check((await local('mockIndex')).mockIndex === 8, '(g) leaving the sign-in page resumes the flow with one automatic turn');
 
-  // Bug 2: active step bubble ("Next ->") stays visible >4s while filling login, and SPA pushState triggers tt:ready
+  // Bug 2 (Phase 2 D4): the step chip stays up after 4.3 s, while the bubble with the reply fades.
   await sleep(4300);
   const stillUp = await portal.evaluate(() => {
-    const b = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.bubble');
-    return b && !b.hidden && /Next/.test(b.textContent);
+    const f = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.flow');
+    return !!f && !f.hidden && f.style.display !== 'none';
   });
-  check(!!stillUp, '(g) bubble with Next -> does not auto-fade after 4s while user fills in form');
+  check(!!stillUp, '(g) the flow chip does not fade after 4.3 s while the user fills in the form');
   await sw.evaluate((s) => chrome.storage.local.set(s), {
     provider: 'mock', mockIndex: 0, mockChatLog: [],
-    mockScript: [`[SRC:page][SHOW:SPA Next] Continued on SPA route. [POINT:${ids.efiling}]`],
+    mockScript: [`[SRC:page][SHOW:SPA Next] Continued on SPA route. [POINT:${ids.efiling}] [STEP:1/2:Continue]`],
   });
+  await expectFollow(tabId, origin + '/index.html');
   await portal.evaluate(() => history.pushState({}, '', '/spa-step-2'));
   await until(async () => (await local('mockIndex')).mockIndex >= 1, 4000);
-  check((await local('mockIndex')).mockIndex === 1, '(g) SPA pushState route change triggers tt:ready auto-continue');
+  check((await local('mockIndex')).mockIndex === 1, '(g) SPA pushState after a followed pointer triggers tt:ready auto-continue');
 } catch (e) {
   check(false, `exception: ${e.stack || e}`);
 } finally {

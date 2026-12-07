@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><title>Borang kecil (contoh)</title></head>
+<body style="font:15px system-ui,sans-serif;margin:0">
+  <main style="padding:24px">
+    <h1>Borang kecil</h1>
+    <label for="jenis">Jenis pengenalan</label>
+    <select id="jenis"><option value="">Pilih</option><option>MyKad</option><option>Pasport</option></select>
+    <p><label for="nama">Nama penuh</label> <input id="nama" type="text" autocomplete="off"></p>
+    <p><label><input id="setuju" type="checkbox"> Saya setuju</label></p>
+    <div role="combobox" id="negeri" aria-controls="senarai" aria-label="Negeri" tabindex="0">Pilih negeri</div>
+    <ul role="listbox" id="senarai"><li role="option" id="opt-johor">Johor</li><li role="option" id="opt-kedah">Kedah</li></ul>
+    <p><button id="rerender" type="button">Kemas kini</button></p>
+    <iframe id="fr" src="flow-frame.html" title="Bingkai" width="320" height="80"></iframe>
+    <form id="fm" action="flow-after.html" method="get">
+      <input id="fcari" name="q" type="text" aria-label="Carian">
+      <button id="fhantar" type="submit">Hantar carian</button>
+    </form>
+  </main>
+</body>
+</html>

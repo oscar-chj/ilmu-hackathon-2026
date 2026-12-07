@@ -80,7 +80,7 @@ try {
   await sleep(150);
   const s1 = await samples(portal);
   check(row.ms.audioPlaying - row.ms.reply >= 750, `the mock TTS held the audio back (reply at ${row.ms.reply} ms, playing at ${row.ms.audioPlaying} ms)`);
-  const early = s1.find((s) => s.t < at('audioPlaying') - 40 && (s.marks || s.air || /Here it is/.test(s.bt)));
+  const early = s1.find((s) => s.t < at('audioPlaying') - 40 && (s.marks || s.air || /Click this/.test(s.bt)));
   check(!early, `before the audio plays: no marks, no buddy in the air, no answer text (${early ? JSON.stringify(early) : ''})`);
   check(s1.some((s) => s.pill && s.t < at('audioPlaying') - 40), 'before the audio plays the thinking pill is up');
   const flying = s1.filter((s) => s.air);
@@ -102,8 +102,8 @@ try {
   await sleep(350); // the marks close in for 250 ms
   o = await overlay(portal);
   check(near(o.marks.l, link.l - 6, 2) && near(o.marks.t, link.t - 6, 2) && near(o.marks.r, link.r + 6, 2) && near(o.marks.b, link.b + 6, 2), `S09: the marks sit 6 px outside the target (${Math.round(o.marks.l - link.l)}, ${Math.round(o.marks.t - link.t)})`);
-  check(o.bubble && o.bubble.text === 'Here it is.' && o.bubble.opacity === 1, 'S09: the bubble is fully visible once the buddy has landed');
-  const shown = s1.find((s) => /Here it is/.test(s.bt)), marksOn = s1.find((s) => s.marks);
+  check(o.bubble && o.bubble.text === 'Click this' && o.bubble.opacity === 1, 'S09: the label bubble is fully visible once the buddy has landed (D7: an element pointer shows its label)');
+  const shown = s1.find((s) => /Click this/.test(s.bt)), marksOn = s1.find((s) => s.marks);
   check(shown && marksOn && Math.abs(shown.t - marksOn.t) <= 60, `S09: the bubble appears on landing, with the marks (${shown && marksOn ? shown.t - marksOn.t : '?'} ms apart)`);
   // The target is in the top bar: the bubble must not cover the marks, the next menu links, or any other control.
   const nav = await portal.evaluate(() => [...document.querySelectorAll('nav a')].map((a) => { const r = a.getBoundingClientRect(); return { text: a.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
@@ -140,7 +140,7 @@ try {
   await until(async () => (await samples(portal)).some((s) => s.marks), 3000);
   await sleep(150);
   const s2 = await samples(portal);
-  const air2 = s2.find((s) => s.air), marks2 = s2.find((s) => s.marks), text2 = s2.find((s) => /Here it is/.test(s.bt));
+  const air2 = s2.find((s) => s.air), marks2 = s2.find((s) => s.marks), text2 = s2.find((s) => /Click this/.test(s.bt));
   check(air2 && air2.t - replyAt >= 1100 && air2.t - replyAt <= 1350, `audio 3 s late: the buddy takes off 1.2 s after the reply (${air2 ? air2.t - replyAt : '?'} ms)`);
   check(marks2 && marks2.t - replyAt >= 1700 && marks2.t - replyAt <= 1950, `audio 3 s late: the marks are there 1.8 s (+-100 ms) after the reply (${marks2 ? marks2.t - replyAt : '?'} ms)`);
   check(text2 && marks2 && Math.abs(text2.t - marks2.t) <= 100, `audio 3 s late: the bubble shows with the marks (${text2 && marks2 ? text2.t - marks2.t : '?'} ms apart)`);
@@ -150,7 +150,7 @@ try {
   check(airCount >= 20 && !secondFlight, `audio 3 s late: one flight, no second flight when the audio does start (${airCount} frames)`);
   await sleep(Math.max(0, replyAt + 6000 - Date.now()));
   o = await overlay(portal);
-  check(o.bubble?.text === 'Here it is.' && o.bubble.opacity > 0.9, 'a late start of the audio cancels the early fade: the bubble is still up at 6 s');
+  check(o.bubble?.text === 'Click this' && o.bubble.opacity > 0.9, 'a late start of the audio cancels the early fade: the bubble is still up at 6 s');
   await portal.keyboard.press('Escape');
   await sleep(300);
   check((await overlay(portal)).visible.join() === 'dockzone', 'Esc ends the bubble and the marks: only the dock is left');
@@ -161,8 +161,8 @@ try {
   await startTrack(portal);
   await ask('where is e-filing, silently');
   await waitOverlay(portal, (x) => x.marks);
-  const s3 = await until(async () => { const s = await samples(portal); const t0 = s.find((y) => /This is the e-Filing link/.test(y.bt))?.t; return t0 && s.some((x) => x.t > t0 + 1000 && (!x.bshow || x.bo <= 0.02)) ? s : null; }, 9000);
-  const t0v = s3?.find((x) => /This is the e-Filing link/.test(x.bt))?.t;
+  const s3 = await until(async () => { const s = await samples(portal); const t0 = s.find((y) => /Click this/.test(y.bt))?.t; return t0 && s.some((x) => x.t > t0 + 1000 && (!x.bshow || x.bo <= 0.02)) ? s : null; }, 9000);
+  const t0v = s3?.find((x) => /Click this/.test(x.bt))?.t;
   const t1v = s3?.find((x) => x.t > (t0v ?? Infinity) + 1000 && (!x.bshow || x.bo <= 0.02))?.t;
   check(t0v && t1v && t1v - t0v >= 3950 && t1v - t0v <= 4700, `voice off: the bubble fades 4 s after the text was shown (${t1v && t0v ? t1v - t0v : '?'} ms)`);
   const air3 = s3?.find((x) => x.air), marks3 = s3?.find((x) => x.marks);
@@ -178,7 +178,7 @@ try {
   const pend = (await until(() => sw.evaluate((t) => self.tt.getMap(t), tab2))).text.split('\n').find((l) => / textbox "Pendapatan Bercukai \(RM\)"/.test(l)).split(' ')[0];
   await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: [`[SHOW:Fill this.] The income box. [POINT:${pend}]`] });
   await askTyped(portal, sw, origin, 'income?');
-  o = await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'Fill this.');
+  o = await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'Type here');
   await sleep(350);
   o = await overlay(portal);
   const fieldBox = await portal.evaluate(() => { const r = document.getElementById('pendapatan').getBoundingClientRect(), l = document.createRange(); l.selectNodeContents(document.querySelector('label[for=pendapatan]')); const lr = l.getBoundingClientRect(); return { l: Math.min(r.left, lr.left), t: Math.min(r.top, lr.top), r: Math.max(r.right, lr.right), b: Math.max(r.bottom, lr.bottom) }; });
@@ -212,7 +212,7 @@ try {
   await startTrack(portal);
   await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: [`[SHOW:Here it is.] This is the link. [POINT:${ef2}]`] });
   await askTyped(portal, sw, origin, 'reduced motion please');
-  await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'Here it is.');
+  await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'Click this');
   const s4 = await samples(portal);
   check(!s4.some((s) => s.air), 'S26: the buddy never flies: the marks fade in at the target');
   const longest = await portal.evaluate(() => {
@@ -255,7 +255,7 @@ try {
   await setLocal({ mockIndex: 0, mockChatLog: [], mockScript: [`[SHOW:Here it is.] This is the link. [POINT:${ef3}]`] });
   await setLocal({ mockIndex: 0 });
   await sw.evaluate(async ([t]) => self.tt.turn({ question: 'side button off ask', tabId: t }), [tab4]);
-  o = await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'Here it is.');
+  o = await waitOverlay(portal, (x) => x.marks && x.bubble?.text === 'Click this');
   check(!!o, 'side button off: an ask (Alt+T) still shows the marks and the bubble');
   await setLocal({ buddyOn: true });
 

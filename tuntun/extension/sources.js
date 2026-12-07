@@ -81,19 +81,23 @@ export function htmlToText(html, cap = PAGE_CHARS) {
 // Fetch up to MAX_LINKED relevant linked pages in parallel. No cookies are sent (credentials omit), so a logged-in user's personal
 // version of a page is never what we read. Redirects are refused, and each response must be HTML or plain text.
 // Returns sources: [{ kind: 'linked', title, url, date, lang, lines }]. A page that fails is skipped.
-export async function fetchLinked(links, question, pageUrl, { fetchFn = fetch, today = new Date().toISOString().slice(0, 10) } = {}) {
+export async function fetchLinked(links, question, pageUrl, { fetchFn = fetch, today = new Date().toISOString().slice(0, 10), signal } = {}) {
   const picks = rankLinks(links, question, pageUrl);
   const got = await Promise.all(picks.map(async ({ url }) => {
     try {
       // 'error' refuses any redirect before the target is requested, so an off-host hop never leaves the browser.
-      const res = await fetchFn(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(FETCH_MS), headers: { accept: 'text/html,text/plain;q=0.8' } });
+      const timeout = AbortSignal.timeout(FETCH_MS);
+      const res = await fetchFn(url, { credentials: 'omit', redirect: 'error', signal: signal ? AbortSignal.any([signal, timeout]) : timeout, headers: { accept: 'text/html,text/plain;q=0.8' } });
       if (!res.ok || !allowedFetch(res.url || url, pageUrl)) return null;
       if (!/text\/(?:html|plain)|xhtml/i.test(res.headers.get('content-type') || '')) return null;
       const html = await readCapped(res, FETCH_BYTES);
       const { title, lang, text } = htmlToText(html);
       if (text.length < 40) return null;
       return { kind: 'linked', title: title || hostOf(url), url: res.url || url, date: today, lang, lines: text.split('\n') };
-    } catch { return null; }
+    } catch (e) {
+      if (signal?.aborted) throw e; // a cancelled turn stops here: it is not a failed page (hunt A3)
+      return null;
+    }
   }));
   return got.filter(Boolean);
 }

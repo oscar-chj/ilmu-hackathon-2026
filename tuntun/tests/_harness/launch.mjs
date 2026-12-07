@@ -8,13 +8,14 @@ import path from 'node:path';
 // service worker -> browser context, so a helper that only holds the worker can still reach a page (onpage.mjs: the key-up of Alt+T).
 export const contexts = new WeakMap();
 
-export async function launchWithExtension(extDir, { headless = true, extraArgs = [] } = {}) {
+export async function launchWithExtension(extDir, { headless = true, extraArgs = [], ignoreDefaultArgs } = {}) {
   const abs = path.resolve(extDir);
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-ext-'));
   const context = await chromium.launchPersistentContext(userDataDir, {
     channel: 'chromium', // "new headless" Chromium, which supports extensions
     headless,
     args: [`--disable-extensions-except=${abs}`, `--load-extension=${abs}`, ...extraArgs],
+    ...(ignoreDefaultArgs && { ignoreDefaultArgs }), // e.g. ['--disable-back-forward-cache'] to let Back restore a cached page (T46)
   });
   let [sw] = context.serviceWorkers();
   if (!sw) sw = await context.waitForEvent('serviceworker', { timeout: 15000 });

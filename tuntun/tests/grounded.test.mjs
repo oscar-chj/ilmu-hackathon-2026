@@ -89,12 +89,12 @@ try {
   check(calls.length === 1 && !requests.some((r) => r.path === '/panduan-be.html'), 'an answer found on the page costs one model call and no page fetch');
   check(um.indexOf('PAGE MAP:') < um.indexOf('OFFICIAL SOURCES') && um.indexOf('OFFICIAL SOURCES') < um.indexOf('when is the closing date'), 'source order in the message: the page map, then the official sources, then the question');
   check(um.includes('[S1] Late payment, HASiL | https://www.hasil.gov.my/en/individu/bayaran/kenaikan-cukai-lewat-bayar/ | fetched 2025-12-03 | page language: en') && um.includes('  - Late payment of tax adds 10%'), 'the pack entry is in the message with its URL and fetch date');
-  check(o.bubble?.src === `Source: This page · ${todayText}` && o.bubble.href === '' && !o.card, `S12: a two-line answer with no card says "This page" and its date at the bottom of the bubble (${o.bubble?.src})`);
+  check(o.card?.src === `Source: This page · ${todayText}` && o.bubble?.text === 'Click this' && !o.bubble?.src, `S12: a two-line answer that points at an element shows its fact as a card with "This page" and today's date; the bubble is the label (${o.card?.src})`);
 
   // ---- an answer from the knowledge pack: our date, a link, no fetch ----
   o = await ask([`[SRC:${LATE_URL}|1999-01-01][SHOW:Late payment][SHOW:10% is added] Paying late adds ten percent. [POINT:${btn}]`], 'what is the late payment penalty');
   calls = await chatLog();
-  check(calls.length === 1 && o.bubble?.src === 'Source: Late payment, HASiL · 3 Dec 2025' && o.bubble.href === LATE_URL && !o.card, `S12: a pack answer with no card names its source and OUR date at the bottom of the bubble, as a link (${o.bubble?.src})`);
+  check(calls.length === 1 && o.card?.src === 'Source: Late payment, HASiL · 3 Dec 2025' && o.card.href === LATE_URL && o.bubble?.text === 'Click this' && !o.bubble?.src, `S12: a pack answer that points at an element shows its source on the card, as a link; the bubble is the label (${o.card?.src})`);
 
   // ---- a card answer (3 SHOW lines) keeps its source on the card, not in the bubble ----
   o = await ask([`[SRC:${LATE_URL}|1999-01-01][VIEW:card][SHOW:Late payment][SHOW:10% is added][SHOW:Late payment of tax adds 10% to the unpaid amount] Paying late adds ten percent. [POINT:${btn}]`], 'what is the late payment penalty', { wait: (x) => x.card?.src });

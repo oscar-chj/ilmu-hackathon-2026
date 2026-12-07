@@ -112,16 +112,16 @@ try {
   check(!!t1 && t1.body.response_format === 'pcm' && t1.body.stream === true && !('voice' in t1.body) && !('model' in t1.body), `speech is requested as a stream of raw PCM (${JSON.stringify({ ...t1?.body, input: undefined })})`);
   check(t1?.body.input === FIRST, `the first speech request holds only the first sentence ("${t1?.body.input}")`);
   check(t1 && c.endAt && t1.at < c.endAt - 150, `the voice was asked for ${c?.endAt - t1?.at} ms before the chat stream ended`);
-  check(t2?.body.input === REST && ttsReqs.filter((x) => x.body.stream).length === 2, `the rest of SPEAK follows as one more request ("${t2?.body.input}")`);
+  check(!t2 && !ttsReqs.some((x) => x.body.input === REST), `an element reply speaks only its first sentence (D8): the rest is not requested (streams: ${ttsReqs.filter((x) => x.body.stream).length})`);
   check(!ttsReqs.some((x) => /SHOW|POINT|Fill this in/.test(x.body.input)), 'no tag text and no SHOW text is spoken');
-  check(o?.bubble?.text === 'Fill this in.' && !o.card, `SHOW arrived in pieces and the bubble shows it whole ("${o?.bubble?.text}")`);
+  check(o?.bubble?.text === 'Click this' && !o.card, `the streamed reply points at an element, so the bubble shows its label (D7) ("${o?.bubble?.text}")`);
   const ev = await until(async () => { const e = await audioEvents(); return e.some((x) => x.ev === 'ended') ? e : null; }, 12000) || await audioEvents();
   const play = ev.find((x) => x.ev === 'playing'), end = ev.find((x) => x.ev === 'ended');
   check(play?.stream === true && end?.stream === true, 'the offscreen document played the streamed PCM (playing and ended carry stream: true)');
   const sent = ttsReqs.filter((x) => x.body.stream).reduce((n, x) => n + x.bytes, 0);
-  check(end?.bytes === sent && sent % 2 === 0 && sent === Math.round(RATE * 1.0) * 2 + Math.round(RATE * 0.6) * 2, `every PCM byte reached the player, chunks split mid-sample or not (${end?.bytes} of ${sent})`);
+  check(end?.bytes === sent && sent % 2 === 0 && sent === Math.round(RATE * 1.0) * 2, `every PCM byte reached the player, chunks split mid-sample or not (${end?.bytes} of ${sent})`);
   const played = (end?.at - play?.at) / 1000;
-  check(played > 1.4 && played < 2.1, `1.6 s of 48 kHz audio plays for ${played.toFixed(2)} s: parts back to back, at the right rate`);
+  check(played > 0.8 && played < 1.3, `the first sentence (1.0 s of 48 kHz audio) plays for ${played.toFixed(2)} s, at the right rate`);
   let row = await until(async () => (await latLog()).at(-1)?.ms.ring != null ? (await latLog()).at(-1) : null, 8000);
   const stages = ['release', 'reply', 'replyDone', 'ttsRequest', 'audioPlaying', 'audioEnded', 'ring'];
   check(!!row && stages.every((s) => typeof row.ms[s] === 'number'), `the latency log has every stage (${JSON.stringify(row?.ms)})`);
@@ -135,7 +135,7 @@ try {
   const seen = [];
   const sampler = setInterval(async () => { const s = await overlay(portal).catch(() => null); const t = s?.bubble?.kind === 'text' ? s.bubble.text : null; if (t && seen.at(-1) !== t) seen.push(t); }, 40);
   chatMs = 120;
-  o = await run(`[SHOW:Fill this in.] ${FIRST} ${REST} [POINT:${btn}]`, 'again please');
+  o = await run(`[SHOW:Fill this in.] ${FIRST} ${REST} [POINT:none]`, 'again please', { waitFor: (x) => x.bubble?.text === `${FIRST} ${REST}` }); // no element: the whole SPEAK streams (D8 speaks one sentence only for an element)
   await sleep(300);
   clearInterval(sampler); chatMs = 60;
   const fin = `${FIRST} ${REST}`;
@@ -158,9 +158,9 @@ try {
   await until(async () => (await audioEvents()).some((x) => x.ev === 'ended'), 10000);
   const evs = await audioEvents();
   const mp3 = ttsReqs.filter((x) => !x.body.stream);
-  check(ttsReqs[0].body.stream === true && mp3.length === 1 && mp3[0].body.response_format === 'mp3' && mp3[0].body.input === `${FIRST} ${REST}`, `a failed stream falls back to one MP3 request with the whole text (${ttsReqs.map((x) => (x.body.stream ? 'pcm' : 'mp3')).join(', ')})`);
+  check(ttsReqs[0].body.stream === true && mp3.length === 1 && mp3[0].body.response_format === 'mp3' && mp3[0].body.input === FIRST, `a failed stream falls back to one MP3 request with the whole text (${ttsReqs.map((x) => (x.body.stream ? 'pcm' : 'mp3')).join(', ')})`);
   check(evs.some((x) => x.ev === 'playing' && x.stream === false) && !evs.some((x) => x.ev === 'error') && !(await overlay(portal)).bubble?.small, 'the fallback audio plays and there is no "Voice unavailable" note');
-  check(o?.ring && o.bubble?.text === 'Fill this in.', 'the buddy still points');
+  check(o?.ring && o.bubble?.text === 'Click this', 'the buddy still points, with the label (D7)');
   failTts = false;
   info(`chat requests: ${chatReqs.length}, speech requests: ${ttsReqs.length}`);
 } catch (e) {

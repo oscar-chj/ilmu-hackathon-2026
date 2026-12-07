@@ -7,7 +7,7 @@ let starting = null, pendingStop = null, startedAt = 0, vadOn = false, holding =
 
 chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m.target !== 'offscreen') return false;
-  const fn = { start, stop, cancel, hold, play, stopPlay, 'speak-stream': speakStream, 'speak-end': speakEnd, 'speak-stop': speakStop }[m.type];
+  const fn = { start, stop, cancel, hold, play, stopPlay, 'audio-state': audioState, 'speak-stream': speakStream, 'speak-end': speakEnd, 'speak-stop': speakStop }[m.type];
   if (!fn) return false;
   Promise.resolve(fn(m)).then(reply, (e) => reply({ error: errInfo(e) }));
   return true;
@@ -106,7 +106,10 @@ async function play({ base64, mime, turnId, tabId, rate }) {
   try { await a.play(); } catch (e) { return { error: errInfo(e) }; }
   return { ok: true };
 }
-function stopPlay() { audioEl?.pause(); speakStop(); return { ok: true }; }
+let lastStop = null;
+function stopPlay() { audioEl?.pause(); speakStop(); return { stoppedAt: (lastStop = Date.now()) }; }
+// What the audio is doing now, for the tests (the worker's self.tt.audioState): booleans and a timestamp, no audio data.
+function audioState() { return { playing: !!audioEl && !audioEl.paused && !audioEl.ended, streams: sess ? 1 : 0, stoppedAt: lastStop }; }
 
 // ---------- streamed speech (C3) ----------
 // The worker sends each part of a reply (the first sentence, then the rest) as a request for raw PCM. This document makes the

@@ -74,6 +74,7 @@
     if (menu.isOpen()) return;
     if (Date.now() < limitedUntil) return showRateLimit();
     if (C.state === 'listening' && recMode) { logAlt(path, 'stop', 0); return stop('command'); } // Alt+T while listening: stop and send
+    C.sendCancel('newask', C.stamp()); // a new ask ends the turn that runs (D2)
     clearTimeout(errorTimer); clearInterval(limitTimer);
     C.clearAnswer(); // asking again ends the marks and the bubble; the checklist stays
     bub.hide();
@@ -150,6 +151,7 @@
   function showBar() { bub.listening({ onStop: () => stop('click') }); }
 
   function startListening() {
+    C.sendCancel('newask', C.stamp()); // a new ask ends the turn that runs (D2)
     clearTimeout(errorTimer); clearInterval(limitTimer);
     C.clearAnswer(); // asking again ends the marks and the bubble; the checklist stays
     C.state = 'listening'; recMode = 'toggle';
@@ -184,6 +186,7 @@
   }
   const typeInstead = openType;
   function submitText(text) {
+    C.sendCancel('newask', C.stamp()); // a new ask ends the turn that runs (D2)
     C.clearAnswer({ keepBubble: true });
     C.state = 'busy';
     bub.thinking();
@@ -194,14 +197,25 @@
   const TEXT_INPUT = /^(?:text|search|email|tel|url|password|number|date|datetime-local|month|week|time)?$/i;
   const editable = (el) => !!el && el !== ui?.host && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && TEXT_INPUT.test(el.type)));
 
+  // Esc (hunt A11, D2). This script owns Esc in the top frame. Every Esc tells the worker to stop Tuntun's audio and turn. A second Esc
+  // within 2000 ms ends the flow ("abandon"), and the checklist card stays. In a page field, Esc only stops: no preventDefault, no abandon.
+  let lastEscAt = 0;
+  function onEsc(e) {
+    const keyAt = C.stamp(), inField = editable(e.target);
+    const abandon = !inField && lastEscAt > 0 && keyAt - lastEscAt <= 2000;
+    if (!inField) lastEscAt = abandon ? 0 : keyAt;
+    C.clearedStamp();
+    C.sendCancel(abandon ? 'abandon' : 'esc', keyAt);
+    if (inField || !ui) return;
+    if (menu.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); cancelMenu(); return; }
+    if (cancel() || bub.current()?.kind === 'error' || bub.current()?.kind === 'reply') { bub.hide(); clearTimeout(errorTimer); clearInterval(limitTimer); e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (C.state === 'busy') { C.state = 'idle'; bub.hide(); } // the thinking pill goes with the turn
+  }
+
   addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return onEsc(e);
     if (!ui) return;
-    if (e.key === 'Escape' && menu.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); cancelMenu(); return; }
-    if (editable(e.target)) return; // the user is typing in a page field: Space and Esc are theirs
-    if (e.key === 'Escape') {
-      if (cancel() || bub.current()?.kind === 'error' || bub.current()?.kind === 'reply') { bub.hide(); clearTimeout(errorTimer); clearInterval(limitTimer); e.preventDefault(); e.stopImmediatePropagation(); }
-      return;
-    }
+    if (editable(e.target)) return; // the user is typing in a page field: Space is theirs
     if (e.code !== 'Space' || C.state !== 'listening' || !recMode) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (!e.repeat && recMode === 'toggle') { recMode = 'hold'; send({ type: 'tt:rec-hold' }); } // Space held: no silence stop until it is released
@@ -255,6 +269,7 @@
     const text = redact(sel.toString().replace(/\s+/g, ' ').trim()).slice(0, 500);
     if (!text) return;
     C.selection = sel.getRangeAt(0).cloneRange();
+    C.sendCancel('newask', C.stamp()); // a new ask ends the turn that runs (D2)
     C.clearAnswer();
     C.state = 'busy';
     bub.thinking({ transcript: '' });
