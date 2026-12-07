@@ -9,43 +9,4 @@ node_modules/
 **/.env.*
 !**/*.example
 
-# experiments: not tracked in git, stay on disk only
-experiments/
-experiments/reference-extension-browser-only/vendor/
-experiments/reference-extension-browser-only/targets/
-experiments/reference-extension-browser-only/prototypes/
-experiments/reference-extension-browser-only/proxy/
 *.stderr.txt
-
-# third-party reference media (demo video and its frames); the extractor script stays
-tuntun/docs/ref/*.mp4
-tuntun/docs/ref/reference-extension-frames/
-
-# eval backups from the renumbering pass
-tuntun/eval/results/_oldmaps/
-tuntun/eval/results/_freshmaps/
-
-# scratch files from eval runs
-tuntun/eval/.*.log
-tuntun/eval/.x.ps1
-tuntun/eval/.iter*.md
-tuntun/eval/.r1-reparsed.md
-tuntun/eval/knowledge/_try*.mjs
-tuntun/eval/.*
-!tuntun/eval/.gitignore
-
-# agent configs stay local
-.kiro/
-
-# miscellaneous
-# how-the-ai-works.md
-
-# demo video: media stays local, scripts and plan are tracked
-video/raw/
-video/ref/
-video/vo/*.mp3
-video/build/
-video/out/
-
-# replay videos from Phase 1 QA: local only
-tuntun/qa/*.mp4
