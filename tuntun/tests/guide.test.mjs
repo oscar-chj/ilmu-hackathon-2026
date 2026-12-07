@@ -191,25 +191,22 @@ try {
   });
   await expectFollow(tabId, origin + '/index.html');
   await sw.evaluate(([t, d, u]) => self.tt.onReady(t, d, u), [tabId, 'doc-auth', origin + '/page-auth.html']);
-  await until(() => portal.evaluate(() => {
-    const sr = document.getElementById('__tt_overlay')?.shadowRoot;
-    const f = sr?.querySelector('.flow'), b = sr?.querySelector('.bubble');
-    return f && !f.hidden && /Waiting for you to sign in/.test(f.textContent) && (!b || b.hidden);
-  }));
-  check((await local('mockIndex')).mockIndex === 7, '(g) auth gate pauses deterministically without calling chat(); the chip says "Waiting for you to sign in" and no bubble shows (Phase 2 D6)');
+  await until(async () => (await sw.evaluate(() => self.tt.getS()))?.paused === 'auth', 8000);
+  const authBubbleHidden = await portal.evaluate(() => {
+    const b = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.bubble');
+    return !b || b.hidden;
+  });
+  check((await local('mockIndex')).mockIndex === 7 && authBubbleHidden, `(g) auth gate pauses deterministically without calling chat(); the flow is paused ("auth") and no bubble shows (Phase 2 D6; the flow chip was removed 2026-12-07) (bubble hidden ${authBubbleHidden})`);
   await portal.evaluate(() => document.getElementById('pw')?.remove());
   // Phase 2 D6: no Next button. Leaving the sign-in page to a page with no sign-in resumes the flow with one automatic turn.
   await sw.evaluate(([t, u]) => self.tt.onReady(t, 'doc-resume', u), [tabId, origin + '/efiling.html']);
   await until(async () => (await local('mockIndex')).mockIndex >= 8);
   check((await local('mockIndex')).mockIndex === 8, '(g) leaving the sign-in page resumes the flow with one automatic turn');
 
-  // Bug 2 (Phase 2 D4): the step chip stays up after 4.3 s, while the bubble with the reply fades.
+  // Bug 2 (Phase 2 D4): the flow stays on after 4.3 s, while the bubble with the reply fades. (The chip was removed 2026-12-07; the flow state is read instead.)
   await sleep(4300);
-  const stillUp = await portal.evaluate(() => {
-    const f = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.flow');
-    return !!f && !f.hidden && f.style.display !== 'none';
-  });
-  check(!!stillUp, '(g) the flow chip does not fade after 4.3 s while the user fills in the form');
+  const stillUp = (await sw.evaluate(() => self.tt.getS()))?.flow === true;
+  check(stillUp, '(g) the flow stays on after 4.3 s while the user fills in the form');
   await sw.evaluate((s) => chrome.storage.local.set(s), {
     provider: 'mock', mockIndex: 0, mockChatLog: [],
     mockScript: [`[SRC:page][SHOW:SPA Next] Continued on SPA route. [POINT:${ids.efiling}] [STEP:1/2:Continue]`],

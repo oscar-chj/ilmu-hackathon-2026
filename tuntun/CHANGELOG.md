@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The flow chip is removed (owner, 2026-12-07). Steps still advance when you use the pointed element, a sign-in page still pauses the flow with no bubble and no text, and two Esc presses still end it. The chip's ✕ is gone, so the checklist card now stays until you close it or close the tab.
+
 ## 0.1.2 (Phase 1: cut-off, Phase 2: step flow)
 
 Behaviour changes:

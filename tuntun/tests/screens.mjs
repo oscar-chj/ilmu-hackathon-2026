@@ -150,17 +150,6 @@ async function pass(lang) {
       await page.mouse.move(700, 500);
       await sleep(900);
 
-      // S27: the flow chip. The reply points at the e-Filing link with a step, so the chip shows the step at the left edge.
-      await clean();
-      await reply(`[SRC:page][VIEW:label][SHOW:Menu e-Filing.] ${pick('Click the e-Filing link.', 'Klik pautan e-Filing.')} [POINT:${efiling}] [STEP:1/2:${pick('Open e-Filing', 'Buka e-Filing')}]`);
-      await askTyped(page, sw, origin, QEF);
-      await answered((o) => o.bubble?.text === pick('Click this', 'Klik sini'));
-      await settle();
-      const chip27 = await page.evaluate(() => { const f = document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.flow'); return !!f && !f.hidden && f.style.display !== 'none'; });
-      check(chip27, `S27${tag}: the flow chip shows at the left edge while the link is marked`);
-      await shot(page, 'S27', 'flow-chip', { avoidMarks: true });
-      await clean();
-
       // S29: a label on a text field (the pointer label names the kind of element, D7)
       await goTo('borang.html');
       const pendId = await idOf(/ textbox "Pendapatan Bercukai/);
@@ -171,14 +160,14 @@ async function pass(lang) {
       await shot(page, 'S29', 'label-pointer', { avoidMarks: true });
       await clean();
 
-      // S28: the sign-in page. The flow waits: no bubble, no voice, and the chip says so (D6). A followed link reaches it.
+      // S28: the sign-in page. The flow waits: no bubble, no voice, and nothing on screen says so (the chip was removed 2026-12-07). A followed link reaches it.
       await goTo('index.html');
       await reply(`[SRC:page][VIEW:label][SHOW:Menu e-Filing.] ${pick('Click the e-Filing link.', 'Klik pautan e-Filing.')} [POINT:${efiling}] [STEP:1/2:${pick('Open e-Filing', 'Buka e-Filing')}]`);
       await askTyped(page, sw, origin, QEF);
       await answered((o) => o.bubble?.text === pick('Click this', 'Klik sini'));
       await sw.evaluate(([t, from]) => chrome.storage.session.get('guide').then(({ guide }) => { guide.expectNav = { at: Date.now(), ttl: 30000, href: '', fromUrl: from, tabId: t }; return chrome.storage.session.set({ guide }); }), [tabId, origin + '/index.html']);
       await page.goto(origin + '/padat.html');
-      await until(() => page.evaluate(() => /Waiting for you to sign in|Menunggu anda log masuk/.test(document.getElementById('__tt_overlay')?.shadowRoot?.querySelector('.flow')?.textContent || '')), 8000);
+      await until(async () => (await sw.evaluate(() => self.tt.getS()))?.paused === 'auth', 8000);
       await settle();
       const o28 = await overlay(page);
       check(!o28?.bubble && !o28?.marks, `S28${tag}: on the sign-in page there is no bubble and no mark`);
@@ -482,7 +471,7 @@ await pass('en');
 await pass('ms');
 server.close(); limiter.close();
 
-const ALL = ['S01', 'S02', 'S03', 'S04', 'S04c', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S10b', 'S10c', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S27', 'S28', 'S29'];
+const ALL = ['S01', 'S02', 'S03', 'S04', 'S04c', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S10b', 'S10c', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24', 'S25', 'S26', 'S28', 'S29'];
 for (const lang of ['en', 'ms']) {
   const have = new Set(captured[lang].map((c) => c.split('-')[0]));
   for (const id of ALL.filter((x) => !have.has(x))) check(false, `${id}: no ${lang === 'ms' ? 'Malay ' : ''}PNG was captured`);

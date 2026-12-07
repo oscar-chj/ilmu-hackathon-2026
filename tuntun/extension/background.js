@@ -15,7 +15,7 @@ const HISTORY = 10, AUTO_CAP = 5;
 
 // Memory: chrome.storage.session (in memory, survives worker restarts, cleared when the browser closes).
 const getS = async () => (await chrome.storage.session.get('guide')).guide || null;
-const setS = async (guide) => { await chrome.storage.session.set({ guide }); pushFlow(guide); }; // every save updates the flow chip on the page (D4)
+const setS = async (guide) => { await chrome.storage.session.set({ guide }); };
 const cleanUrl = (u) => { try { const x = new URL(u); return redactPrivate(x.origin + x.pathname); } catch { return ''; } }; // no query: may hold personal data
 const cleanAsk = (s, max = 500) => redactPrivate(String(s || '')).replace(/\s+/g, ' ').trim().slice(0, max);
 const toTab = (tabId, type, extra, frameId = 0) => chrome.tabs.sendMessage(tabId, { type, ...extra }, { frameId }).catch(() => null);
@@ -97,7 +97,7 @@ const running = new Map(); // tabId -> Set of the turn contexts that are running
 const cancelLog = []; // { tabId, reason, keyAt, stoppedAt }, newest last (self.tt.cancelLog)
 let audioTab = null; // the tab whose reply was last sent to the speaker; audio is global, so this tab owns it until a cancel stops it
 const abortErr = () => new DOMException('cancelled', 'AbortError');
-const CANCEL_REASONS = new Set(['esc', 'abandon', 'newask', 'click', 'navigate', 'dismiss']); // the reasons a page may send
+const CANCEL_REASONS = new Set(['esc', 'abandon', 'newask', 'click', 'navigate']); // the reasons a page may send
 function openCtx(tabId, ep = epochOf(tabId)) {
   const ctrl = new AbortController();
   const ctx = { tabId, epoch: ep, ctrl, signal: ctrl.signal, reason: null, stale: () => ctrl.signal.aborted || epochOf(tabId) !== ep };
@@ -126,8 +126,7 @@ function cancelTurn(tabId, reason, keyAt) {
   const entry = { tabId, reason, keyAt, stoppedAt: null };
   cancelLog.push(entry);
   if (cancelLog.length > 50) cancelLog.shift();
-  if (reason === 'abandon' || reason === 'dismiss') endFlow(tabId);
-  if (reason === 'dismiss') dropCard(tabId); // the chip's ✕ drops the checklist card too (D4)
+  if (reason === 'abandon') endFlow(tabId);
   stopped.then((r) => { entry.stoppedAt = r?.stoppedAt ?? sentAt; console.log('[tt-cancel] ' + JSON.stringify(entry)); });
   return entry;
 }
@@ -138,7 +137,6 @@ async function endFlow(tabId) {
   s.done = true;
   delete s.expectNav;
   await setS(s);
-  toTab(tabId, 'tt:flow', { active: false });
 }
 // A closed tab drops its card. It drops the flow only when the flow was on that tab (B4).
 async function forgetTab(tabId) {
@@ -151,29 +149,7 @@ async function dropCard(tabId) {
 }
 
 // ---------- step flow (Phase 2, D4) ----------
-// s.flow is true while a flow runs. The chip shows its text on the flow's tab. Every save sends the page the chip only when it changed.
-const FLOW_CUT = 28;
-const cut = (x) => (x.length > FLOW_CUT ? x.slice(0, FLOW_CUT) + '…' : x);
-const pausedNow = (s) => !!(s.paused && s.expectNav && Date.now() - s.expectNav.at < s.expectNav.ttl);
-async function flowView(s) {
-  if (!s || s.done || !s.flow) return { active: false };
-  const lang = await getLang();
-  if (pausedNow(s)) return { active: true, n: null, total: null, text: tr(lang, 'authWait'), paused: true };
-  if (s.step) return { active: true, n: s.step.n, total: s.step.total, text: `${tr(lang, 'stepOf', { n: s.step.n, total: s.step.total })} · ${cut(s.step.text)}`, paused: false };
-  return { active: true, n: null, total: null, text: [s.chip?.label, s.chip?.name && cut(s.chip.name)].filter(Boolean).join(' · '), paused: false };
-}
-let flowQ = Promise.resolve(), lastFlow = null; // lastFlow: { tabId, key } of the chip the page was last sent
-function pushFlow(s) {
-  flowQ = flowQ.then(async () => {
-    const tabId = s?.tabId ?? null, next = await flowView(s), key = JSON.stringify(next);
-    if (lastFlow && lastFlow.tabId !== tabId) toTab(lastFlow.tabId, 'tt:flow', { active: false }); // the flow moved to another tab
-    if (tabId == null) return void (lastFlow = null);
-    if (lastFlow?.tabId === tabId && lastFlow.key === key) return;
-    lastFlow = { tabId, key };
-    toTab(tabId, 'tt:flow', next);
-  }).catch((e) => console.warn('[tuntun] flow:', e?.message));
-}
-// An interactive pointer starts the flow and sets the chip's label. A reply with no such pointer is a miss; two misses in a row end the flow (D4).
+// An interactive pointer starts the flow and keeps the element's label for the next step's prompt. A reply with no such pointer is a miss; two misses in a row end the flow (D4).
 async function flowAfter(tabId, pointed) {
   const s = await getS();
   if (!s || s.tabId !== tabId) return;
@@ -514,7 +490,7 @@ async function runTurn({ question, tabId, turnId, sel = false, mode, ctx }, obs)
   s.lastDoc = map.doc;
   if (mode !== 'auto') s.autoCount = 0;
   if ((mode === 'auto' || mode === 'next') && map.authGate) {
-    // Sign-in is the user's to do: no bubble and no voice. The chip says so, and a navigation off this page resumes the flow (D6).
+    // Sign-in is the user's to do: no bubble and no voice, and no text in its place. A navigation off this page resumes the flow (D6).
     s.paused = 'auth';
     s.expectNav = { at: Date.now(), ttl: 600000, href: '', fromUrl: bare(map.url), tabId: tab.id };
     await setS(s); check(ctx);
@@ -592,7 +568,7 @@ async function runTurn({ question, tabId, turnId, sel = false, mode, ctx }, obs)
   if (p.card && shownSrc) p.card.src = shownSrc;
   // An element pointer (D7, B1, D8): the bubble shows the label, a fact goes to a card with its source, and the spoken part is one sentence.
   const elPoint = !sel && !!p.point && isElementLine(map.text, p.point.id);
-  // B1 (owner decision 2026-12-07): a card needs a real fact in SHOW (amount, date, duration, %, document list) or more than one SHOW line. A step alone makes no card; the flow chip carries it.
+  // B1 (owner decision 2026-12-07): a card needs a real fact in SHOW (amount, date, duration, %, document list) or more than one SHOW line. A step alone makes no card.
   if (elPoint) {
     const fact = p.show.length > 1 || actionableKinds(p.show, null).length > 0;
     if (!fact) { p.card = null; p.view = 'label'; } // the bubble shows the label, not a card
@@ -606,7 +582,7 @@ async function runTurn({ question, tabId, turnId, sel = false, mode, ctx }, obs)
   if (!s) return { reset: true }; // the conversation was reset during the call
   // text = what is spoken (SPEAK); raw = the reply in SHOW/SPEAK form, so later turns see the format. No pointing tags, no page map.
   s.turns.push({ role: 'assistant', text: p.speak, raw: replyForHistory(p, grounded?.src), show: p.show, turnId, url, title, ts: Date.now(), ...(p.step && { step: p.step }), ...(p.done && { done: true }) });
-  if (p.step) s.step = p.step; // the chip shows the last reply's step; a reply without one clears it
+  if (p.step) s.step = p.step; // the last reply's step; a reply without one clears it. The next step's prompt reads it.
   else s.step = null;
   if (p.done) { s.done = true; s.flow = false; }
   await setS(s); check(ctx);
@@ -799,7 +775,6 @@ chrome.runtime.onMessage.addListener((m, sender, send) => {
     case 'tt:rec-stop': recSerial(() => toOff({ type: 'stop', reason: String(m.reason || 'release') })); return false;
     case 'tt:rec-cancel': recSerial(() => { rec = null; return toOff({ type: 'cancel' }); }); return false;
     case 'tt:followed': followed(tabId, m.href, sender.url, !!m.newTab); return false;
-    case 'tt:flow-load': getS().then(async (s) => send(s?.tabId === tabId ? await flowView(s) : { active: false })); return true; // the chip after a reload
     case 'tt:step-done': // the user used the step's element (D5). A reply or speech still running is a new ask.
       getS().then((s) => {
         if (!s || s.done || !s.flow || s.tabId !== tabId) return;

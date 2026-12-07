@@ -171,6 +171,8 @@ One worker does this whole phase. It assumes Phase 1 is merged. Phase 2 assumes 
 
 ### D4. Flow chip at the left edge; no Next button
 
+REMOVED by owner 2026-12-07. The chip's markup, CSS, ✕, the `tt:flow` and `tt:flow-load` messages, the `dismiss` cancel reason, the chip-only strings (`authWait`, `stopGuiding`), the chip as a bubble blocker, and screen S27 are gone. The sign-in pause shows nothing. The flow state stays: `s.flow`, `s.misses`, `s.expectNav`, `s.chip` (the step prompt reads its label), step advance on use, the auto turn after a followed navigation, the sign-in pause, and double-Esc abandon. The text below is the original design, kept for history.
+
 - Trigger [owner decision, 2026-12-07]: a flow starts on any reply whose POINT resolves to an interactive element: a link, button, input, select, textarea, checkbox, radio, or an interactive role from D7. The reply does not need `[STEP]`. Live LHDN replies carried no `[STEP]` (Phase 1 replay). A reply whose POINT is text, or that has no POINT, does not start a flow.
 - State: `s.flow` is true while a flow runs. `s.step` keeps its meaning, the `[STEP:n/total:text]` of the last reply, or null. It no longer decides whether a flow exists. `s.misses` counts replies in a row whose POINT does not resolve to an interactive element, automatic and step-done replies included. An interactive pointer resets it to 0. At 2, the flow ends: `s.done` is set and `tt:flow { active: false }` is sent. The flow also ends on `[DONE]` (`background.js:560`), on the chip ✕, and on double-Esc abandon (D2).
 - Name: the "flow chip", class `.flow` [hunt A9]. The pill name is reserved for the thinking pill (S07) and the shrunk card (S13).

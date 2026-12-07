@@ -152,8 +152,6 @@
       submenuClick: 'Click "{name}".',
       submenuOpen: 'Open "{name}".',
       submenuNext: 'Next →',
-      authWait: 'Waiting for you to sign in',
-      stopGuiding: 'Stop guiding',
       lblClick: 'Click this', lblType: 'Type here', lblChoose: 'Choose here', lblTick: 'Tick this', lblLook: 'Look here',
     },
     ms: {
@@ -296,8 +294,6 @@
       submenuClick: 'Klik "{name}".',
       submenuOpen: 'Buka "{name}".',
       submenuNext: 'Seterusnya →',
-      authWait: 'Menunggu anda log masuk',
-      stopGuiding: 'Berhenti bimbing',
       lblClick: 'Klik sini', lblType: 'Taip di sini', lblChoose: 'Pilih di sini', lblTick: 'Tanda ini', lblLook: 'Lihat sini',
     },
     // Only the Chinese label and the TTS fallback voice are set here. Every other string falls back to English (t() below).

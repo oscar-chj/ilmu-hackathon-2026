@@ -154,15 +154,6 @@
     .mini .muted{color:var(--tt-muted);font-weight:var(--tt-weight-regular)}
     .ring-svg{width:24px;height:24px;flex:none}
 
-    /* D4: the flow chip, at the left edge under the dock. Its ✕ is a 44 px target with the focus ring. */
-    .flow{position:fixed;left:0;top:calc(50% + var(--tt-dock-h) / 2 + 8px);max-width:360px;display:flex;align-items:center;gap:4px;padding:0 0 0 14px;min-height:var(--tt-hit);background:var(--tt-ink);color:var(--tt-cream);
-      border-radius:0 14px 14px 0;box-shadow:var(--tt-shadow-float);font-family:var(--tt-font-head);font-size:16px;font-weight:var(--tt-weight-medium);line-height:1.2;pointer-events:auto}
-    .flow *{pointer-events:auto}
-    .flow-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .flow-x{flex:none;width:var(--tt-hit);height:var(--tt-hit);display:grid;place-items:center;color:var(--tt-cream);border-radius:var(--tt-radius-button)}
-    .flow-x .icon{width:18px;height:18px}
-    .flow-x:focus-visible{outline:3px solid var(--tt-accent-strong);outline-offset:-3px}
-
     @media (prefers-reduced-motion:reduce){
       .dots i{animation:none}
       .bar,.pill,.typebar,.card,.mini{animation:none}
@@ -217,7 +208,6 @@
       <div class="bubble" hidden role="status" aria-live="polite"></div>
       <section class="card" hidden role="region"></section>
       <button type="button" class="mini" hidden></button>
-      <div class="flow" hidden><span class="flow-text"></span><button type="button" class="flow-x">${ICON.close}</button></div>
     </div>`;
 
   // Register the bundled fonts on the page's FontFaceSet. Never blocks the overlay: without them the Arial and Georgia fallbacks show.
@@ -251,7 +241,6 @@
       typebar: q('.typebar'), input: q('.typebar input'), send: q('.send'),
       pill: q('.pill'), pillWord: q('.pill .word'), transcript: q('.transcript'),
       marks: q('.marks'), corners: qa('.corner'), buddy: q('.buddy'), bubble: q('.bubble'), card: q('.card'), mini: q('.mini'),
-      flow: q('.flow'), flowText: q('.flow-text'), flowX: q('.flow-x'),
       icons: ICON,
     };
   }

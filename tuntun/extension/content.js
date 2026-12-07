@@ -389,15 +389,13 @@
     const [c, l, p, assets] = await Promise.all([chrome.storage.local.get({ ttTest: false }), getLang(), getPrefs(), chrome.runtime.sendMessage({ type: 'tt:assets' }).catch(() => null)]);
     lang = l; prefs = p;
     ui = globalThis.TT_OVERLAY.build(c.ttTest === true, assets || {}); // ttTest: tests ask for an open shadow root; real users never set it
-    ui.flowX.onclick = dismissFlow;
     buddy = globalThis.TT_BUDDY.create(ui);
     bub = globalThis.TT_BUBBLE.create(ui, { lang: () => lang, buddy, onBar: () => layoutCard(), report: (m) => chrome.runtime.sendMessage({ type: 'tt:word', ...m }).catch(() => {}) });
-    buddy.tick(() => { if (marksShown) { placeMarks(); placeFlow(); return true; } return false; }); // the marks follow layout shifts that fire no event
-    addEventListener('resize', () => { placeMarks(); placeFlow(); layoutCard(); buddy.kick(); }, { passive: true });
+    buddy.tick(() => { if (marksShown) { placeMarks(); return true; } return false; }); // the marks follow layout shifts that fire no event
+    addEventListener('resize', () => { placeMarks(); layoutCard(); buddy.kick(); }, { passive: true });
     Object.assign(core, { ui, buddy, bub });
     syncDock();
     if (IS_TOP) chrome.runtime.sendMessage({ type: 'tt:card-load' }).then((r) => { if (r?.state && !cardState) restoreCard(r.state); }).catch(() => {}); // a kept card follows the tab (S11)
-    if (IS_TOP) chrome.runtime.sendMessage({ type: 'tt:flow-load' }).then(paintFlow).catch(() => {}); // the chip after a reload (D4)
   })();
   core.ready = ready;
   Object.assign(core, { lang: () => lang, prefs: () => prefs, reducedMotion });
@@ -414,7 +412,7 @@
     for (const fn of core.prefsListeners) fn(p);
   });
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.voiceOn || ch.captionsOn || ch.buddyOn)) loadPrefs(); });
-  onLang((l) => { lang = l; if (!bub) return; bub.relang(); paintCard(); if (flowShown) chrome.runtime.sendMessage({ type: 'tt:flow-load' }).then(paintFlow).catch(() => {}); });
+  onLang((l) => { lang = l; if (!bub) return; bub.relang(); paintCard(); });
 
   // ---------- targets ----------
   // The target's box in viewport coordinates, or null when it is gone.
@@ -508,7 +506,6 @@
     if (!ui) return;
     ui.marks.classList.remove('on'); ui.marks.hidden = true;
     if (answer) clearTimeout(answer.marksTimer);
-    placeFlow();
   }
 
   // ---------- bubble (C8) ----------
@@ -580,7 +577,7 @@
     const box = !quiet && a.marksUp ? markBox() : null;
     const foot = a.msg.src ? sourceLine(a.msg.src, { link: true }) : null; // S12: a grounded answer with no card names its source here
     bub.bubble({ kind: 'reply', text, small: a.audioFailed && prefs.voice ? t(lang, 'voiceUnavailable') : '', speak: full, buttons, foot },
-      box ? { box, blockers: [...pageRects(box), ...flowBlock()], follow: markBox } : null);
+      box ? { box, blockers: [...pageRects(box)], follow: markBox } : null);
     layoutCard(); // the card keeps off the bubble
   }
 
@@ -708,39 +705,6 @@
     el.style.maxHeight = '';
   }
   core.layoutCard = layoutCard;
-
-  // ---------- the flow chip (D4) ----------
-  // A strip at the left edge, under the dock: the step or the label of the element Tuntun points at, and ✕. It is hidden while the marks cover its spot.
-  let flowShown = false, flowSize = { w: 0, h: 0 }; // size when last drawn (kept while hidden, so the blocker still knows the spot)
-  const overlaps = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-  const flowBox = () => {
-    const dock = parseFloat(getComputedStyle(ui.root).getPropertyValue('--tt-dock-h')) || 64;
-    const top = innerHeight / 2 + dock / 2 + 8;
-    return { l: 0, t: top, r: flowSize.w, b: top + flowSize.h };
-  };
-  const flowBlock = () => (flowShown && flowSize.w ? [flowBox()] : []); // a bubble never lands on the chip (hard blocker)
-  function placeFlow() {
-    if (!ui || !flowShown) return;
-    if (ui.flow.style.display !== 'none') flowSize = { w: ui.flow.offsetWidth, h: ui.flow.offsetHeight };
-    const mb = marksShown ? markBox() : null;
-    ui.flow.style.display = mb && overlaps(mb, flowBox()) ? 'none' : '';
-  }
-  function paintFlow(m) {
-    if (!ui || !IS_TOP) return;
-    if (!m?.active) { flowShown = false; ui.flow.hidden = true; clearStep(); return; }
-    flowShown = true;
-    ui.flowText.textContent = m.text || '';
-    ui.flowX.setAttribute('aria-label', t(lang, 'stopGuiding'));
-    ui.flow.style.display = '';
-    ui.flow.hidden = false;
-    placeFlow();
-  }
-  // ✕ stops the guide: the flow ends, the chip and the checklist card go. The page clears itself first; the worker ends the flow.
-  function dismissFlow() {
-    paintFlow({ active: false });
-    clearAnswer({ dropCard: true });
-    core.sendCancel('dismiss', null);
-  }
 
   // ---------- one answer, start to end (C2: voice leads, the cursor follows) ----------
   // The reply arrives (arm). When the audio starts playing, or after 1.2 s, the buddy flies out of the pill (go). When it lands, the corner
@@ -1108,7 +1072,6 @@
     'tt:speech-end': async (m) => { await ready; audioEnded(m); return { ok: true }; },
     'tt:audio-failed': async (m) => { await ready; audioFailed(m); return { ok: true }; },
     'tt:clear': async (m) => { await ready; clearAnswer({ dropCard: !!m.all }); return { ok: true }; },
-    'tt:flow': async (m) => { await ready; paintFlow(m); return { ok: true }; },
   };
   chrome.runtime.onMessage.addListener((msg, _sender, send) => {
     const h = HANDLERS[msg?.type];
@@ -1121,13 +1084,12 @@
   if (IS_TOP) {
     // Leaving the page (reload, link, close) cancels its turn. The worker also cancels when the tab starts loading [B2].
     addEventListener('pagehide', () => { unloading = true; core.sendCancel('navigate'); });
-    // Back to a page kept in the back-forward cache: its answer is stale. Clear it, announce the page again, and read the chip again.
+    // Back to a page kept in the back-forward cache: its answer is stale. Clear it and announce the page again.
     addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
       unloading = false;
       clearAnswer();
       chrome.runtime.sendMessage({ type: 'tt:ready', doc: DOC, top: true, url: location.href }).catch(() => {});
-      chrome.runtime.sendMessage({ type: 'tt:flow-load' }).then(paintFlow).catch(() => {});
     });
   }
   if (IS_TOP) {

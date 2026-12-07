@@ -1,5 +1,6 @@
-// Tuntun Phase 2 "step flow" (docs/fix-plan-cut-off.md, Phase 2): the flow chip, steps that move on when the user uses the element,
+// Tuntun Phase 2 "step flow" (docs/fix-plan-cut-off.md, Phase 2): steps that move on when the user uses the element,
 // the sign-in pause, one sentence for an element pointer, and the pointer labels. Mock ILMU and the fixture pages in tests/fixtures.
+// The flow chip was removed by the owner on 2026-12-07; these tests read the flow state through self.tt.getS instead.
 // Run from tuntun/: node tests/stepflow.test.mjs
 import { fileURLToPath } from 'node:url';
 import { launchWithExtension, serveDir } from './_harness/launch.mjs';
@@ -19,7 +20,8 @@ const { context, sw } = await launchWithExtension(extDir, {
 const local = (keys) => sw.evaluate((k) => chrome.storage.local.get(k), keys);
 const setLocal = (o) => sw.evaluate((s) => chrome.storage.local.set(s), o);
 const session = () => sw.evaluate(() => chrome.storage.session.get(null));
-const guideNow = async () => (await session()).guide || null;
+const guideNow = () => sw.evaluate(() => self.tt.getS()); // the flow state: { flow, done, paused, step, misses, ... } or null
+const flowOn = (ms = 6000) => until(async () => ((await guideNow())?.flow === true ? true : null), ms);
 const mockIdx = async () => (await local('mockIndex')).mockIndex;
 const mockLog = async () => (await local('mockChatLog')).mockChatLog || [];
 const lastUser = async () => { const msgs = (await mockLog()).at(-1) || []; return msgs.filter((m) => m.role === 'user').at(-1)?.content || ''; };
@@ -41,17 +43,8 @@ const expectFollow = (tabId, fromUrl) => sw.evaluate(async ([t, from]) => {
 const reply = (id, { step = '', show = 'Klik ini', say = 'Klik pautan ini.', view = 'label' } = {}) =>
   `[SRC:page][VIEW:${view}][SHOW:${show}] ${say}${step ? ` [STEP:${step}]` : ''} [POINT:${id}]`;
 const NOPOINT = '[SRC:page][VIEW:label][SHOW:Bagus.] Teruskan. [POINT:none]';
-// Everything the chip shows, read from the page's shadow root.
-const chip = (page) => page.evaluate(() => {
-  const sr = document.getElementById('__tt_overlay')?.shadowRoot;
-  const f = sr?.querySelector('.flow');
-  if (!f) return null;
-  const r = f.getBoundingClientRect(), d = sr.querySelector('.dockzone').getBoundingClientRect();
-  return { shown: !f.hidden && f.style.display !== 'none' && r.width > 0, text: sr.querySelector('.flow-text').textContent, aria: sr.querySelector('.flow-x').getAttribute('aria-label'), left: r.left, top: r.top, right: r.right, bottom: r.bottom, dockBottom: d.bottom };
-});
-const shownChip = (page, ms = 6000) => until(async () => { const c = await chip(page); return c?.shown ? c : null; }, ms);
-const clickInOverlay = (page, sel) => page.evaluate((s) => document.getElementById('__tt_overlay').shadowRoot.querySelector(s).click(), sel);
 const overlaps = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+const toBox = (b) => ({ l: b.l, t: b.t, r: b.r, b: b.b });
 const bubbleText = async (page) => (await overlay(page))?.bubble?.text ?? null;
 const waitBubble = (page, text, ms = 8000) => until(async () => (await overlay(page))?.bubble?.text === text, ms);
 const ttSpeech = async () => (await local('mockTtsLog')).mockTtsLog || [];
@@ -89,19 +82,21 @@ try {
   await loadPage(portal, 'flow-start.html');
   await portal.bringToFront();
 
-  // ---- T4: a reload brings the chip back, and starts no turn ----
+  // ---- T4: a reload keeps the flow on its step, and starts no turn ----
   await startOn(portal, 'flow-start.html', [reply(S.login, { step: '1/2:Log masuk MyTax' })]);
-  await shownChip(portal);
+  await flowOn();
   await portal.reload();
   await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')), 8000);
-  const c4 = await shownChip(portal);
+  const f4 = await flowOn();
+  const g4 = await guideNow();
   await sleep(800);
-  check(!!c4 && /Step 1 of 2/.test(c4.text) && (await mockIdx()) === 1, `T4 reload restores the chip ("${c4?.text}") and starts no turn (calls ${await mockIdx()})`);
+  check(!!f4 && g4?.step?.n === 1 && g4?.step?.total === 2 && (await mockIdx()) === 1, `T4 reload keeps the flow on step 1 of 2 and starts no turn (calls ${await mockIdx()})`);
 
-  // ---- T49: an element pointer with no [STEP] starts a flow; the chip reads "Click this · <name>" ----
+  // ---- T49: an element pointer with no [STEP] starts a flow, labelled "Click this" on the element "Log masuk MyTax" ----
   await startOn(portal, 'flow-start.html', [reply(S.login)]);
-  const c49 = await shownChip(portal);
-  check(!!c49 && c49.text === 'Click this · Log masuk MyTax', `T49 a pointer with no [STEP] starts the flow; chip "${c49?.text}"`);
+  await flowOn();
+  const g49 = await guideNow();
+  check(g49?.flow === true && g49?.chip?.label === 'Click this' && g49?.chip?.name === 'Log masuk MyTax', `T49 a pointer with no [STEP] starts the flow; label "${g49?.chip?.label}", name "${g49?.chip?.name}"`);
 
   // ---- T50: a pointed reply starts the flow; one reply with no POINT keeps it; a second one ends it, and the card stays ----
   await startOn(portal, 'flow-start.html', [
@@ -109,17 +104,17 @@ try {
     '[SRC:page][VIEW:highlight][SHOW:Ya] Ya. [POINT:none]',
     '[SRC:page][VIEW:highlight][SHOW:Ya] Ya lagi. [POINT:none]',
   ]);
-  await shownChip(portal);
+  await flowOn();
   await askTyped(portal, sw, origin, 'Soalan kedua');
   await until(async () => (await mockIdx()) >= 2, 8000);
   await sleep(500);
-  const one = { flow: (await guideNow())?.flow, done: (await guideNow())?.done, chip: (await chip(portal))?.shown };
+  const one = { flow: (await guideNow())?.flow, done: (await guideNow())?.done };
   await askTyped(portal, sw, origin, 'Soalan ketiga');
   await until(async () => (await guideNow())?.done === true, 8000);
   await sleep(500);
-  const two = { done: (await guideNow())?.done, chip: (await chip(portal))?.shown, card: !!(await overlay(portal))?.card };
-  check(one.flow === true && one.chip && two.done === true && !two.chip && two.card,
-    `T50 one reply with no POINT keeps the flow (flow ${one.flow}, chip ${one.chip}); a second ends it (done ${two.done}, chip ${two.chip}, card kept ${two.card})`);
+  const two = { flow: (await guideNow())?.flow, done: (await guideNow())?.done, card: !!(await overlay(portal))?.card };
+  check(one.flow === true && one.done !== true && two.done === true && two.flow === false && two.card,
+    `T50 one reply with no POINT keeps the flow (flow ${one.flow}, done ${one.done}); a second ends it (flow ${two.flow}, done ${two.done}, card kept ${two.card})`);
 
   // ---- T7: a change on the pointed select sends one step-done; the field value is not sent ----
   await startOn(portal, 'flow-form.html', [reply(F.jenis, { step: '1/2:Pilih jenis pengenalan' }), NOPOINT]);
@@ -131,7 +126,7 @@ try {
 
   // ---- T16: a button click with no navigation sends one step-done, 1.5 s later ----
   await startOn(portal, 'flow-start.html', [reply(S.btn, { step: '1/2:Tekan Semak' }), NOPOINT]);
-  await shownChip(portal);
+  await flowOn();
   await portal.click('#btn');
   await sleep(700);
   const early16 = await mockIdx();
@@ -162,13 +157,6 @@ try {
   await sleep(2000);
   check((await mockIdx()) === 2 && /Tanda setuju/.test(await lastUser()), 'T18 a checkbox change sends one step-done');
 
-  // ---- T21: UI in Malay: the chip, its label and the ✕ label ----
-  await setLocal({ lang: 'ms' });
-  await startOn(portal, 'flow-start.html', [reply(S.login)]);
-  const c21 = await shownChip(portal);
-  check(!!c21 && c21.text === 'Klik sini · Log masuk MyTax' && c21.aria === 'Berhenti bimbing', `T21 lang ms: chip "${c21?.text}", stop label "${c21?.aria}"`);
-  await setLocal({ lang: 'en' });
-
   // ---- T23: a click on the pointed button 25 s after the reply (the marks have gone by then) still counts ----
   await startOn(portal, 'flow-start.html', [reply(S.btn2, { step: '1/2:Simpan draf' }), NOPOINT]);
   await sleep(25000);
@@ -197,27 +185,16 @@ try {
   await sleep(1500);
   check((await mockIdx()) === 2, `T26 after Esc, a click on the step button sends exactly one step-done (calls ${await mockIdx()})`);
 
-  // ---- T27: chip placement: left edge, under the dock; it never overlaps the bubble; it hides under the marks ----
-  await startOn(portal, 'flow-start.html', [reply(S.login)]);
-  const c27 = await shownChip(portal);
-  const o27 = await overlay(portal);
-  const toBox = (b) => ({ l: b.l, t: b.t, r: b.r, b: b.b });
-  const chipBox = c27 && { l: c27.left, t: c27.top, r: c27.right, b: c27.bottom };
-  const bubbleHit = !!(o27?.bubble && chipBox && c27.shown && overlaps(toBox(o27.bubble), chipBox));
-  const marksHit = !!(o27?.marks && chipBox && overlaps(toBox(o27.marks), chipBox));
-  check(!!c27 && c27.left === 0 && c27.top >= c27.dockBottom && !bubbleHit && (!marksHit || !c27.shown),
-    `T27 chip at left ${c27?.left}, top ${c27?.top} (dock bottom ${c27?.dockBottom}); bubble overlap ${bubbleHit}; under the marks ${marksHit} with chip shown ${c27?.shown}`);
-
-  // ---- T8: a followed link to a sign-in page: no bubble, no voice, the chip waits; leaving that page runs one automatic turn ----
+  // ---- T8: a followed link to a sign-in page: no bubble, no voice, the flow waits; leaving that page runs one automatic turn ----
   await startOn(portal, 'flow-start.html', [reply(S.login, { step: '1/2:Log masuk MyTax' }), reply(S.next, { say: 'Bayaran sekarang.' })]);
   await portal.click('#login');
   await portal.waitForURL(/flow-auth\.html/);
   await until(() => portal.evaluate(() => !!document.getElementById('__tt_overlay')), 8000);
-  const waiting8 = await until(async () => { const c = await chip(portal); return c?.shown && /Waiting for you to sign in/.test(c.text) ? c : null; }, 8000);
+  const waiting8 = await until(async () => ((await guideNow())?.paused === 'auth' ? true : null), 8000);
   await sleep(1500);
   const bubble8 = await bubbleText(portal);
   const calls8 = await mockIdx();
-  check(!!waiting8 && bubble8 === null && calls8 === 1, `T8 a followed link to a sign-in page: the chip waits, no bubble, no model call (chip ${!!waiting8}, bubble ${bubble8}, calls ${calls8})`);
+  check(!!waiting8 && bubble8 === null && calls8 === 1, `T8 a followed link to a sign-in page: the flow waits (paused), no bubble, no model call (paused ${!!waiting8}, bubble ${bubble8}, calls ${calls8})`);
   await portal.goto(`${origin}/flow-after.html`);
   await until(async () => (await mockIdx()) >= 2, 8000);
   await sleep(500);
@@ -235,15 +212,15 @@ try {
   await sleep(2000);
   check(!!reply28 && (await mockIdx()) === 2, `T28 a typed question on the sign-in page gets a reply; an automatic turn there calls no model (calls ${await mockIdx()})`);
 
-  // ---- T29: the step bubble fades 4 s after speech ends; the chip stays ----
+  // ---- T29: the step bubble fades 4 s after speech ends; the flow stays on ----
   await startOn(portal, 'flow-start.html', [reply(S.login, { step: '1/2:Log masuk MyTax' })]);
   await waitBubble(portal, 'Click this', 8000);
   await sleep(3500);
   const at35 = await bubbleText(portal);
   await sleep(1500);
   const at50 = await bubbleText(portal);
-  const chipLate = await shownChip(portal, 10000);
-  check(at35 === 'Click this' && at50 === null && !!chipLate, `T29 bubble up at 3.5 s (${at35 === 'Click this'}), gone by 5 s (${at50 === null}); chip still shown (${!!chipLate})`);
+  const flowLate = await flowOn(10000);
+  check(at35 === 'Click this' && at50 === null && !!flowLate, `T29 bubble up at 3.5 s (${at35 === 'Click this'}), gone by 5 s (${at50 === null}); flow still on (${!!flowLate})`);
 
   // ---- T30: an element pointer with [VIEW:card]: the label bubble and the card both show, clear of the marks ----
   await startOn(portal, 'flow-start.html', [reply(S.login, { view: 'card', show: 'Dokumen', say: 'Sediakan MyKad anda.' })]);
@@ -289,12 +266,12 @@ try {
   const o36 = await overlay(portal);
   check(!!o36?.card && /RM 10/.test(o36.card.title || '') && !!o36.card.src && !!o36.bubble, `T36 a fact in an element reply: card "${o36?.card?.title}" with source "${o36?.card?.src}", bubble "${o36?.bubble?.text}"`);
 
-  // ---- T51: a step alone makes no card (B1, owner 2026-12-07); the flow chip shows the step ----
+  // ---- T51: a step alone makes no card (B1, owner 2026-12-07); the flow state holds the step ----
   await startOn(portal, 'flow-start.html', [reply(S.login, { step: '1/2:Buka MyTax', show: 'Klik ini' })]);
   await waitBubble(portal, 'Click this', 8000);
   const o51 = await overlay(portal);
-  const c51 = await shownChip(portal);
-  check(!o51?.card && /Step 1 of 2/.test(c51?.text || '') && /Buka MyTax/.test(c51?.text || ''), `T51 a step with a one-line SHOW makes no card (card ${JSON.stringify(o51?.card)}); chip "${c51?.text}"`);
+  const g51 = await until(async () => ((await guideNow())?.step ? await guideNow() : null), 6000);
+  check(!o51?.card && g51?.step?.n === 1 && g51?.step?.total === 2 && /Buka MyTax/.test(g51?.step?.text || ''), `T51 a step with a one-line SHOW makes no card (card ${JSON.stringify(o51?.card)}); step ${g51?.step?.n} of ${g51?.step?.total}`);
 
   // ---- T10: an element label has no source line; a fact on a text line keeps its source line ----
   await startOn(portal, 'flow-start.html', [reply(S.login), `[SRC:page][VIEW:label][SHOW:Yuran RM 10] Yuran RM 10 untuk salinan pertama. [POINT:${S.yuran}]`]);
@@ -369,26 +346,6 @@ try {
   await sleep(1500);
   const prompt42 = await lastUser();
   check((await mockIdx()) === 2 && /The user is now on the page/.test(prompt42) && !/I just did this step/.test(prompt42), `T42 Enter that submits to a new page sends no step-done; one automatic turn (calls ${await mockIdx()})`);
-
-  // ---- T43: Malay UI with English replies: the Malay chip frame, the English step text, the Malay ✕ label ----
-  await setLocal({ lang: 'ms' });
-  await startOn(portal, 'flow-start.html', [reply(S.login, { step: '1/3:Open MyTax' })]);
-  const c43 = await shownChip(portal);
-  check(!!c43 && c43.text === 'Langkah 1 daripada 3 · Open MyTax' && c43.aria === 'Berhenti bimbing', `T43 ms UI, en replies: chip "${c43?.text}", stop label "${c43?.aria}"`);
-  await setLocal({ lang: 'en' });
-
-  // ---- ✕: ends the flow and drops the chip and the card; a later navigation starts no turn ----
-  await startOn(portal, 'flow-start.html', [`[SRC:page][VIEW:card][SHOW:Dokumen][SHOW:MyKad] Sediakan MyKad. [POINT:${S.login}]`]);
-  await shownChip(portal);
-  await clickInOverlay(portal, '.flow-x');
-  await sleep(800);
-  const doneX = (await guideNow())?.done === true;
-  const chipX = (await chip(portal))?.shown;
-  const cardX = !!(await overlay(portal))?.card;
-  const callsX = await mockIdx();
-  await portal.goto(`${origin}/flow-after.html`);
-  await sleep(1500);
-  check(doneX && !chipX && !cardX && (await mockIdx()) === callsX, 'T9 the chip ✕ ends the flow, drops the chip and the card; a later navigation starts no turn');
 
   await fresh();
 } catch (e) {
